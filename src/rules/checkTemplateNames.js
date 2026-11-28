@@ -82,8 +82,13 @@ export default iterateJsdoc(({
    */
   const getTagsAndAliases = (jsdc, tagName) => {
     const preferredTagName = utils.getPreferredTagName({
+      // A blocked tag is reported by `check-tag-names`
+      skipReportingBlockedTag: true,
       tagName,
     });
+    if (typeof preferredTagName !== 'string') {
+      return [];
+    }
 
     return jsdc.tags.filter(({
       tag,

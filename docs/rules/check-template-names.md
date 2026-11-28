@@ -267,6 +267,14 @@ function quux (a) {}
  * @prop {string} first
  */
 // Message: @template T not in use
+
+/**
+ * @template T
+ * @throws {T}
+ */
+function quux () {}
+// Settings: {"jsdoc":{"tagNamePreference":{"throws":false}}}
+// Message: @template T not in use
 ````
 
 
@@ -629,5 +637,60 @@ function quux (a) {}
  */
 function quux (a) {}
 // Settings: {"jsdoc":{"tagNamePreference":{"arg":{"message":"Use `@param` for parameters.","replacement":"param"}}}}
+
+/**
+ * @template T
+ * @param {T} a
+ * @throws {Error}
+ */
+function quux (a) {}
+// Settings: {"jsdoc":{"tagNamePreference":{"throws":false}}}
+
+/**
+ * @template T
+ * @param {T} a
+ * @throws {Error}
+ */
+function quux (a) {}
+// Settings: {"jsdoc":{"tagNamePreference":{"throws":{"message":"Do not document thrown errors."}}}}
+
+/**
+ * @template T
+ * @param {string} a
+ * @returns {T}
+ */
+function quux (a) {}
+// Settings: {"jsdoc":{"tagNamePreference":{"param":false}}}
+
+/**
+ * @template T
+ * @param {T} a
+ * @returns {string}
+ */
+function quux (a) {}
+// Settings: {"jsdoc":{"tagNamePreference":{"returns":false}}}
+
+/**
+ * @template T
+ * @this {Window}
+ * @param {T} a
+ */
+function quux (a) {}
+// Settings: {"jsdoc":{"tagNamePreference":{"this":false}}}
+
+/**
+ * @template T
+ * @param {T} a
+ * @yields {string}
+ */
+function * quux (a) {}
+// Settings: {"jsdoc":{"tagNamePreference":{"yields":false}}}
+
+/**
+ * @template T
+ * @typedef {T[]} List
+ * @property {number} length
+ */
+// Settings: {"jsdoc":{"tagNamePreference":{"property":false}}}
 ````
 
