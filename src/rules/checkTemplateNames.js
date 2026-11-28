@@ -73,16 +73,37 @@ export default iterateJsdoc(({
     });
   };
 
+  /**
+   * Gets the tags written with the preferred name of a tag or with an alias
+   *   of it (e.g., `@arg` for `@param`); `check-tag-names` reports the alias.
+   * @param {import('../iterateJsdoc.js').JsdocBlockWithInline} jsdc
+   * @param {string} tagName
+   * @returns {import('@es-joy/jsdoccomment').JsdocTagWithInline[]}
+   */
+  const getTagsAndAliases = (jsdc, tagName) => {
+    const preferredTagName = utils.getPreferredTagName({
+      tagName,
+    });
+
+    return jsdc.tags.filter(({
+      tag,
+    }) => {
+      const preferred = utils.getPreferredTagNameObject({
+        tagName: tag,
+      });
+      return (typeof preferred === 'object' ?
+        /** @type {{replacement?: string}} */ (preferred).replacement :
+        preferred) === preferredTagName;
+    });
+  };
+
   const checkParamsAndReturnsTags = (jsdc = jsdoc) => {
     // A template may also be used only in the type of `@this`, `@throws`
     //   or `@yields`, e.g., `@template T` with `@this {T}`
     for (const tagName of [
       'param', 'returns', 'this', 'throws', 'yields',
     ]) {
-      const preferredTagName = /** @type {string} */ (utils.getPreferredTagName({
-        tagName,
-      }));
-      for (const tag of getTags(jsdc, preferredTagName)) {
+      for (const tag of getTagsAndAliases(jsdc, tagName)) {
         checkForUsedTypes(tag.type);
       }
     }
@@ -218,11 +239,7 @@ export default iterateJsdoc(({
   const potentialTypedefType = typedefTags[0].type;
   checkForUsedTypes(potentialTypedefType);
 
-  const propertyName = /** @type {string} */ (utils.getPreferredTagName({
-    tagName: 'property',
-  }));
-  const propertyTags = utils.getTags(propertyName);
-  for (const propertyTag of propertyTags) {
+  for (const propertyTag of getTagsAndAliases(jsdoc, 'property')) {
     checkForUsedTypes(propertyTag.type);
   }
 

@@ -252,6 +252,21 @@ export default class <NumType> {
  */
 function quux () {}
 // Message: @template U not in use
+
+/**
+ * @template T
+ * @arg {string} a
+ * @return {string}
+ */
+function quux (a) {}
+// Message: @template T not in use
+
+/**
+ * @template T
+ * @typedef {object} Pair
+ * @prop {string} first
+ */
+// Message: @template T not in use
 ````
 
 
@@ -547,5 +562,72 @@ class Foo {
    */
   bar () {}
 }
+
+/**
+ * @template T
+ * @arg {T} a
+ */
+function quux (a) {}
+
+/**
+ * @template T
+ * @argument {T} a
+ */
+function quux (a) {}
+
+/**
+ * @template T
+ * @return {T}
+ */
+function quux () {}
+
+/**
+ * @template T
+ * @exception {T}
+ */
+function quux () {}
+
+/**
+ * @template T
+ * @yield {T}
+ */
+function * quux () {}
+
+/**
+ * @template T
+ * @typedef {object} Pair
+ * @prop {T} first
+ */
+
+/**
+ * @template T
+ * @callback Mapper
+ * @arg {T} value
+ * @return {T}
+ */
+
+/**
+ * @template T
+ */
+class Foo {
+  /**
+   * @arg {T} a
+   */
+  bar (a) {}
+}
+
+/**
+ * @template T
+ * @param {T} a
+ */
+function quux (a) {}
+// Settings: {"jsdoc":{"tagNamePreference":{"param":"arg"}}}
+
+/**
+ * @template T
+ * @arg {T} a
+ */
+function quux (a) {}
+// Settings: {"jsdoc":{"tagNamePreference":{"arg":{"message":"Use `@param` for parameters.","replacement":"param"}}}}
 ````
 
