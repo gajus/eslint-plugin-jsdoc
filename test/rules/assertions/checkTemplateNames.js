@@ -548,6 +548,37 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @template T
+         * @arg {string} a
+         * @return {string}
+         */
+        function quux (a) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@template T not in use',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @typedef {object} Pair
+         * @prop {string} first
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@template T not in use',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -990,6 +1021,118 @@ export default /** @type {import('../index.js').TestCases} */ ({
           bar () {}
         }
       `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @arg {T} a
+         */
+        function quux (a) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @argument {T} a
+         */
+        function quux (a) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @return {T}
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @exception {T}
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @yield {T}
+         */
+        function * quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @typedef {object} Pair
+         * @prop {T} first
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @callback Mapper
+         * @arg {T} value
+         * @return {T}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        class Foo {
+          /**
+           * @arg {T} a
+           */
+          bar (a) {}
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @param {T} a
+         */
+        function quux (a) {}
+      `,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            param: 'arg',
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @arg {T} a
+         */
+        function quux (a) {}
+      `,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            arg: {
+              message: 'Use `@param` for parameters.',
+              replacement: 'param',
+            },
+          },
+        },
+      },
     },
   ],
 });
