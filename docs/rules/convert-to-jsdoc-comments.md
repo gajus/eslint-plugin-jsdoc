@@ -201,6 +201,14 @@ function quux () {}
 // "jsdoc/convert-to-jsdoc-comments": ["error"|"warn", {"enforceJsdocLineStyle":"single","lineOrBlockStyle":"block"}]
 // Message: Block comments should be JSDoc-style.
 
+/*
+ * A starred comment
+ * over two lines
+ */
+function quux () {}
+// "jsdoc/convert-to-jsdoc-comments": ["error"|"warn", {"enforceJsdocLineStyle":"single"}]
+// Message: Block comments should be JSDoc-style.
+
 // A single line comment
 function quux () {}
 // "jsdoc/convert-to-jsdoc-comments": ["error"|"warn", {"enforceJsdocLineStyle":"multi"}]
