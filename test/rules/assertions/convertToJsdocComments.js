@@ -263,6 +263,33 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        /*
+         * A starred comment
+         * over two lines
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Block comments should be JSDoc-style.',
+        },
+      ],
+      options: [
+        {
+          enforceJsdocLineStyle: 'single',
+        },
+      ],
+      output: `
+        /**
+         * A starred comment
+         * over two lines
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
         // A single line comment
         function quux () {}
       `,
