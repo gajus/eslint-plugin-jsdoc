@@ -277,7 +277,10 @@ export default {
      * @returns {string}
      */
     const getCommentOpening = (indent, comments, inlineCommentBlock) => {
-      if (inlineCommentBlock || enforceJsdocLineStyle === 'single') {
+      // Comments with line breaks are always converted to the `multi` style
+      if (inlineCommentBlock || enforceJsdocLineStyle === 'single' && !comments.some((comment) => {
+        return comment.value.includes('\n');
+      })) {
         return `/** ${comments.map((comment) => {
           return comment.value.trim();
         }).join(' ')} `;
