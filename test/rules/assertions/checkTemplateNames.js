@@ -579,6 +579,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @template T
+         * @throws {T}
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@template T not in use',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            throws: false,
+          },
+        },
+      },
+    },
   ],
   valid: [
     {
@@ -1130,6 +1152,126 @@ export default /** @type {import('../index.js').TestCases} */ ({
               message: 'Use `@param` for parameters.',
               replacement: 'param',
             },
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @param {T} a
+         * @throws {Error}
+         */
+        function quux (a) {}
+      `,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            throws: false,
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @param {T} a
+         * @throws {Error}
+         */
+        function quux (a) {}
+      `,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            throws: {
+              message: 'Do not document thrown errors.',
+            },
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @param {string} a
+         * @returns {T}
+         */
+        function quux (a) {}
+      `,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            param: false,
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @param {T} a
+         * @returns {string}
+         */
+        function quux (a) {}
+      `,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            returns: false,
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @this {Window}
+         * @param {T} a
+         */
+        function quux (a) {}
+      `,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            this: false,
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @param {T} a
+         * @yields {string}
+         */
+        function * quux (a) {}
+      `,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            yields: false,
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @typedef {T[]} List
+         * @property {number} length
+         */
+      `,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            property: false,
           },
         },
       },
