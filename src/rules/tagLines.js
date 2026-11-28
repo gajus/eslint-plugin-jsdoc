@@ -70,6 +70,18 @@ const checkMaxBlockLines = ({
 };
 
 /**
+ * No lines can be added after the final tag when the closing delimiter is
+ *   on the line of its text (as for a block on one line), and the fixer
+ *   would leave the report in place for ever.
+ * @param {import('comment-parser').Spec} tg
+ * @returns {boolean}
+ */
+const isTagOnClosingLine = (tg) => {
+  const tokens = tg.source.at(-1)?.tokens;
+  return Boolean(tokens?.end && (tokens.tag || tokens.type || tokens.name || tokens.description));
+};
+
+/**
  * When "always" lines also apply to the final tag, the default `endLines`
  *   of 0 would remove the lines that "always" adds there, and the fixes
  *   would never settle; an `endLines` set by the user still applies.
@@ -289,6 +301,10 @@ export default iterateJsdoc(({
           number,
         });
       }
+    }
+
+    if (tagIdx === jsdoc.tags.length - 1 && isTagOnClosingLine(tg)) {
+      return false;
     }
 
     const currentTg = currentTag && tags[currentTag.slice(1)];

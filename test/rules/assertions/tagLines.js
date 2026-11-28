@@ -7,6 +7,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * @param {string} a
+       * @param {number} b */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected 1 line between tags but found 0',
+        },
+      ],
+      options: [
+        'always',
+      ],
+      output: `
+      /**
+       * @param {string} a
+       *
+       * @param {number} b */
+      `,
+    },
+    {
+      code: `
+      /**
        * Some description
        * @param {string} a
        * @param {number} b
@@ -1180,6 +1202,27 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+      /** @type {string} */
+      const a = 1;
+      `,
+      options: [
+        'always',
+      ],
+    },
+    {
+      code: `
+      /**
+       * @param {string} a
+       *
+       * @param {number} b */
+      function quux (a, b) {}
+      `,
+      options: [
+        'always',
+      ],
+    },
     {
       code: `
       /**
