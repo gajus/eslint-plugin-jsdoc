@@ -131,6 +131,12 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @param {string} a
+ * @param {number} b */
+// "jsdoc/tag-lines": ["error"|"warn", "always"]
+// Message: Expected 1 line between tags but found 0
+
+/**
  * Some description
  * @param {string} a
  * @param {number} b
@@ -540,6 +546,17 @@ function quux (a) {}
 The following patterns are not considered problems:
 
 ````ts
+/** @type {string} */
+const a = 1;
+// "jsdoc/tag-lines": ["error"|"warn", "always"]
+
+/**
+ * @param {string} a
+ *
+ * @param {number} b */
+function quux (a, b) {}
+// "jsdoc/tag-lines": ["error"|"warn", "always"]
+
 /**
  * Some description
  * @param {string} a
