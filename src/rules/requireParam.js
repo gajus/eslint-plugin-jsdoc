@@ -671,13 +671,34 @@ export default iterateJsdoc(({
       return tag || end;
     });
     if (emptyTag) {
-      // Replace the empty tag and its own line, wherever other tags (or
-      //   descriptions over several lines) put them
-      createTokens(
-        jsdoc.tags.indexOf(emptyTag),
-        jsdoc.source.indexOf(emptyTag.source[0]),
-        1,
-      );
+      // Name the empty tag where it is, after its type (which may end on a
+      //   later line), so its type stays. A one-line block was made multiline
+      //   above, which moved the tag to the line after the `/**`.
+      const lines = emptyTag.source[0].tokens.tag ? emptyTag.source : [
+        jsdoc.source[1],
+      ];
+      const {
+        tokens,
+      } = lines[Math.max(0, lines.findLastIndex(({
+        tokens: {
+          type: lineType,
+        },
+      }) => {
+        return lineType;
+      }))];
+      tokens.name = functionParameterName;
+      if (tokens.type) {
+        tokens.postType = ' ';
+      } else {
+        tokens.postTag = ' ';
+      }
+
+      emptyTag.name = functionParameterName;
+      /**
+       * @type {import('@es-joy/jsdoccomment').JsdocTagWithInline & {
+       *   newAdd?: true
+       * }}
+       */ (emptyTag).newAdd = true;
     } else {
       const {
         foundIndex,
