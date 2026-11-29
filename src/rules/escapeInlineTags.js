@@ -212,7 +212,8 @@ export default iterateJsdoc(({
     utils.reportJSDoc(
       `Unexpected inline JSDoc tag. Did you mean to use {@${tagName}}, \\@${tagName}, or \`@${tagName}\`?`,
       {
-        line: indexes[idx] + 1,
+        // The description starts on the `/**` line or the one below it
+        line: indexes[idx] + (jsdoc.source[0].tokens.description ? 0 : 1),
       },
       enableFixer ?
         () => {
@@ -223,21 +224,18 @@ export default iterateJsdoc(({
             escapeInlineTag,
           ] = escapeInlineTags(tagName);
 
-          utils.setBlockDescription((info, seedTokens, descLines) => {
-            return descLines.map((desc) => {
-              const newDesc = escapeInlineTag(desc);
+          // Only the text of the description lines changes, so the lines keep
+          //   their indentation; the text may also be on the `/**` or `*/`
+          //   line
+          for (const {
+            tokens,
+          } of jsdoc.source) {
+            if (tokens.tag) {
+              break;
+            }
 
-              return {
-                number: 0,
-                source: '',
-                tokens: seedTokens({
-                  ...info,
-                  description: newDesc,
-                  postDelimiter: newDesc.trim() ? ' ' : '',
-                }),
-              };
-            });
-          });
+            tokens.description = escapeInlineTag(tokens.description);
+          }
         } :
         null,
     );
