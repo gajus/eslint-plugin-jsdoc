@@ -63,6 +63,52 @@ export default /** @type {import('../index.js').TestCases} */ ({
         const fn = ( lorem, sit ) => {}
       `,
     },
+    {
+      code: `
+        /**
+         * @param {string} lorem Description.
+         * @param {int} sit */
+        const fn = ( lorem, sit ) => {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Expected JSDoc block lines to be aligned.',
+        },
+      ],
+      options: [
+        'always',
+      ],
+      output: `
+        /**
+         * @param {string} lorem Description.
+         * @param {int}    sit */
+        const fn = ( lorem, sit ) => {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {string} lorem Description.
+         * @returns {string} */
+        const fn = ( lorem ) => {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Expected JSDoc block lines to be aligned.',
+        },
+      ],
+      options: [
+        'always',
+      ],
+      output: `
+        /**
+         * @param   {string} lorem Description.
+         * @returns {string} */
+        const fn = ( lorem ) => {}
+      `,
+    },
     /* eslint-disable @stylistic/no-tabs */
     {
       code: `

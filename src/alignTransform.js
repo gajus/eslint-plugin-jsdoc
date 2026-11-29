@@ -266,7 +266,8 @@ const alignTransform = ({
 
     if (tokens.description === '') {
       nothingAfter.name = true;
-      tokens.postName = '';
+      // Only a closing delimiter on the line may follow, after one space
+      tokens.postName = tokens.end ? ' ' : '';
 
       if (tokens.name === '') {
         nothingAfter.type = true;
