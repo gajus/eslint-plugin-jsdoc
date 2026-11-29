@@ -5,6 +5,71 @@ export default /** @type {import('../index.js').TestCases} */ ({
           /**
            *
            */
+          export function quux () {
+            throw new Error('err')
+          }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           *
+           */
+          function quux () {
+            throw new Error('err')
+          }
+          module.exports = quux;
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           *
+           */
+          function quux () {
+            throw new Error('err')
+          }
+          export { quux };
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           *
+           */
           function quux (foo) {
             throw new Error('err')
           }
@@ -476,6 +541,53 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+          /**
+           *
+           */
+          function quux () {
+            throw new Error('err')
+          }
+      `,
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @throws {Error} err
+           */
+          export function quux () {
+            throw new Error('err')
+          }
+      `,
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           *
+           */
+          function quux () {
+            throw new Error('err')
+          }
+      `,
+      options: [
+        {
+          publicOnly: {
+            ancestorsOnly: true,
+          },
+        },
+      ],
+    },
     {
       code: `
           /**
