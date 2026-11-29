@@ -162,7 +162,8 @@ export default iterateJsdoc(({
       } else if (
         typeof option === 'object' &&
         option.descriptionFormat &&
-        !new RegExp(option.descriptionFormat, 'v').test(description)
+        // eslint-disable-next-line require-unicode-regexp -- As in typescript-eslint; `[\w-]+` is not valid with `v`
+        !new RegExp(option.descriptionFormat).test(description)
       ) {
         report(
           `The description for the "@ts-${directive}" directive must match the ${option.descriptionFormat} format.`,
