@@ -535,6 +535,33 @@ function quux (a) {}
 function quux (a) {}
 // "jsdoc/tag-lines": ["error"|"warn", "any",{"maxBlockLines":2}]
 // Message: Expected a maximum of 2 lines within block description
+
+/**
+ * @param {{
+ *   a: string
+ * }} b
+ * @param {number} c
+ */
+// "jsdoc/tag-lines": ["error"|"warn", "always"]
+// Message: Expected 1 line between tags but found 0
+
+/**
+ * @returns {{
+ *   a: string
+ * }}
+ * @throws {Error}
+ */
+// "jsdoc/tag-lines": ["error"|"warn", "always"]
+// Message: Expected 1 line between tags but found 0
+
+/**
+ * @typedef {{
+ *   a: string
+ * }} Foo
+ * @property {string} a
+ */
+// "jsdoc/tag-lines": ["error"|"warn", "always"]
+// Message: Expected 1 line between tags but found 0
 ````
 
 
