@@ -5,6 +5,7 @@
 * [Options](#user-content-require-throws-options)
     * [`contexts`](#user-content-require-throws-options-contexts)
     * [`exemptedBy`](#user-content-require-throws-options-exemptedby)
+    * [`publicOnly`](#user-content-require-throws-options-publiconly)
 * [Context and settings](#user-content-require-throws-context-and-settings)
 * [Failing examples](#user-content-require-throws-failing-examples)
 * [Passing examples](#user-content-require-throws-passing-examples)
@@ -54,6 +55,23 @@ with `inheritdoc`. If you set this array, it will overwrite the default,
 so be sure to add back `inheritdoc` if you wish its presence to cause
 exemption of the rule.
 
+<a name="user-content-require-throws-options-publiconly"></a>
+<a name="require-throws-options-publiconly"></a>
+### <code>publicOnly</code>
+
+This option will insist that a missing `@throws` is only reported for
+functions / class declarations that are exported from the module.
+May be a boolean or object. If set to `true`, the defaults below will be
+used. If unset, reporting will not be limited to exports.
+
+This object supports the following optional boolean keys (`false` unless
+otherwise noted):
+
+- `ancestorsOnly` - Optimization to only check node ancestors to check if node is exported
+- `esm` - ESM exports are checked (Defaults to `true`)
+- `cjs` - CommonJS exports are checked (Defaults to `true`)
+- `window` - Window global exports are checked
+
 
 <a name="user-content-require-throws-context-and-settings"></a>
 <a name="require-throws-context-and-settings"></a>
@@ -65,7 +83,7 @@ exemption of the rule.
 | Tags     | `throws` |
 | Aliases  | `exception` |
 |Recommended|false|
-| Options  |`contexts`, `exemptedBy`|
+| Options  |`contexts`, `exemptedBy`, `publicOnly`|
 | Settings | `ignoreReplacesDocs`, `overrideReplacesDocs`, `augmentsExtendsReplacesDocs`, `implementsReplacesDocs` |
 
 <a name="user-content-require-throws-failing-examples"></a>
@@ -75,6 +93,35 @@ exemption of the rule.
 The following patterns are considered problems:
 
 ````ts
+/**
+ *
+ */
+export function quux () {
+  throw new Error('err')
+}
+// "jsdoc/require-throws": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @throws declaration.
+
+/**
+ *
+ */
+function quux () {
+  throw new Error('err')
+}
+module.exports = quux;
+// "jsdoc/require-throws": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @throws declaration.
+
+/**
+ *
+ */
+function quux () {
+  throw new Error('err')
+}
+export { quux };
+// "jsdoc/require-throws": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @throws declaration.
+
 /**
  *
  */
@@ -333,6 +380,30 @@ function quux () {
 The following patterns are not considered problems:
 
 ````ts
+/**
+ *
+ */
+function quux () {
+  throw new Error('err')
+}
+// "jsdoc/require-throws": ["error"|"warn", {"publicOnly":true}]
+
+/**
+ * @throws {Error} err
+ */
+export function quux () {
+  throw new Error('err')
+}
+// "jsdoc/require-throws": ["error"|"warn", {"publicOnly":true}]
+
+/**
+ *
+ */
+function quux () {
+  throw new Error('err')
+}
+// "jsdoc/require-throws": ["error"|"warn", {"publicOnly":{"ancestorsOnly":true}}]
+
 /**
  * @throws An error.
  */
