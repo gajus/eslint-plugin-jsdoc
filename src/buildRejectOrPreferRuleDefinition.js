@@ -188,6 +188,18 @@ export const buildRejectOrPreferRuleDefinition = ({
         ...preferredTypesOriginal,
       };
 
+      /**
+       * @param {string} preferredTypeName
+       * @returns {import('./iterateJsdoc.js').PreferredTypes[string]|undefined}
+       */
+      const getPreferredType = (preferredTypeName) => {
+        // An own setting only, not a member of `Object.prototype` such as
+        //   `constructor`
+        return Object.hasOwn(preferredTypes, preferredTypeName) ?
+          preferredTypes[preferredTypeName] :
+          undefined;
+      };
+
       const
         /**
          * @type {{
@@ -234,7 +246,7 @@ export const buildRejectOrPreferRuleDefinition = ({
             '<>',
           ];
           isGenericMatch = checkPostFixes.some((checkPostFix) => {
-            const preferredType = preferredTypes?.[typeNodeName + checkPostFix];
+            const preferredType = getPreferredType(typeNodeName + checkPostFix);
 
             // Does `unifyParentAndChildTypeChecks` need to be checked here?
             if (
@@ -267,7 +279,7 @@ export const buildRejectOrPreferRuleDefinition = ({
           ];
 
           isGenericMatch = checkPostFixes.some((checkPostFix) => {
-            const preferredType = preferredTypes?.[checkPostFix];
+            const preferredType = getPreferredType(checkPostFix);
             if (
               // Does `unifyParentAndChildTypeChecks` need to be checked here?
               (unifyParentAndChildTypeChecks || isNameOfGeneric ||
@@ -285,7 +297,7 @@ export const buildRejectOrPreferRuleDefinition = ({
           });
         }
 
-        const prefType = preferredTypes?.[typeNodeName];
+        const prefType = getPreferredType(typeNodeName);
         const directNameMatch = prefType !== undefined &&
           !Object.values(preferredTypes).includes(typeNodeName);
         const specificUnify = typeof prefType === 'object' &&

@@ -132,7 +132,7 @@ export default iterateJsdoc(({
    * @returns {boolean}
    */
   const hasOptionTag = (tagName) => {
-    return Boolean(tags[tagName]);
+    return Object.hasOwn(tags, tagName) && Boolean(tags[tagName]);
   };
 
   const whitelistedTags = utils.filterTags(({

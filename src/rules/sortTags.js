@@ -332,7 +332,7 @@ export default iterateJsdoc(({
       }
 
       const ct = countTagEmptyLines(tag);
-      if (ct && (!tagExceptions[tag.tag] || tagExceptions[tag.tag] < ct)) {
+      if (ct && (!Object.hasOwn(tagExceptions, tag.tag) || tagExceptions[tag.tag] < ct)) {
         const fixer = () => {
           let foundFirstTag = false;
 
