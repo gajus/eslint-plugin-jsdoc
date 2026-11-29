@@ -40,7 +40,9 @@ export default iterateJsdoc(({
       delimiter,
       description,
       end,
+      name,
       tag,
+      type,
     } = tokens;
 
     /**
@@ -88,7 +90,8 @@ export default iterateJsdoc(({
 
       tokens.start = indent + ' ';
       tokens.delimiter = '*';
-      tokens.postDelimiter = tag || description ? ' ' + extraIndent : '';
+      // The lines of a type over several lines hold their text in `type`
+      tokens.postDelimiter = tag || type || name || description ? ' ' + extraIndent : '';
     };
 
     /**
