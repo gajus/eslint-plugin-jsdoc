@@ -227,6 +227,42 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        /** @async {Promise<void>} */
+        async function quux () {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: '@async should be empty.',
+        },
+      ],
+      output: `
+        /** @async */
+        async function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Desc.
+         * @async {Promise<void>} */
+        async function quux () {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@async should be empty.',
+        },
+      ],
+      output: `
+        /**
+         * Desc.
+         * @async */
+        async function quux () {}
+      `,
+    },
+    {
+      code: `
         /** @private A */
         const a = "a";
       `,
