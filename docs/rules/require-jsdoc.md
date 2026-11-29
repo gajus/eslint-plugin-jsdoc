@@ -241,6 +241,20 @@ Defaults to `true`.
 The following patterns are considered problems:
 
 ````ts
+export namespace Quux {
+  export function f(a: string) {}
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true,"require":{"FunctionDeclaration":true}}]
+// Message: Missing JSDoc comment.
+
+export namespace Quux {
+  export namespace Corge {
+    export function f(a: string) {}
+  }
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true,"require":{"FunctionDeclaration":true}}]
+// Message: Missing JSDoc comment.
+
 /** This is comment */
 export interface Foo {
   /** This is comment x2 */
@@ -1316,6 +1330,16 @@ export class Quux {
 The following patterns are not considered problems:
 
 ````ts
+namespace Quux {
+  export function f(a: string) {}
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true,"require":{"FunctionDeclaration":true}}]
+
+export namespace Quux {
+  function f(a: string) {}
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true,"require":{"FunctionDeclaration":true}}]
+
 interface FooBar {
   fooBar: string;
 }
