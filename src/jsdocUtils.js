@@ -1727,7 +1727,13 @@ const splitTopLevelCommas = (str) => {
 const parseClosureTemplateTag = (tag) => {
   return splitTopLevelCommas(tag.name)
     .map((type) => {
-      return type.trim().replace(/^\[?\s*(?<name>.*?)\s*=.*$/v, '$<name>');
+      const trimmed = type.trim();
+      const defaultIndex = trimmed.indexOf('=');
+
+      // Without a default, the name is kept as is
+      return defaultIndex === -1 ?
+        trimmed :
+        trimmed.slice(0, defaultIndex).replace(/^\[/v, '').trim();
     });
 };
 

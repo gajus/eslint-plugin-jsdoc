@@ -798,6 +798,23 @@ export default /** @type {import('../index.js').TestCases} */ ({
       },
     },
     {
+      // A long run of spaces in a bracketed name without a default
+      code: `
+      /**
+       * @template [${' '.repeat(1_000)}T]
+       * @param {T} a
+       */
+      function quux (a) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: `Syntax error in namepath: [${' '.repeat(1_000)}T]`,
+        },
+      ],
+      ignoreReadme: true,
+    },
+    {
       code: `
       /**
        * @suppress
