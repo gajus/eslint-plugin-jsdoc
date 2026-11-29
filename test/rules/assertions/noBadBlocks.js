@@ -276,6 +276,25 @@ export default /** @type {import('../index.js').TestCases} */ ({
       code: '/* @ts-nocheck */',
     },
     {
+      code: `
+          async function load (url) {
+            return import(/* @vite-ignore */ url);
+          }
+      `,
+    },
+    {
+      code: `
+          export const store = /* @__PURE__ */ createStore();
+          export const otherStore = /*@__PURE__*/ createStore();
+      `,
+    },
+    {
+      code: `
+          /* @__NO_SIDE_EFFECTS__ */
+          export function make () {}
+      `,
+    },
+    {
       code: '/* */',
     },
     {
