@@ -259,6 +259,43 @@ export function exportedFunction(value) {
 }
 // "jsdoc/require-param-description": ["error"|"warn", {"contexts":["any"],"publicOnly":{"cjs":false,"esm":true}}]
 // Message: Missing JSDoc @param "value" description.
+
+/**
+ * Desc.
+ * @param foo
+ */
+export declare function quux (foo: string): void;
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
+/**
+ * Desc.
+ * @param foo
+ */
+export function quux (foo: string): void;
+export function quux (foo: any) {}
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
+export namespace NS {
+  /**
+   * Desc.
+   * @param foo
+   */
+  export function quux (foo: string) {}
+}
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
+declare module 'x' {
+  /**
+   * Desc.
+   * @param foo
+   */
+  export function quux (foo: string): void;
+}
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
 ````
 
 
@@ -348,5 +385,24 @@ function quux (foo) {
 }
 module.exports = quux;
 // "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":{"cjs":false}}]
+
+namespace NS {
+  /**
+   * Desc.
+   * @param foo
+   */
+  export function quux (foo: string) {}
+}
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+
+export namespace NS {
+  /**
+   * Desc.
+   * @param foo
+   */
+  function quux (foo: string): void;
+  function quux (foo: any) {}
+}
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
 ````
 
