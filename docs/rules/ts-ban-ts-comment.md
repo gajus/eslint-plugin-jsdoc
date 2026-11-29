@@ -110,6 +110,11 @@ foo();
 // "jsdoc/ts-ban-ts-comment": ["error"|"warn", {"minimumDescriptionLength":10}]
 // Message: Include a description after the "@ts-expect-error" directive to explain why the @ts-expect-error is necessary. The description must be 10 characters or longer.
 
+// @ts-expect-error: TS2345 not a ticket id
+foo();
+// "jsdoc/ts-ban-ts-comment": ["error"|"warn", {"ts-expect-error":{"descriptionFormat":"^: TS\\d+ [\\w-]+$"}}]
+// Message: The description for the "@ts-expect-error" directive must match the ^: TS\d+ [\w-]+$ format.
+
 /*
    @ts-expect-error: not matching format text */
 foo();
@@ -149,6 +154,10 @@ foo();
 
 // @ts-expect-error: Suppress next line
 foo();
+
+// @ts-expect-error: TS2345 ABC-123
+foo();
+// "jsdoc/ts-ban-ts-comment": ["error"|"warn", {"ts-expect-error":{"descriptionFormat":"^: TS\\d+ [\\w-]+$"}}]
 
 // @ts-expect-error: TS2345 because reasons
 foo();
