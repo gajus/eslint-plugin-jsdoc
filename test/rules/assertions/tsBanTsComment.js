@@ -130,6 +130,25 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+      // @ts-expect-error: TS2345 not a ticket id
+      foo();
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'The description for the "@ts-expect-error" directive must match the ^: TS\\d+ [\\w-]+$ format.',
+        },
+      ],
+      options: [
+        {
+          'ts-expect-error': {
+            descriptionFormat: '^: TS\\d+ [\\w-]+$',
+          },
+        },
+      ],
+    },
+    {
+      code: `
       /*
          @ts-expect-error: not matching format text */
       foo();
@@ -202,6 +221,19 @@ export default /** @type {import('../index.js').TestCases} */ ({
       // @ts-expect-error: Suppress next line
       foo();
       `,
+    },
+    {
+      code: `
+      // @ts-expect-error: TS2345 ABC-123
+      foo();
+      `,
+      options: [
+        {
+          'ts-expect-error': {
+            descriptionFormat: '^: TS\\d+ [\\w-]+$',
+          },
+        },
+      ],
     },
     {
       code: `
