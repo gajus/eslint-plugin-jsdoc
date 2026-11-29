@@ -169,6 +169,16 @@ function quux () {
 // "jsdoc/implements-on-classes": ["error"|"warn", {"fix":"remove"}]
 // Message: @implements used on a non-constructor function
 
+/** @implements {SomeClass} Implements it
+ * and more text.
+ * @param a The a.
+ */
+function quux (a) {
+
+}
+// "jsdoc/implements-on-classes": ["error"|"warn", {"fix":"remove"}]
+// Message: @implements used on a non-constructor function
+
 /**
  * Desc.
  * @implements {SomeClass}
