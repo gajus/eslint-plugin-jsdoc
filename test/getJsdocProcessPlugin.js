@@ -277,6 +277,129 @@ describe('`getJsdocProcessorPlugin`', () => {
     });
   });
 
+  it('returns text and files (with &#99999999; and &#x99999999;, above U+10FFFF)', () => {
+    const filename = 'something.js';
+    const text = `
+    /**
+     * @example
+     * doSth('&#99999999; and &#x99999999;');
+     */
+    function doSth () {}
+    `;
+
+    check({
+      filename,
+      result: [
+        text,
+        {
+          filename: 'something.md/*.js',
+          text: '\ndoSth(\'\uFFFD and \uFFFD\');',
+        },
+      ],
+      text,
+    });
+  });
+
+  it('lints the file and its example with a character reference above U+10FFFF', async () => {
+    const eslint = new ESLint({
+      overrideConfig: [
+        {
+          files: [
+            '**/*.js',
+          ],
+          plugins: {
+            examples: getJsdocProcessorPlugin(),
+          },
+          processor: 'examples/examples',
+          rules: {
+            'no-debugger': 'error',
+          },
+        },
+      ],
+      overrideConfigFile: true,
+    });
+    const [
+      result,
+    ] = await eslint.lintText('/**\n * @example\n * debugger; f(\'&#99999999;\');\n */\nfunction quux () {\n  debugger;\n}\n', {
+      filePath: `${import.meta.dirname}/processor-host.js`,
+    });
+    expect(result.messages.map(({
+      line,
+      message,
+    }) => {
+      return [
+        line, message,
+      ];
+    })).to.deep.equal([
+      [
+        6, 'Unexpected \'debugger\' statement.',
+      ],
+      [
+        3, '@example error (no-debugger): Unexpected \'debugger\' statement.',
+      ],
+    ]);
+  });
+
+  it('lints the file when its comments cannot be read', async () => {
+    const eslint = new ESLint({
+      overrideConfig: [
+        {
+          files: [
+            '**/*.js',
+          ],
+          plugins: {
+            examples: getJsdocProcessorPlugin({
+              // A parser giving no comments
+              parser: {
+                parseForESLint (code) {
+                  return {
+                    ast: /** @type {import('eslint').AST.Program} */ (/** @type {unknown} */ (espree.parse(code, {
+                      ecmaVersion: 'latest',
+                      sourceType: 'module',
+                    }))),
+                  };
+                },
+              },
+            }),
+          },
+          processor: 'examples/examples',
+          rules: {
+            'no-debugger': 'error',
+          },
+        },
+      ],
+      overrideConfigFile: true,
+    });
+    const {
+      log,
+    } = console;
+    // eslint-disable-next-line no-console -- The processor logs the error
+    console.log = () => {};
+    /** @type {import('eslint').ESLint.LintResult[]} */
+    let results;
+    try {
+      results = await eslint.lintText('/**\n * @example\n * debugger;\n */\nfunction quux () {\n  debugger;\n}\n', {
+        filePath: `${import.meta.dirname}/processor-host.js`,
+      });
+    } finally {
+      // eslint-disable-next-line no-console, require-atomic-updates -- Restored after the run
+      console.log = log;
+    }
+
+    expect(results[0].messages.map(({
+      line,
+      message,
+    }) => {
+      return [
+        line, message,
+      ];
+    })).to.deep.equal([
+      [
+        6, 'Unexpected \'debugger\' statement.',
+      ],
+    ]);
+  });
+
   it('returns text and files (no asterisk example)', () => {
     const options = {
       exampleCodeRegex: '```js([\\s\\S]*)```',
