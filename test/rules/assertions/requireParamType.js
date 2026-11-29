@@ -185,6 +185,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @param
+           *   root The options.
+           * @param {string} root.bar The bar.
+           */
+          function quux ({bar}) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing root type for @param.',
+        },
+      ],
+      options: [
+        {
+          setDefaultDestructuredRootType: true,
+        },
+      ],
+      output: `
+          /**
+           * @param {object}
+           *   root The options.
+           * @param {string} root.bar The bar.
+           */
+          function quux ({bar}) {}
+      `,
+    },
+    {
+      code: `
+          /**
            * @param {number} foo
            * @param root
            * @param {boolean} baz
