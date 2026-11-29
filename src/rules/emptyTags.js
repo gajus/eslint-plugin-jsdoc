@@ -60,6 +60,7 @@ export default iterateJsdoc(({
           delimiter,
           end,
           postName,
+          postType,
           start,
         },
       } = tag.source[0];
@@ -74,7 +75,9 @@ export default iterateJsdoc(({
           {
             delimiter,
             end,
-            postName: end ? postName : '',
+            // Keep the space before `*/`, after the name or, with only a
+            //   type, after the type
+            postName: end ? postName || postType : '',
             start,
           },
         );
