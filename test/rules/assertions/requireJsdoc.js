@@ -8,6 +8,74 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        export namespace Quux {
+          export function f(a: string) {}
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+          require: {
+            FunctionDeclaration: true,
+          },
+        },
+      ],
+      output: `
+        export namespace Quux {
+          /**
+           *
+           */
+          export function f(a: string) {}
+        }
+      `,
+    },
+    {
+      code: `
+        export namespace Quux {
+          export namespace Corge {
+            export function f(a: string) {}
+          }
+        }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+          require: {
+            FunctionDeclaration: true,
+          },
+        },
+      ],
+      output: `
+        export namespace Quux {
+          export namespace Corge {
+            /**
+             *
+             */
+            export function f(a: string) {}
+          }
+        }
+      `,
+    },
+    {
+      code: `
           /** This is comment */
           export interface Foo {
             /** This is comment x2 */
@@ -5091,6 +5159,42 @@ function quux (foo) {
     },
   ],
   valid: [
+    {
+      code: `
+        namespace Quux {
+          export function f(a: string) {}
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+          require: {
+            FunctionDeclaration: true,
+          },
+        },
+      ],
+    },
+    {
+      code: `
+        export namespace Quux {
+          function f(a: string) {}
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+          require: {
+            FunctionDeclaration: true,
+          },
+        },
+      ],
+    },
     {
       code: `
       interface FooBar {

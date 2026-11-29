@@ -993,70 +993,6 @@ const isPrivate = (node) => {
 };
 
 /**
- *
- * @param {import('eslint').Rule.Node} node
- * @param {import('eslint').SourceCode} sourceCode
- * @param {import('./rules/requireJsdoc.js').RequireJsdocOpts} opt
- * @param {import('./iterateJsdoc.js').Settings} settings
- * @returns {boolean}
- */
-const isUncommentedExport = function (node, sourceCode, opt, settings) {
-  // console.log({node});
-  // Optimize with ancestor check for esm
-  if (opt.esm) {
-    if (isPrivate(node) ||
-      node.parent && isPrivate(node.parent)) {
-      return false;
-    }
-
-    const exportNode = getExportAncestor(node);
-
-    // Is export node comment
-    if (exportNode && !findJSDocComment(exportNode, sourceCode, settings)) {
-      return true;
-    }
-
-    /**
-     * Some typescript types are not in variable map, but inherit exported (interface property and method)
-     */
-    if (
-      isExportByAncestor(node) &&
-      !findJSDocComment(node, sourceCode, settings)
-    ) {
-      return true;
-    }
-  }
-
-  const ast = /** @type {unknown} */ (sourceCode.ast);
-
-  const parseResult = parse(
-    /** @type {import('eslint').Rule.Node} */
-    (ast),
-    node,
-    opt,
-  );
-
-  return isNodeExported(
-    node, /** @type {CreatedNode} */ (parseResult.globalVars), opt,
-  );
-};
-
-/**
- * Normalizes the `publicOnly` option of the rules which support it.
- * @param {boolean|{[key: string]: boolean|undefined}} publicOnly
- * @returns {import('./rules/requireJsdoc.js').RequireJsdocOpts}
- */
-const getPublicOnlyOptions = (publicOnly) => {
-  const opts = typeof publicOnly === 'object' ? publicOnly : {};
-  return {
-    ancestorsOnly: Boolean(opts.ancestorsOnly ?? false),
-    esm: Boolean(opts.esm ?? true),
-    initModuleExports: Boolean(opts.cjs ?? true),
-    initWindow: Boolean(opts.window ?? false),
-  };
-};
-
-/**
  * Whether `node` is in an ambient namespace (`declare namespace`, or a
  *   namespace within one), whose members are exported with or without `export`
  * @param {import('eslint').Rule.Node} node
@@ -1181,6 +1117,75 @@ const isPublicByExport = (node) => {
 
   // A namespace around it has no `export`, but a statement may export it
   return isExportedByName(declaration);
+};
+
+/**
+ *
+ * @param {import('eslint').Rule.Node} node
+ * @param {import('eslint').SourceCode} sourceCode
+ * @param {import('./rules/requireJsdoc.js').RequireJsdocOpts} opt
+ * @param {import('./iterateJsdoc.js').Settings} settings
+ * @returns {boolean}
+ */
+const isUncommentedExport = function (node, sourceCode, opt, settings) {
+  // console.log({node});
+  // Optimize with ancestor check for esm
+  if (opt.esm) {
+    if (isPrivate(node) ||
+      node.parent && isPrivate(node.parent)) {
+      return false;
+    }
+
+    // Exported from a TypeScript namespace which is not exported itself
+    if (isPublicByExport(node) === false) {
+      return false;
+    }
+
+    const exportNode = getExportAncestor(node);
+
+    // Is export node comment
+    if (exportNode && !findJSDocComment(exportNode, sourceCode, settings)) {
+      return true;
+    }
+
+    /**
+     * Some typescript types are not in variable map, but inherit exported (interface property and method)
+     */
+    if (
+      isExportByAncestor(node) &&
+      !findJSDocComment(node, sourceCode, settings)
+    ) {
+      return true;
+    }
+  }
+
+  const ast = /** @type {unknown} */ (sourceCode.ast);
+
+  const parseResult = parse(
+    /** @type {import('eslint').Rule.Node} */
+    (ast),
+    node,
+    opt,
+  );
+
+  return isNodeExported(
+    node, /** @type {CreatedNode} */ (parseResult.globalVars), opt,
+  );
+};
+
+/**
+ * Normalizes the `publicOnly` option of the rules which support it.
+ * @param {boolean|{[key: string]: boolean|undefined}} publicOnly
+ * @returns {import('./rules/requireJsdoc.js').RequireJsdocOpts}
+ */
+const getPublicOnlyOptions = (publicOnly) => {
+  const opts = typeof publicOnly === 'object' ? publicOnly : {};
+  return {
+    ancestorsOnly: Boolean(opts.ancestorsOnly ?? false),
+    esm: Boolean(opts.esm ?? true),
+    initModuleExports: Boolean(opts.cjs ?? true),
+    initWindow: Boolean(opts.window ?? false),
+  };
 };
 
 /**
