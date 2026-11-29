@@ -77,6 +77,31 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+      /**
+
+       * Some text
+       * More text
+       * @param {number} x
+       */
+      function functionWithClearName(x) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'There should be no blank lines in block descriptions followed by tags.',
+        },
+      ],
+      output: `
+      /**
+       * Some text
+       * More text
+       * @param {number} x
+       */
+      function functionWithClearName(x) {}
+      `,
+    },
+    {
+      code: `
         /**
          *
          * Seniority levels that participate in distribution, in display

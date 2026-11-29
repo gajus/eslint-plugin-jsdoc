@@ -63,13 +63,14 @@ export default iterateJsdoc(({
    */
   const dropLeadingBlankLines = (dropCount) => {
     return () => {
-      utils.setBlockDescription((info, seedTokens, descriptions, postDelimiters) => {
+      utils.setBlockDescription((info, seedTokens, descriptions, postDelimiters, prefixes) => {
         return descriptions.slice(dropCount).map((description, idx) => {
           return {
             number: 0,
             source: '',
             tokens: seedTokens({
               ...info,
+              ...prefixes[idx + dropCount],
               description,
               postDelimiter: description ? postDelimiters[idx + dropCount] : '',
             }),
