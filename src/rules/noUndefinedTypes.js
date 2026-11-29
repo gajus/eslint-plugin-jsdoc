@@ -239,6 +239,27 @@ const stripPseudoTypes = (str) => {
   return str && str.replace(/(?:\.|<>|\.<>|\[\])$/v, '');
 };
 
+/**
+ * @typedef {{
+ *   closedTypes: Set<string>,
+ *   globals: string[],
+ *   imports: string[],
+ *   importTags: string[],
+ *   names: Set<string>,
+ *   runtimeIdentifiers: Map<import('eslint').Scope.Scope|null, Set<string>>,
+ *   templateTags: import('comment-parser').Spec[],
+ *   typedefDeclarations: string[],
+ * }} FileTypes
+ */
+
+/**
+ * What the blocks of a file have in common, by the context of the rule for
+ *   the file, as collecting it again for each block took time quadratic in
+ *   the number of blocks.
+ * @type {WeakMap<import('eslint').Rule.RuleContext, FileTypes>}
+ */
+const fileTypesByContext = new WeakMap();
+
 export default iterateJsdoc(({
   context,
   node,
@@ -378,68 +399,6 @@ export default iterateJsdoc(({
     return;
   }
 
-  const allComments = sourceCode.getAllComments();
-  const comments = getJSDocCommentBlocks(sourceCode);
-
-  const globals = allComments
-    .filter((comment) => {
-      return (/^\s*globals/v).test(comment.value);
-    }).flatMap((commentNode) => {
-      return commentNode.value.replace(/^\s*globals/v, '').trim().split(/,\s*/v);
-    }).concat(Object.keys(context.languageOptions.globals ?? []));
-
-  const typedefs = getDocumentNamepathDefiningTags(sourceCode);
-
-  const typedefDeclarations = typedefs
-    .map((tag) => {
-      return tag.name;
-    });
-
-  const importTags = settings.mode === 'typescript' ? /** @type {string[]} */ (comments.flatMap((doc) => {
-    return doc.tags.filter(({
-      tag,
-    }) => {
-      return tag === 'import';
-    });
-  }).flatMap((tag) => {
-    const {
-      description,
-      name,
-      type,
-    } = tag;
-    const typePart = type ? `{${type}} ` : '';
-    const imprt = 'import ' + (description ?
-      `${typePart}${name} ${description}` :
-      `${typePart}${name}`);
-
-    const importsExports = parseImportsExports(imprt.trim());
-
-    const types = [];
-    const namedImports = Object.values(importsExports.namedImports || {})[0]?.[0];
-    if (namedImports) {
-      if (namedImports.default) {
-        types.push(namedImports.default);
-      }
-
-      if (namedImports.names) {
-        types.push(...Object.keys(namedImports.names));
-      }
-    }
-
-    const namespaceImports = Object.values(importsExports.namespaceImports || {})[0]?.[0];
-    if (namespaceImports) {
-      if (namespaceImports.namespace) {
-        types.push(namespaceImports.namespace);
-      }
-
-      if (namespaceImports.default) {
-        types.push(namespaceImports.default);
-      }
-    }
-
-    return types;
-  }).filter(Boolean)) : [];
-
   const ancestorNodes = [];
 
   let currentNode = node;
@@ -465,26 +424,6 @@ export default iterateJsdoc(({
       return tag.tag === 'template';
     });
   };
-
-  // `currentScope` may be `null` or `Program`, so in such a case,
-  //  we look to present tags instead
-  const templateTags = ancestorNodes.length ?
-    ancestorNodes.flatMap((ancestorNode) => {
-      return getTemplateTags(ancestorNode);
-    }) :
-    // We err on the side of being too aggressive; checking only
-    //   present tags is not sufficient
-    comments.flatMap((doc) => {
-      return doc.tags.filter(({
-        tag,
-      }) => {
-        return tag === 'template';
-      });
-    });
-
-  const closureGenericTypes = templateTags.flatMap((tag) => {
-    return utils.parseClosureTemplateTag(tag);
-  });
 
   // In modules, including Node, there is a global scope at top with the
   //  Program scope inside
@@ -523,7 +462,16 @@ export default iterateJsdoc(({
 
     getChildScopes(scp);
 
-    while (scp) {
+    /**
+     * @param {import("eslint").Scope.Scope} sc
+     * @returns {boolean} Whether `sc` is the scope of the file (or the
+     *   global scope), whose names are among those of `getFileTypes`
+     */
+    const isFileScope = (sc) => {
+      return sc === globalScope || cjsOrESMScope && sc.upper === globalScope;
+    };
+
+    while (scp && !isFileScope(scp)) {
       for (const {
         name,
       } of scp.variables) {
@@ -653,207 +601,315 @@ export default iterateJsdoc(({
   };
 
   /**
-   * We treat imports differently as we can't introspect their children.
-   * @type {string[]}
+   * Collects the names which all blocks of the file have in common.
+   * @returns {FileTypes}
    */
-  const imports = [];
+  const getFileTypes = () => {
+    const allComments = sourceCode.getAllComments();
+    const comments = getJSDocCommentBlocks(sourceCode);
 
-  /** @type {Set<string>} */
-  const closedTypes = new Set();
+    const globals = allComments
+      .filter((comment) => {
+        return (/^\s*globals/v).test(comment.value);
+      }).flatMap((commentNode) => {
+        return commentNode.value.replace(/^\s*globals/v, '').trim().split(/,\s*/v);
+      }).concat(Object.keys(context.languageOptions.globals ?? []));
 
-  const tsModuleVariables = scopeManager.scopes.filter(({
-    type,
-  }) => {
-    // @ts-expect-error TS
-    return type === 'tsModule';
-  }).flatMap(({
-    variables,
-  }) => {
-    return variables.map(({
+    const typedefs = getDocumentNamepathDefiningTags(sourceCode);
+
+    const typedefDeclarations = typedefs
+      .map((tag) => {
+        return tag.name;
+      });
+
+    const importTags = settings.mode === 'typescript' ? /** @type {string[]} */ (comments.flatMap((doc) => {
+      return doc.tags.filter(({
+        tag,
+      }) => {
+        return tag === 'import';
+      });
+    }).flatMap((tag) => {
+      const {
+        description,
+        name,
+        type,
+      } = tag;
+      const typePart = type ? `{${type}} ` : '';
+      const imprt = 'import ' + (description ?
+        `${typePart}${name} ${description}` :
+        `${typePart}${name}`);
+
+      const importsExports = parseImportsExports(imprt.trim());
+
+      const types = [];
+      const namedImports = Object.values(importsExports.namedImports || {})[0]?.[0];
+      if (namedImports) {
+        if (namedImports.default) {
+          types.push(namedImports.default);
+        }
+
+        if (namedImports.names) {
+          types.push(...Object.keys(namedImports.names));
+        }
+      }
+
+      const namespaceImports = Object.values(importsExports.namespaceImports || {})[0]?.[0];
+      if (namespaceImports) {
+        if (namespaceImports.namespace) {
+          types.push(namespaceImports.namespace);
+        }
+
+        if (namespaceImports.default) {
+          types.push(namespaceImports.default);
+        }
+      }
+
+      return types;
+    }).filter(Boolean)) : [];
+
+    /**
+     * We treat imports differently as we can't introspect their children.
+     * @type {string[]}
+     */
+    const imports = [];
+
+    /** @type {Set<string>} */
+    const closedTypes = new Set();
+
+    const tsModuleVariables = scopeManager.scopes.filter(({
+      type,
+    }) => {
+      // @ts-expect-error TS
+      return type === 'tsModule';
+    }).flatMap(({
+      variables,
+    }) => {
+      return variables.map(({
+        name,
+      }) => {
+        return name;
+      });
+    });
+
+    const names = new Set(globalScope.variables.map(({
       name,
     }) => {
       return name;
-    });
-  });
+    })
 
-  const allDefinedTypes = new Set(globalScope.variables.map(({
-    name,
-  }) => {
-    return name;
-  })
-
-    // If the file is a module, concat the variables from the module scope.
-    .concat(
-      cjsOrESMScope ?
-        globalScope.childScopes.flatMap(({
-          variables,
-        }) => {
-          return variables;
-        }).flatMap(({
-          identifiers,
-          name,
-        }) => {
-          const globalItem = /** @type {import('estree').Identifier & {parent: import('@typescript-eslint/types').TSESTree.Node}} */ (
-            identifiers?.[0]
-          )?.parent;
-          switch (globalItem?.type) {
-            case 'ClassDeclaration':
-              closedTypes.add(name);
-              return [
-                name,
-                ...globalItem.body.body.map((item) => {
-                  const property = /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
-                    /** @type {import('@typescript-eslint/types').TSESTree.PropertyDefinition} */ (
-                      item)?.key)?.name;
-                  /* c8 ignore next 3 -- Guard */
-                  if (!property) {
-                    return '';
-                  }
-
-                  return `${name}.${property}`;
-                }).filter(Boolean),
-              ];
-            case 'ImportDefaultSpecifier':
-            case 'ImportNamespaceSpecifier':
-            case 'ImportSpecifier':
-              imports.push(name);
-              break;
-            case 'TSInterfaceDeclaration':
-              return [
-                name,
-                ...globalItem.body.body.map((item) => {
-                  const property = /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
-                    /** @type {import('@typescript-eslint/types').TSESTree.TSPropertySignature} */ (
-                      item)?.key)?.name;
-                  /* c8 ignore next 3 -- Guard */
-                  if (!property) {
-                    return '';
-                  }
-
-                  return `${name}.${property}`;
-                }).filter(Boolean),
-              ];
-            case 'TSModuleDeclaration':
-              closedTypes.add(name);
-              return [
-                name,
-                ...getNamespaceTypes(name, globalItem),
-              ];
-            case 'VariableDeclarator':
-              if (/** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
-                /** @type {import('@typescript-eslint/types').TSESTree.CallExpression} */ (
-                  globalItem?.init
-                )?.callee)?.name === 'require'
-              ) {
-                imports.push(/** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
-                  globalItem.id
-                ).name);
-                break;
-              }
-
-              // Module scope names are also defined
-              return [
-                name,
-              ];
-          }
-
-          return [
+      // If the file is a module, concat the variables from the module scope.
+      .concat(
+        cjsOrESMScope ?
+          globalScope.childScopes.flatMap(({
+            variables,
+          }) => {
+            return variables;
+          }).flatMap(({
+            identifiers,
             name,
-          ];
-        /* c8 ignore next */
-        }) : [],
-    )
-    .concat(extraTypes)
-    .concat(typedefDeclarations)
-    .concat(importTags)
-    .concat(definedTypes)
-    .concat(tsModuleVariables)
-    .concat(/** @type {string[]} */ (definedPreferredTypes))
-    .concat((() => {
-      let nodeToCheck = node;
-      if (node?.type === 'ExportNamedDeclaration' || node?.type === 'ExportDefaultDeclaration') {
-        nodeToCheck = /** @type {import('estree').ClassDeclaration & import('eslint').Rule.NodeParentExtension} */ (
-          /** @type {import('estree').ExportNamedDeclaration & import('eslint').Rule.NodeParentExtension} */
-          (nodeToCheck)?.declaration
-        );
-      }
+          }) => {
+            const globalItem = /** @type {import('estree').Identifier & {parent: import('@typescript-eslint/types').TSESTree.Node}} */ (
+              identifiers?.[0]
+            )?.parent;
+            switch (globalItem?.type) {
+              case 'ClassDeclaration':
+                closedTypes.add(name);
+                return [
+                  name,
+                  ...globalItem.body.body.map((item) => {
+                    const property = /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
+                      /** @type {import('@typescript-eslint/types').TSESTree.PropertyDefinition} */ (
+                        item)?.key)?.name;
+                    /* c8 ignore next 3 -- Guard */
+                    if (!property) {
+                      return '';
+                    }
 
-      // Other class members are not in scope, but we need them (e.g., for a
-      //   sibling property or method referenced by `{@link}`, or a member
-      //   referenced by `{@link}` from the class's own JSDoc block), and we
-      //   grab them here
-      /** @type {import('estree').ClassBody|undefined} */
-      let classBody;
-      /** @type {string|undefined} */
-      let className;
-      if (nodeToCheck?.type === 'MethodDefinition' || nodeToCheck?.type === 'PropertyDefinition') {
-        classBody = /** @type {import('estree').ClassBody} */ (nodeToCheck.parent);
-        className = /** @type {import('estree').ClassDeclaration} */ (
-          nodeToCheck.parent?.parent
-        )?.id?.name;
-      } else if (nodeToCheck?.type === 'ClassDeclaration' || nodeToCheck?.type === 'ClassExpression') {
-        classBody = nodeToCheck.body;
-        className = nodeToCheck.id?.name;
-      }
+                    return `${name}.${property}`;
+                  }).filter(Boolean),
+                ];
+              case 'ImportDefaultSpecifier':
+              case 'ImportNamespaceSpecifier':
+              case 'ImportSpecifier':
+                imports.push(name);
+                break;
+              case 'TSInterfaceDeclaration':
+                return [
+                  name,
+                  ...globalItem.body.body.map((item) => {
+                    const property = /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
+                      /** @type {import('@typescript-eslint/types').TSESTree.TSPropertySignature} */ (
+                        item)?.key)?.name;
+                    /* c8 ignore next 3 -- Guard */
+                    if (!property) {
+                      return '';
+                    }
 
-      if (classBody) {
-        return classBody.body.flatMap((methodOrProp) => {
+                    return `${name}.${property}`;
+                  }).filter(Boolean),
+                ];
+              case 'TSModuleDeclaration':
+                closedTypes.add(name);
+                return [
+                  name,
+                  ...getNamespaceTypes(name, globalItem),
+                ];
+              case 'VariableDeclarator':
+                if (/** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
+                  /** @type {import('@typescript-eslint/types').TSESTree.CallExpression} */ (
+                    globalItem?.init
+                  )?.callee)?.name === 'require'
+                ) {
+                  imports.push(/** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
+                    globalItem.id
+                  ).name);
+                  break;
+                }
+
+                // Module scope names are also defined
+                return [
+                  name,
+                ];
+            }
+
+            return [
+              name,
+            ];
+          /* c8 ignore next */
+          }) : [],
+      )
+      .concat(extraTypes)
+      .concat(typedefDeclarations)
+      .concat(importTags)
+      .concat(definedTypes)
+      .concat(tsModuleVariables)
+      .concat(/** @type {string[]} */ (definedPreferredTypes))
+      .concat((() => {
+        // Detect static property assignments like `MyClass.Prop = ...`
+        const programBody = /** @type {import('@typescript-eslint/types').TSESTree.Program} */ (
+          sourceCode.ast
+        ).body;
+
+        return programBody.flatMap((statement) => {
           if (
-            (methodOrProp.type === 'MethodDefinition' ||
-            methodOrProp.type === 'PropertyDefinition') &&
-            methodOrProp.key.type === 'Identifier'
+            statement.type === 'ExpressionStatement' &&
+            statement.expression.type === 'AssignmentExpression' &&
+            statement.expression.left.type === 'MemberExpression' &&
+            statement.expression.left.object.type === 'Identifier' &&
+            statement.expression.left.property.type === 'Identifier' &&
+            closedTypes.has(statement.expression.left.object.name)
           ) {
             return [
-              methodOrProp.key.name,
-              `${className}.${methodOrProp.key.name}`,
+              `${statement.expression.left.object.name}.${statement.expression.left.property.name}`,
             ];
           }
-          /* c8 ignore next 2 -- Not yet built */
 
-          return '';
-        }).filter(Boolean);
-      }
+          return [];
+        });
+      })())
+      .concat(settings.mode === 'typescript' ? typescriptGlobals : []));
 
-      return [];
-    })())
-    .concat((() => {
-      // Detect static property assignments like `MyClass.Prop = ...`
-      const programBody = /** @type {import('@typescript-eslint/types').TSESTree.Program} */ (
-        sourceCode.ast
-      ).body;
+    return {
+      closedTypes,
+      globals,
+      imports,
+      importTags,
+      names,
+      runtimeIdentifiers: new Map(),
+      templateTags: comments.flatMap((doc) => {
+        return doc.tags.filter(({
+          tag,
+        }) => {
+          return tag === 'template';
+        });
+      }),
+      typedefDeclarations,
+    };
+  };
 
-      return programBody.flatMap((statement) => {
+  const fileTypes = fileTypesByContext.get(context) ?? getFileTypes();
+  fileTypesByContext.set(context, fileTypes);
+
+  // `currentScope` may be `null` or `Program`, so in such a case,
+  //  we look to present tags instead
+  const templateTags = ancestorNodes.length ?
+    ancestorNodes.flatMap((ancestorNode) => {
+      return getTemplateTags(ancestorNode);
+    }) :
+    // We err on the side of being too aggressive; checking only
+    //   present tags is not sufficient
+    fileTypes.templateTags;
+
+  const closureGenericTypes = templateTags.flatMap((tag) => {
+    return utils.parseClosureTemplateTag(tag);
+  });
+
+  const nodeScope = node && (
+    (sourceCode.getScope &&
+    /* c8 ignore next 3 */
+    sourceCode.getScope(node)) ||
+    // @ts-expect-error ESLint 8
+    context.getScope()
+  );
+  const runtimeIdentifiers = fileTypes.runtimeIdentifiers.get(nodeScope) ?? getValidRuntimeIdentifiers(nodeScope);
+  fileTypes.runtimeIdentifiers.set(nodeScope, runtimeIdentifiers);
+
+  // The names defined for this block only
+  const blockDefinedTypes = new Set((() => {
+    let nodeToCheck = node;
+    if (node?.type === 'ExportNamedDeclaration' || node?.type === 'ExportDefaultDeclaration') {
+      nodeToCheck = /** @type {import('estree').ClassDeclaration & import('eslint').Rule.NodeParentExtension} */ (
+        /** @type {import('estree').ExportNamedDeclaration & import('eslint').Rule.NodeParentExtension} */
+        (nodeToCheck)?.declaration
+      );
+    }
+
+    // Other class members are not in scope, but we need them (e.g., for a
+    //   sibling property or method referenced by `{@link}`, or a member
+    //   referenced by `{@link}` from the class's own JSDoc block), and we
+    //   grab them here
+    /** @type {import('estree').ClassBody|undefined} */
+    let classBody;
+    /** @type {string|undefined} */
+    let className;
+    if (nodeToCheck?.type === 'MethodDefinition' || nodeToCheck?.type === 'PropertyDefinition') {
+      classBody = /** @type {import('estree').ClassBody} */ (nodeToCheck.parent);
+      className = /** @type {import('estree').ClassDeclaration} */ (
+        nodeToCheck.parent?.parent
+      )?.id?.name;
+    } else if (nodeToCheck?.type === 'ClassDeclaration' || nodeToCheck?.type === 'ClassExpression') {
+      classBody = nodeToCheck.body;
+      className = nodeToCheck.id?.name;
+    }
+
+    if (classBody) {
+      return classBody.body.flatMap((methodOrProp) => {
         if (
-          statement.type === 'ExpressionStatement' &&
-          statement.expression.type === 'AssignmentExpression' &&
-          statement.expression.left.type === 'MemberExpression' &&
-          statement.expression.left.object.type === 'Identifier' &&
-          statement.expression.left.property.type === 'Identifier' &&
-          closedTypes.has(statement.expression.left.object.name)
+          (methodOrProp.type === 'MethodDefinition' ||
+          methodOrProp.type === 'PropertyDefinition') &&
+          methodOrProp.key.type === 'Identifier'
         ) {
           return [
-            `${statement.expression.left.object.name}.${statement.expression.left.property.name}`,
+            methodOrProp.key.name,
+            `${className}.${methodOrProp.key.name}`,
           ];
         }
+        /* c8 ignore next 2 -- Not yet built */
 
-        return [];
-      });
-    })())
-    .concat(...getValidRuntimeIdentifiers(node && (
-      (sourceCode.getScope &&
-      /* c8 ignore next 3 */
-      sourceCode.getScope(node)) ||
-      // @ts-expect-error ESLint 8
-      context.getScope()
-    )))
-    .concat(
-      settings.mode === 'jsdoc' ?
-        [] :
-        [
-          ...settings.mode === 'typescript' ? typescriptGlobals : [],
-          ...closureGenericTypes,
-        ],
-    ));
+        return '';
+      }).filter(Boolean);
+    }
+
+    return [];
+  })().concat(settings.mode === 'jsdoc' ? [] : closureGenericTypes));
+
+  /**
+   * @param {string} name
+   * @returns {boolean}
+   */
+  const isDefinedType = (name) => {
+    return fileTypes.names.has(name) || runtimeIdentifiers.has(name) || blockDefinedTypes.has(name);
+  };
 
   const definedNamesAndNamepaths = new Set(utils.filterTags(({
     tag,
@@ -897,10 +953,10 @@ export default iterateJsdoc(({
         if (
           // Avoid appending for imports and globals since we don't want to
           //  check their properties which may or may not exist
-          !imports.includes(val) && !globals.includes(val) &&
-          !importTags.includes(val) &&
+          !fileTypes.imports.includes(val) && !fileTypes.globals.includes(val) &&
+          !fileTypes.importTags.includes(val) &&
           !extraTypes.includes(val) &&
-          !typedefDeclarations.includes(val) &&
+          !fileTypes.typedefDeclarations.includes(val) &&
           !globalTypes.includes(val) &&
           currNode && 'right' in currNode &&
           currNode.right?.type === 'JsdocTypeProperty'
@@ -912,10 +968,10 @@ export default iterateJsdoc(({
       if (type === 'JsdocTypeName') {
         const structuredTypes = structuredTags[tag.tag]?.type;
         const rootNamespace = val.split('.')[0];
-        const isNamespaceValid = (definedTypes.includes(rootNamespace) || allDefinedTypes.has(rootNamespace)) &&
-          !closedTypes.has(rootNamespace);
+        const isNamespaceValid = (definedTypes.includes(rootNamespace) || isDefinedType(rootNamespace)) &&
+          !fileTypes.closedTypes.has(rootNamespace);
 
-        if (!allDefinedTypes.has(val) &&
+        if (!isDefinedType(val) &&
           !definedNamesAndNamepaths.has(val) &&
           (!Array.isArray(structuredTypes) || !structuredTypes.includes(val)) && !isNamespaceValid
         ) {
@@ -961,7 +1017,7 @@ export default iterateJsdoc(({
           }
 
           if (parent?.type === 'JsdocTypeInfer' && value === parent.element.value) {
-            allDefinedTypes.add(value);
+            blockDefinedTypes.add(value);
             return;
           }
 
@@ -999,7 +1055,7 @@ export default iterateJsdoc(({
           }
         }
 
-        if (checkUsedTypedefs && typedefDeclarations.includes(val)) {
+        if (checkUsedTypedefs && fileTypes.typedefDeclarations.includes(val)) {
           foundTypedefValues.push(val);
         }
       }
