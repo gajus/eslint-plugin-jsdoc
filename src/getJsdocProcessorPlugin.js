@@ -44,6 +44,17 @@ const firstLinePrefixLength = preTagSpaceLength;
 
 const hasCaptionRegex = /^\s*<caption>([\s\S]*?)<\/caption>/v;
 
+const maxCodePoint = 0x10_FF_FF;
+
+/**
+ * As in HTML, a character reference above U+10FFFF stands for U+FFFD.
+ * @param {Integer} codePoint
+ * @returns {string}
+ */
+const decodeCodePoint = (codePoint) => {
+  return codePoint > maxCodePoint ? '\uFFFD' : String.fromCodePoint(codePoint);
+};
+
 /**
  * @param {string} str
  * @returns {string}
@@ -402,12 +413,12 @@ export const getJsdocProcessorPlugin = (options = {}) => {
           src.replaceAll(/(?<=\*)\\(?=\\*\/)/gv, '').replaceAll(/&([^\s;]+);/gv, (_, code) => {
             // Dec
             if ((/^#\d+$/v).test(code)) {
-              return String.fromCodePoint(Number.parseInt(code.slice(1), 10));
+              return decodeCodePoint(Number.parseInt(code.slice(1), 10));
             }
 
             // Hex
             if ((/^#x\d+$/v).test(code)) {
-              return String.fromCodePoint(Number.parseInt(code.slice(2), 16));
+              return decodeCodePoint(Number.parseInt(code.slice(2), 16));
             }
 
             return decode(_, {
@@ -1051,8 +1062,9 @@ export const getJsdocProcessorPlugin = (options = {}) => {
                     fix, virtualText, getHostLines(comment.host), commentLineCols[0] + codeStartLine, comment.range,
                   );
                   return candidate && verifyFix(candidate, fix, info, filename);
+                /* c8 ignore next 4 */
                 } catch {
-                  // E.g., a fix forming an entity that does not decode.
+                  // Decline the fix should a check throw
                   return null;
                 }
               };
@@ -1198,13 +1210,15 @@ export const getJsdocProcessorPlugin = (options = {}) => {
                 },
               ),
             ];
-          /* c8 ignore next 6 */
           } catch (error) {
             // eslint-disable-next-line no-console -- Debugging
             console.log('err', filename, error);
           }
 
-          return [];
+          // The file itself is still linted (and `postprocess` gets its messages)
+          return [
+            text,
+          ];
         },
         supportsAutofix: true,
       },
