@@ -4614,6 +4614,25 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+      class Store {
+        /**
+         * The size.
+         */
+        set size (value) {
+          this._size = value;
+        }
+      }
+      `,
+      options: [
+        {
+          contexts: [
+            'MethodDefinition',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
       /**
        * Test
        */

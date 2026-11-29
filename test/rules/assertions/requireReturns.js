@@ -2987,6 +2987,26 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+      class TestClass {
+        /**
+         *
+         */
+        get Test() {
+          return 0;
+        }
+      }
+      `,
+      options: [
+        {
+          checkGetters: false,
+          contexts: [
+            'MethodDefinition',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
           /**
            *
            */

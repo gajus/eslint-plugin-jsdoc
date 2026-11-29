@@ -1223,6 +1223,30 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+      class TestClass {
+        /**
+         *
+         */
+        get Test() { }
+
+        /**
+         *
+         */
+        set Test(value) { }
+      }
+      `,
+      options: [
+        {
+          checkGetters: false,
+          checkSetters: false,
+          contexts: [
+            'MethodDefinition',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
           /**
            * Multi
            * line

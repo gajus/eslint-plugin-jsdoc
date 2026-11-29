@@ -701,6 +701,50 @@ function quux () {
       code: `
       class TestClass {
         /**
+         *
+         */
+        get Test() { }
+
+        /**
+         *
+         */
+        set Test(value) { }
+      }
+      `,
+      options: [
+        {
+          contexts: [
+            'MethodDefinition',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+      const test = {
+        /**
+         *
+         */
+        get Test() { },
+
+        /**
+         *
+         */
+        set Test(value) { },
+      };
+      `,
+      options: [
+        {
+          contexts: [
+            'any',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+      class TestClass {
+        /**
          * @example Test
          */
         set Test(value) { }
