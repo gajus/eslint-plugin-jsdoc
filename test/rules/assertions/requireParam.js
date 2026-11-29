@@ -3520,6 +3520,141 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux ({a}, {b}) {}
       `,
     },
+    {
+      code: `
+        /** @param {Props} */
+        function quux ({label, onClick}) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0" declaration for the destructured parameter `{label, onClick}`.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0.label" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0.onClick" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * @param {Props} root0
+         * @param root0.label
+         * @param root0.onClick
+         */
+        function quux ({label, onClick}) {}
+      `,
+    },
+    {
+      code: `
+        /** @param */
+        function quux ({a}) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0" declaration for the destructured parameter `{a}`.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0.a" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * @param root0
+         * @param root0.a
+         */
+        function quux ({a}) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Renders the card.
+         * @param {Props}
+         */
+        function quux ({title, body}) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0" declaration for the destructured parameter `{title, body}`.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0.title" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0.body" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * Renders the card.
+         * @param {Props} root0
+         * @param root0.title
+         * @param root0.body
+         */
+        function quux ({title, body}) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {{
+         *   a: string,
+         * }}
+         */
+        function quux ({a}) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0" declaration for the destructured parameter `{a}`.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0.a" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * @param {{
+         *   a: string,
+         * }} root0
+         * @param root0.a
+         */
+        function quux ({a}) {}
+      `,
+    },
+    {
+      code: `
+        /** @param {Options}
+         */
+        function quux ({a}) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0" declaration for the destructured parameter `{a}`.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0.a" declaration.',
+        },
+      ],
+      output: `
+        /** @param {Options} root0
+         * @param root0.a
+         */
+        function quux ({a}) {}
+      `,
+    },
   ],
   valid: [
     {
