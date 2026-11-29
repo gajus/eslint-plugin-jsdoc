@@ -1786,6 +1786,34 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+          /** @param {number} b The b
+           *   value.
+           * @param {number} a The a.
+           */
+          function quux (a, b) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Expected @param names to be "a, b". Got "b, a".',
+        },
+      ],
+      options: [
+        {
+          enableFixer: true,
+        },
+      ],
+      output: `
+          /**
+           * @param {number} a The a.
+           * @param {number} b The b
+           *   value.
+           */
+          function quux (a, b) {}
+      `,
+    },
+    {
+      code: `
           /**
            * @param {number} [count=1] How many.
            */

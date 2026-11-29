@@ -1577,6 +1577,29 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        /** @returns {number} The sum
+         *   of both numbers.
+         * @param {number} a The a.
+         */
+        function quux (a) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Tags are not in the prescribed order: ' + tagList.join(', '),
+        },
+      ],
+      output: `
+        /**
+         * @param {number} a The a.
+         * @returns {number} The sum
+         *   of both numbers.
+         */
+        function quux (a) {}
+      `,
+    },
+    {
+      code: `
         /**
          * @returns {string} The result
          * @param a The a
