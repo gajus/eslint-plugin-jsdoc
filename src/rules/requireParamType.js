@@ -24,8 +24,13 @@ export default iterateJsdoc(({
 
         if (setDefaultDestructuredRootType) {
           utils.reportJSDoc(`Missing root type for @${targetTagName}.`, jsdocParameter, () => {
+            const {
+              tokens,
+            } = jsdocParameter.source[0];
             utils.changeTag(jsdocParameter, {
-              postType: ' ',
+              // The tag may be alone on its line, with the name below it
+              postTag: tokens.postTag || ' ',
+              postType: tokens.name || tokens.end ? ' ' : '',
               type: `{${defaultDestructuredRootType}}`,
             });
           });
