@@ -2009,6 +2009,28 @@ const processorFixFixtures = [
     },
   },
   {
+    decline: true,
+    expectedHost: '/**\n * @example\n * ```js\n * const total = sum(1, 2);\n * ```\n * @param {number} a The first.\n */\nfunction sum(a) {}',
+    host: '/**\n * @example\n * ```js\n * const total = sum(1, 2);\n * ```\n * @param {number} a The first.\n */\nfunction sum(a) {}',
+    id: 'fence-without-regex',
+    rules: {
+      semi: 'error',
+    },
+  },
+  {
+    decline: true,
+    expectedHost: '/**\n * @example\n * ```\n * const value = "x"\n * ```\n */\nfunction host() {}',
+    host: '/**\n * @example\n * ```\n * const value = "x"\n * ```\n */\nfunction host() {}',
+    id: 'fence-without-language-last-tag',
+    rules: {
+      quotes: [
+        'error',
+        'single',
+      ],
+      semi: 'error',
+    },
+  },
+  {
     expectedHost: '/**\n * @example\n * let value = 1;\n * console.log(value);\n * let value2 = 1;\n * console.log(value);\n */\nfunction host() {}',
     host: '/**\n * @example\n * var value = 1;\n * console.log(value);\n * var value2 = 1;\n * console.log(value);\n */\nfunction host() {}',
     id: 'duplicate-lines',
