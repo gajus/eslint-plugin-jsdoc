@@ -25,7 +25,7 @@ this rule. See the `require-rejects` rule for a non-standard way to document
 | Tags     | `throws` |
 | Aliases  | `exception` |
 |Recommended|false|
-| Options  |`contexts`, `exemptedBy`|
+| Options  |`contexts`, `exemptedBy`, `publicOnly`|
 | Settings | `ignoreReplacesDocs`, `overrideReplacesDocs`, `augmentsExtendsReplacesDocs`, `implementsReplacesDocs` |
 
 ## Failing examples
