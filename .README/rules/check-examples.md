@@ -35,15 +35,17 @@ syntax highlighting). The following options determine whether a given
   so you may wish to use `(?:...)` groups where you do not wish the
   first such group treated as one to include. If no parenthetical group
   exists or matches, the whole matching expression will be used.
-  An example might be ````"^```(?:js|javascript)([\\s\\S]*)```\s*$"````
-  to only match explicitly fenced JavaScript blocks. Defaults to only
+  An example might be ````"^\\s*```(?:js|javascript)([\\s\\S]*)```\\s*$"````
+  to only match explicitly fenced JavaScript blocks (the `\\s*` after the
+  `^` allows for the line break after `@example` when the fence starts on
+  the next line). Defaults to only
   using the `v` flag, so to add your own flags, encapsulate your
   expression as a string, but like a literal, e.g., ````/```js.*```/gi````.
   Note that specifying a global regular expression (i.e., with `g`) will
   allow independent linting of matched blocks within a single `@example`.
 * `rejectExampleCodeRegex` - Regex blacklist which rejects
   non-lintable examples (has priority over `exampleCodeRegex`). An example
-  might be ```"^`"``` to avoid linting fenced blocks which may indicate
+  might be ```"^\\s*`"``` to avoid linting fenced blocks which may indicate
   a non-JavaScript language. See `exampleCodeRegex` on how to add flags
   if the default `v` is not sufficient.
 
