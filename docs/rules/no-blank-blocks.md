@@ -85,6 +85,22 @@ use(a, b)
 // "jsdoc/no-blank-blocks": ["error"|"warn", {"enableFixer":true}]
 // Message: No empty blocks
 
+const a = 1 /** */
+const b = 2
+use(a, b)
+// "jsdoc/no-blank-blocks": ["error"|"warn", {"enableFixer":true}]
+// Message: No empty blocks
+
+const a = 1 /** */\r
+const b = 2
+// "jsdoc/no-blank-blocks": ["error"|"warn", {"enableFixer":true}]
+// Message: No empty blocks
+
+/** */\r
+const a = 1;
+// "jsdoc/no-blank-blocks": ["error"|"warn", {"enableFixer":true}]
+// Message: No empty blocks
+
 const a = 1;\r
 /**\r
  *\r
