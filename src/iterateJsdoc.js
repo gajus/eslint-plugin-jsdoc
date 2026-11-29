@@ -836,15 +836,36 @@ const getUtils = (
           const lastLineBreakPos = text.slice(
             0, jsdocNode.range[0],
           ).search(/\r?\n[ \t]*$/v);
+          const textAfter = text.slice(jsdocNode.range[1]);
           // The whole line goes only if the block is alone on it; code after
           //   the block (`/** @type {number} */ let x = 5`) keeps its line
-          const isAloneOnLine = (/^[ \t]*(?:\r?\n|$)/v).test(
-            text.slice(jsdocNode.range[1]),
-          );
+          const isAloneOnLine = (/^[ \t]*(?:\r?\n|$)/v).test(textAfter);
           if (lastLineBreakPos > -1 && isAloneOnLine) {
             return [
               fixer.removeRange([
                 lastLineBreakPos, jsdocNode.range[1],
+              ]),
+              /* c8 ignore next 2 -- Guard */
+              ...(extraFix ? [
+                extraFix,
+              ] : []),
+            ];
+          }
+
+          // A block ending a line of code (`const a = 1 /** */`) goes with the
+          //   spaces around it, and the line break stays; a block starting
+          //   the file goes with its line break
+          if (isAloneOnLine) {
+            const start = text.slice(0, jsdocNode.range[0]).trimEnd().length;
+            const [
+              trailing,
+            ] = /** @type {RegExpExecArray} */ (
+              (start ? /^[ \t]*/v : /^[ \t]*(?:\r?\n)?/v).exec(textAfter)
+            );
+
+            return [
+              fixer.removeRange([
+                start, jsdocNode.range[1] + trailing.length,
               ]),
               /* c8 ignore next 2 -- Guard */
               ...(extraFix ? [
