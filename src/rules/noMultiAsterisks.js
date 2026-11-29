@@ -22,6 +22,27 @@ export default iterateJsdoc(({
 
   const middleAsterisks = allowWhitespace ? middleAsterisksNoBlockWS : middleAsterisksBlockWS;
 
+  // The content of an `@example` and fenced code (from a line starting with
+  //   ``` to the next one) are code, whose lines may start with `*`
+  let inExample = false;
+  let inFence = false;
+
+  /**
+   * @param {string} tag
+   * @param {string} description
+   * @returns {boolean} Whether the line is in `@example` code or fenced code
+   */
+  const isCodeLine = (tag, description) => {
+    if (tag) {
+      inExample = tag === '@example';
+      inFence = false;
+    } else if (description.startsWith('```')) {
+      inFence = !inFence;
+    }
+
+    return inExample || inFence;
+  };
+
   jsdoc.source.some(({
     number,
     tokens,
@@ -36,8 +57,11 @@ export default iterateJsdoc(({
       type,
     } = tokens;
 
+    const isCode = isCodeLine(tag, description);
+
     if (
       preventAtMiddleLines &&
+      !isCode &&
       !end && !tag && !type && !name &&
       (
         !allowWhitespace && middleAsterisks.test(description) ||

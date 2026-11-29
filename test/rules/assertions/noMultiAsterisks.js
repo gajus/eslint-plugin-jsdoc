@@ -310,6 +310,36 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * Computes the area:
+       *
+       * \`\`\`js
+       * const total = area(2, 3)
+       *   * scale;
+       * \`\`\`
+       * * Thing 1
+       */
+      `,
+      errors: [
+        {
+          line: 9,
+          message: 'Should be no multiple asterisks on middle lines.',
+        },
+      ],
+      output: `
+      /**
+       * Computes the area:
+       *
+       * \`\`\`js
+       * const total = area(2, 3)
+       *   * scale;
+       * \`\`\`
+       * Thing 1
+       */
+      `,
+    },
+    {
+      code: `
+      /**
        * This muti-line comment contains some
        * *non-standard bold* syntax
        */
@@ -495,6 +525,44 @@ export default /** @type {import('../index.js').TestCases} */ ({
        *
        * **Bold example:** Hi there.
        */
+      `,
+    },
+    {
+      code: `
+      /**
+       * Computes the area.
+       * @example
+       * const total = area(2, 3)
+       *   * scale;
+       */
+      function area (w, h) {}
+      `,
+    },
+    {
+      code: `
+      /**
+       * Makes an iterable bag.
+       * @example
+       * class Bag {
+       *   *[Symbol.iterator] () {
+       *     yield 1;
+       *   }
+       * }
+       */
+      function makeBag () {}
+      `,
+    },
+    {
+      code: `
+      /**
+       * Computes the area:
+       *
+       * \`\`\`js
+       * const total = area(2, 3)
+       *   * scale;
+       * \`\`\`
+       */
+      function area (w, h) {}
       `,
     },
     {
