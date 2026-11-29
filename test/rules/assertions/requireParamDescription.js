@@ -1,3 +1,7 @@
+import {
+  parser as typescriptEslintParser,
+} from 'typescript-eslint';
+
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
@@ -395,6 +399,103 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+          /**
+           * Desc.
+           * @param foo
+           */
+          export declare function quux (foo: string): void;
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * Desc.
+           * @param foo
+           */
+          export function quux (foo: string): void;
+          export function quux (foo: any) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          export namespace NS {
+            /**
+             * Desc.
+             * @param foo
+             */
+            export function quux (foo: string) {}
+          }
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          declare module 'x' {
+            /**
+             * Desc.
+             * @param foo
+             */
+            export function quux (foo: string): void;
+          }
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -550,6 +651,45 @@ export default /** @type {import('../index.js').TestCases} */ ({
           publicOnly: {
             cjs: false,
           },
+        },
+      ],
+    },
+    {
+      code: `
+          namespace NS {
+            /**
+             * Desc.
+             * @param foo
+             */
+            export function quux (foo: string) {}
+          }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          export namespace NS {
+            /**
+             * Desc.
+             * @param foo
+             */
+            function quux (foo: string): void;
+            function quux (foo: any) {}
+          }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
         },
       ],
     },

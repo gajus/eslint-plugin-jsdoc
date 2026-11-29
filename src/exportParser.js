@@ -1055,6 +1055,59 @@ const getPublicOnlyOptions = (publicOnly) => {
 };
 
 /**
+ * Whether an ESM export makes `node` public: its own export (as for
+ *   `export declare function` or an exported overload, which the variable map
+ *   of `parse` does not know), and, inside a TypeScript namespace, the export
+ *   of each namespace around it (or a `declare module 'x'` around it).
+ *   `undefined` when no export is found around `node`.
+ * @param {import('eslint').Rule.Node} node
+ * @returns {boolean|undefined}
+ */
+const isPublicByExport = (node) => {
+  /** @type {import('eslint').Rule.Node} */
+  let declaration = node;
+  let exportNode = getExportAncestor(declaration);
+  if (!exportNode) {
+    return undefined;
+  }
+
+  while (exportNode) {
+    // Not exported from the namespace it is in
+    for (
+      let nde = /** @type {import('eslint').Rule.Node} */ (declaration.parent);
+      nde !== exportNode;
+      nde = /** @type {import('eslint').Rule.Node} */ (nde.parent)
+    ) {
+      if (nde.type === /** @type {string} */ ('TSModuleBlock')) {
+        return false;
+      }
+    }
+
+    const {
+      parent,
+    } = /** @type {{parent: {type: string, parent: import('eslint').Rule.Node}}} */ (exportNode);
+    if (parent.type !== 'TSModuleBlock') {
+      return true;
+    }
+
+    const moduleDeclaration = /** @type {import('eslint').Rule.Node & {id: {type: string}}} */ (
+      parent.parent
+    );
+
+    // Exported to the importers of the `declare module 'x'`
+    if (moduleDeclaration.id.type === 'Literal') {
+      return true;
+    }
+
+    declaration = moduleDeclaration;
+    exportNode = getExportAncestor(declaration);
+  }
+
+  // A namespace around it is not exported
+  return false;
+};
+
+/**
  * Whether a rule with a `publicOnly` option should skip `node` because it is
  * not exported.
  * @param {boolean|{[key: string]: boolean|undefined}} publicOnly
@@ -1074,12 +1127,23 @@ const isSkippedAsNotPublic = (publicOnly, node, sourceCode, settings) => {
     return false;
   }
 
+  const opt = getPublicOnlyOptions(publicOnly);
+
+  // The block of an export is that of the exported node, so the export
+  //   counts even though it has a comment
+  if (opt.esm && !isPrivate(node) && !(node.parent && isPrivate(node.parent))) {
+    const isPublic = isPublicByExport(node);
+    if (isPublic !== undefined) {
+      return !isPublic;
+    }
+  }
+
   return !isUncommentedExport(
     // A method, as its function (as with the default contexts), so that one
     //   of an exported class is public, unless it is private
     node.type === 'MethodDefinition' ? /** @type {import('eslint').Rule.Node} */ (node.value) : node,
     sourceCode,
-    getPublicOnlyOptions(publicOnly),
+    opt,
     settings,
   );
 };
