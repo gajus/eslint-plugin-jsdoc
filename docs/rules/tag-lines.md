@@ -335,6 +335,15 @@ The following patterns are considered problems:
 // Message: Expected only 0 lines after block description
 
 /**
+ * Some description:
+     an indented note
+ *
+ * @param {string} a
+ */
+// "jsdoc/tag-lines": ["error"|"warn", "any",{"startLines":0}]
+// Message: Expected only 0 lines after block description
+
+/**
  * Some description
  *
  * @param {string} a
@@ -344,6 +353,14 @@ The following patterns are considered problems:
 
 /**
  * Some description
+ * @param {string} a
+ */
+// "jsdoc/tag-lines": ["error"|"warn", "any",{"startLines":1}]
+// Message: Expected 1 lines after block description
+
+/**
+ * Some description:
+     an indented note
  * @param {string} a
  */
 // "jsdoc/tag-lines": ["error"|"warn", "any",{"startLines":1}]
@@ -363,6 +380,18 @@ The following patterns are considered problems:
  */
 // "jsdoc/tag-lines": ["error"|"warn", "any",{"maxBlockLines":2}]
 // Message: Expected a maximum of 2 lines within block description
+
+/**
+ * Some description:
+     an indented note
+ *
+ *
+ * Abc
+ *
+ * @param {string} a
+ */
+// "jsdoc/tag-lines": ["error"|"warn", "any",{"maxBlockLines":1}]
+// Message: Expected a maximum of 1 line within block description
 
 /**
  *
