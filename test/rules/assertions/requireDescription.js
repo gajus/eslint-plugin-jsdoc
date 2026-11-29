@@ -872,6 +872,30 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        module.exports = class Quux {
+          /**
+           *
+           */
+          method () {}
+        };
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc block description.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'MethodDefinition',
+          ],
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
         /**
          * Exported.
          */

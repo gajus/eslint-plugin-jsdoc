@@ -2623,6 +2623,78 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        class Store {
+          /**
+           * Adds an item.
+           */
+          add (item) {
+          }
+
+          /**
+           * Removes an item.
+           */
+          remove = (item) => {
+          };
+        }
+
+        const api = {
+          /**
+           * Finds an item.
+           */
+          find (item) {
+          },
+        };
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "item" declaration.',
+        },
+        {
+          line: 9,
+          message: 'Missing JSDoc @param "item" declaration.',
+        },
+        {
+          line: 17,
+          message: 'Missing JSDoc @param "item" declaration.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'any',
+          ],
+        },
+      ],
+      output: `
+        class Store {
+          /**
+           * Adds an item.
+           * @param item
+           */
+          add (item) {
+          }
+
+          /**
+           * Removes an item.
+           * @param item
+           */
+          remove = (item) => {
+          };
+        }
+
+        const api = {
+          /**
+           * Finds an item.
+           * @param item
+           */
+          find (item) {
+          },
+        };
+      `,
+    },
+    {
+      code: `
       /**
        * [A description]
        */

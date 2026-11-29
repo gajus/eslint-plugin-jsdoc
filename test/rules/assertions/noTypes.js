@@ -125,6 +125,71 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @param {number} foo
+           */
+          export function quux (foo) {
+          }
+
+          /**
+           * @param {number} bar
+           */
+          export default function quuxDefault (bar) {
+          }
+
+          const obj = {
+            /**
+             * @param {number} baz
+             */
+            quuxMethod (baz) {
+            },
+          };
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Types are not permitted on @param.',
+        },
+        {
+          line: 9,
+          message: 'Types are not permitted on @param.',
+        },
+        {
+          line: 16,
+          message: 'Types are not permitted on @param.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'any',
+          ],
+        },
+      ],
+      output: `
+          /**
+           * @param foo
+           */
+          export function quux (foo) {
+          }
+
+          /**
+           * @param bar
+           */
+          export default function quuxDefault (bar) {
+          }
+
+          const obj = {
+            /**
+             * @param baz
+             */
+            quuxMethod (baz) {
+            },
+          };
+      `,
+    },
+    {
+      code: `
+          /**
            * @function
            * @param {number} foo
            */

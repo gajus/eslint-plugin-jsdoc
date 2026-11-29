@@ -42,6 +42,50 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * @implements {SomeClass}
+       */
+      export function quux () {
+      }
+
+      /**
+       * @implements {SomeClass}
+       */
+      export default function quuxDefault () {
+      }
+
+      class Foo {
+        /**
+         * @implements {SomeClass}
+         */
+        quuxField = () => {
+        };
+      }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@implements used on a non-constructor function',
+        },
+        {
+          line: 9,
+          message: '@implements used on a non-constructor function',
+        },
+        {
+          line: 16,
+          message: '@implements used on a non-constructor function',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'any',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+      /**
        * @function
        * @implements {SomeClass}
        */

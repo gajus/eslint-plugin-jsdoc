@@ -409,6 +409,79 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * Lists the values.
+           */
+          export function * list () {
+            yield 1;
+          }
+
+          /**
+           * Lists the values later.
+           */
+          const listLater = function * () {
+            yield 1;
+          };
+
+          class Store {
+            /**
+             * Lists the stored values.
+             */
+            * listStored () {
+              yield 1;
+            }
+          }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @yields declaration.',
+        },
+        {
+          line: 9,
+          message: 'Missing JSDoc @yields declaration.',
+        },
+        {
+          line: 17,
+          message: 'Missing JSDoc @yields declaration.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'any',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+          class Store {
+            /**
+             * Lists the stored values.
+             */
+            * listStored () {
+              yield 1;
+            }
+          }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @yields declaration.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'MethodDefinition',
+          ],
+          forceRequireYields: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
            * @yields {undefined}
            * @yields {void}
            */
