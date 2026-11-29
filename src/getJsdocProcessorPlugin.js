@@ -93,6 +93,9 @@ const getLinesCols = (text) => {
 
 const hostLineBreak = /[\n\r\u2028\u2029]/v;
 
+// A line opening or closing a Markdown code block
+const markdownFence = /^\s*```/mv;
+
 /**
  * Host rules such as `jsdoc/tag-lines` decide how many blank lines start and
  * end a tag, so a fix changing either count could undo, and be undone by,
@@ -1055,6 +1058,14 @@ export const getJsdocProcessorPlugin = (options = {}) => {
               const mapFix = (fix) => {
                 try {
                   if (!fixExamples || !info.example || hostFailed || !comment.verbatim || isAmbiguous(comment.host)) {
+                    return null;
+                  }
+
+                  // Without an `exampleCodeRegex` taking the code out of its
+                  //   Markdown fences, the fences are linted too (the code
+                  //   between them as a template literal), so a fix would
+                  //   change the fences rather than the code
+                  if (markdownFence.test(virtualText)) {
                     return null;
                   }
 
