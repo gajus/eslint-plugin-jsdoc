@@ -172,6 +172,17 @@ The following patterns are considered problems:
 // Message: Should be no multiple asterisks on middle lines.
 
 /**
+ * Computes the area:
+ *
+ * ```js
+ * const total = area(2, 3)
+ *   * scale;
+ * ```
+ * * Thing 1
+ */
+// Message: Should be no multiple asterisks on middle lines.
+
+/**
  * This muti-line comment contains some
  * *non-standard bold* syntax
  */
@@ -269,6 +280,35 @@ function foo() {
  *
  * **Bold example:** Hi there.
  */
+
+/**
+ * Computes the area.
+ * @example
+ * const total = area(2, 3)
+ *   * scale;
+ */
+function area (w, h) {}
+
+/**
+ * Makes an iterable bag.
+ * @example
+ * class Bag {
+ *   *[Symbol.iterator] () {
+ *     yield 1;
+ *   }
+ * }
+ */
+function makeBag () {}
+
+/**
+ * Computes the area:
+ *
+ * ```js
+ * const total = area(2, 3)
+ *   * scale;
+ * ```
+ */
+function area (w, h) {}
 
 /**
  * The method does 2 things:
