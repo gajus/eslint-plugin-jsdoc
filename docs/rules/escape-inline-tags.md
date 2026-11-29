@@ -210,6 +210,40 @@ function run (cmd) {}
  */
 function read () {}
 // Message: Unexpected inline JSDoc tag. Did you mean to use {@types}, \@types, or `@types`?
+
+/**
+ * Options:
+ *   - `strict`: fail fast
+ *     on the first error.
+ *
+ * Mark private APIs with @internal.
+ * @param {string} mode The mode.
+ */
+function run (mode) {}
+// "jsdoc/escape-inline-tags": ["error"|"warn", {"enableFixer":true}]
+// Message: Unexpected inline JSDoc tag. Did you mean to use {@internal}, \@internal, or `@internal`?
+
+/**
+ * Use @foo carefully:
+ *
+ *	if (a) {
+ *	  b();
+ *	}
+ */
+function run () {}
+// "jsdoc/escape-inline-tags": ["error"|"warn", {"enableFixer":true}]
+// Message: Unexpected inline JSDoc tag. Did you mean to use {@foo}, \@foo, or `@foo`?
+
+/** Use @foo here. */
+function quux () {}
+// "jsdoc/escape-inline-tags": ["error"|"warn", {"enableFixer":true}]
+// Message: Unexpected inline JSDoc tag. Did you mean to use {@foo}, \@foo, or `@foo`?
+
+/**
+ * Use @foo here. */
+function quux () {}
+// "jsdoc/escape-inline-tags": ["error"|"warn", {"enableFixer":true}]
+// Message: Unexpected inline JSDoc tag. Did you mean to use {@foo}, \@foo, or `@foo`?
 ````
 
 
