@@ -907,6 +907,14 @@ function quux (a, b, c) {}
 // "jsdoc/check-param-names": ["error"|"warn", {"enableFixer":true}]
 // Message: Expected @param names to be "a, b, c". Got "c, a, b".
 
+/** @param {number} b The b
+ *   value.
+ * @param {number} a The a.
+ */
+function quux (a, b) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"enableFixer":true}]
+// Message: Expected @param names to be "a, b". Got "b, a".
+
 /**
  * @param {number} [count=1] How many.
  */
