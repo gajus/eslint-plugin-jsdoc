@@ -528,6 +528,66 @@ export default {
         },
       ],
     },
+    {
+      code: '/**\n * Options:\n *   - `strict`: fail fast\n *     on the first error.\n *\n * Mark private APIs with @internal.\n * @param {string} mode The mode.\n */\nfunction run (mode) {}\n',
+      errors: [
+        {
+          line: 6,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@internal}, \\@internal, or `@internal`?',
+        },
+      ],
+      options: [
+        {
+          enableFixer: true,
+        },
+      ],
+      output: '/**\n * Options:\n *   - `strict`: fail fast\n *     on the first error.\n *\n * Mark private APIs with \\@internal.\n * @param {string} mode The mode.\n */\nfunction run (mode) {}\n',
+    },
+    {
+      code: '/**\n * Use @foo carefully:\n *\n *\tif (a) {\n *\t  b();\n *\t}\n */\nfunction run () {}\n',
+      errors: [
+        {
+          line: 2,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@foo}, \\@foo, or `@foo`?',
+        },
+      ],
+      options: [
+        {
+          enableFixer: true,
+        },
+      ],
+      output: '/**\n * Use \\@foo carefully:\n *\n *\tif (a) {\n *\t  b();\n *\t}\n */\nfunction run () {}\n',
+    },
+    {
+      code: '/** Use @foo here. */\nfunction quux () {}\n',
+      errors: [
+        {
+          line: 1,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@foo}, \\@foo, or `@foo`?',
+        },
+      ],
+      options: [
+        {
+          enableFixer: true,
+        },
+      ],
+      output: '/** Use \\@foo here. */\nfunction quux () {}\n',
+    },
+    {
+      code: '/**\n * Use @foo here. */\nfunction quux () {}\n',
+      errors: [
+        {
+          line: 2,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@foo}, \\@foo, or `@foo`?',
+        },
+      ],
+      options: [
+        {
+          enableFixer: true,
+        },
+      ],
+      output: '/**\n * Use \\@foo here. */\nfunction quux () {}\n',
+    },
   ],
   valid: [
     {
