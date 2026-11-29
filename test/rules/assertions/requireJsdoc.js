@@ -6825,6 +6825,23 @@ function quux (foo) {
     },
     {
       code: `
+      const obj = {
+        get aName () {},
+        set aName (val) {}
+      }
+    `,
+      options: [
+        {
+          checkGetters: false,
+          checkSetters: 'no-getter',
+          contexts: [
+            'Property',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
       class Foo {
         set aName (val) {}
       }
