@@ -88,6 +88,53 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * Checks the value.
+           */
+          export function check (key) {
+            throw new Error(key);
+          }
+
+          /**
+           * Checks the value later.
+           */
+          const checkLater = (key) => {
+            throw new Error(key);
+          };
+
+          class Store {
+            /**
+             * Checks the stored value.
+             */
+            checkStored (key) {
+              throw new Error(key);
+            }
+          }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+        {
+          line: 9,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+        {
+          line: 17,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'any',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+          /**
            *
            */
           function quux (foo) {

@@ -393,6 +393,64 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+          /**
+           * Gets the value.
+           */
+          export function get (key) {
+            return key;
+          }
+
+          /**
+           * Gets the default value.
+           */
+          export default function getDefault (key) {
+            return key;
+          }
+
+          /**
+           * Gets the value later.
+           */
+          const getLater = (key) => {
+            return key;
+          };
+
+          const store = {
+            /**
+             * Gets the stored value.
+             */
+            getStored (key) {
+              return key;
+            },
+          };
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @returns declaration.',
+        },
+        {
+          line: 9,
+          message: 'Missing JSDoc @returns declaration.',
+        },
+        {
+          line: 16,
+          message: 'Missing JSDoc @returns declaration.',
+        },
+        {
+          line: 24,
+          message: 'Missing JSDoc @returns declaration.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'any',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
       const language = {
         /**
          * @param {string} name

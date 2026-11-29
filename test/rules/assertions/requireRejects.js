@@ -55,6 +55,40 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * Loads the value.
+         */
+        export async function load (key) {
+          throw new Error(key);
+        }
+
+        /**
+         * Loads the value later.
+         */
+        const loadLater = async (key) => {
+          throw new Error(key);
+        };
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+        {
+          line: 9,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'any',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          *
          */
         async function quux () {

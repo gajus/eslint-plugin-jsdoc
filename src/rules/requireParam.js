@@ -1076,9 +1076,4 @@ Defaults to \`false\`.`,
     ],
     type: 'suggestion',
   },
-
-  // We cannot cache comment nodes as the contexts may recur with the
-  //  same comment node but a different JS node, and we may need the different
-  //  JS node to ensure we iterate its context
-  noTracking: true,
 });

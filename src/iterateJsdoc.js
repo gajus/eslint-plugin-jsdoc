@@ -785,24 +785,10 @@ const getUtils = (
     return !iteratingAll || functionTypes.includes(String(node?.type));
   };
 
+  // The block of a variable holding a function is iterated with the function
   /** @type {IsIteratingFunction} */
   utils.isIteratingFunctionOrVariable = () => {
-    if (utils.isIteratingFunction()) {
-      return true;
-    }
-
-    /** @type {import('estree').VariableDeclarator[]} */
-    const declarations = node?.type === 'VariableDeclaration' ?
-      node.declarations :
-      (node?.type === 'ExportNamedDeclaration' && node.declaration?.type === 'VariableDeclaration' ?
-        node.declaration.declarations :
-        []);
-
-    return declarations.some(({
-      init,
-    }) => {
-      return functionTypes.includes(String(init?.type));
-    });
+    return utils.isIteratingFunction();
   };
 
   /** @type {IsVirtualFunction} */
@@ -2399,6 +2385,16 @@ const getIndentAndJSDoc = function (lines, jsdocNode) {
  */
 
 /**
+ * The functions checked with the default contexts
+ */
+const defaultFunctionTypes = new Set([
+  'ArrowFunctionExpression',
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'TSDeclareFunction',
+]);
+
+/**
  * Create an eslint rule that iterates over all JSDocs, regardless of whether
  * they are attached to a function-like node.
  * @param {JsdocVisitor} iterator
@@ -2564,6 +2560,10 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
       }
 
       const trackedJsdocs = new Set();
+
+      // Blocks found first on a node that may hold the function they
+      //   document (an export, a variable declaration, a method, ...)
+      const heldJsdocs = new Map();
       const state = {};
 
       return {
@@ -2575,6 +2575,18 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
           const commentNode = getJSDocComment(
             sourceCode, node, /** @type {Settings} */ (settings),
           );
+
+          // Check the block with the function it documents, as the default
+          //   contexts do, not with the node holding it
+          if (heldJsdocs.has(commentNode) && defaultFunctionTypes.has(node.type)) {
+            heldJsdocs.delete(commentNode);
+            callIterator(context, node, [
+              /** @type {import('estree').Comment} */
+              (commentNode),
+            ], /** @type {StateObject} */ (state));
+            return;
+          }
+
           if (!ruleConfig.noTracking && trackedJsdocs.has(commentNode)) {
             return;
           }
@@ -2592,12 +2604,29 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
           }
 
           trackedJsdocs.add(commentNode);
+          if (
+            ruleConfig.contextDefaults && !ruleConfig.noTracking &&
+            !defaultFunctionTypes.has(node.type)
+          ) {
+            heldJsdocs.set(commentNode, node);
+            return;
+          }
+
           callIterator(context, node, [
             /** @type {import('estree').Comment} */
             (commentNode),
           ], /** @type {StateObject} */ (state));
         },
         'Program:exit' () {
+          for (const [
+            commentNode,
+            node,
+          ] of heldJsdocs) {
+            callIterator(context, node, [
+              commentNode,
+            ], /** @type {StateObject} */ (state));
+          }
+
           const allComments = /** @type {import('estree').Comment[]} */ (
             sourceCode.getAllComments()
           );
