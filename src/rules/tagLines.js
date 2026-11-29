@@ -37,13 +37,17 @@ const checkMaxBlockLines = ({
         line: excessIndexLine,
       },
       () => {
-        utils.setBlockDescription((info, seedTokens, descLines, postDelims) => {
+        utils.setBlockDescription((info, seedTokens, descLines, postDelims, prefixes) => {
           // The run of newlines starts at the end of the preceding text line,
           //   so the blank lines to drop begin after that line.
           const excessStart = descLines[excessIndexLine] ? excessIndexLine + 1 : excessIndexLine;
           const newPostDelims = [
             ...postDelims.slice(0, excessStart),
             ...postDelims.slice(excessStart + excessBlockLines - 1 - maxBlockLines),
+          ];
+          const newPrefixes = [
+            ...prefixes.slice(0, excessStart),
+            ...prefixes.slice(excessStart + excessBlockLines - 1 - maxBlockLines),
           ];
           return [
             ...descLines.slice(0, excessStart),
@@ -54,6 +58,7 @@ const checkMaxBlockLines = ({
               source: '',
               tokens: seedTokens({
                 ...info,
+                ...newPrefixes[idx],
                 description: desc,
                 lineEnd: utils.newLineEnd,
                 postDelimiter: newPostDelims[idx],
@@ -377,13 +382,14 @@ export default iterateJsdoc(({
           line: lastDescriptionLine - trailingDiff,
         },
         () => {
-          utils.setBlockDescription((info, seedTokens, descLines, postDelims) => {
+          utils.setBlockDescription((info, seedTokens, descLines, postDelims, prefixes) => {
             return descLines.slice(0, -trailingDiff).map((desc, idx) => {
               return {
                 number: 0,
                 source: '',
                 tokens: seedTokens({
                   ...info,
+                  ...prefixes[idx],
                   description: desc,
                   lineEnd: utils.newLineEnd,
                   postDelimiter: postDelims[idx],
@@ -400,7 +406,7 @@ export default iterateJsdoc(({
           line: lastDescriptionLine,
         },
         () => {
-          utils.setBlockDescription((info, seedTokens, descLines, postDelims) => {
+          utils.setBlockDescription((info, seedTokens, descLines, postDelims, prefixes) => {
             return [
               ...descLines,
               ...Array.from({
@@ -414,6 +420,9 @@ export default iterateJsdoc(({
                 source: '',
                 tokens: seedTokens({
                   ...info,
+
+                  // The added lines have none and take the first line's (`info`)
+                  ...prefixes[idx],
                   description: desc,
                   lineEnd: utils.newLineEnd,
                   postDelimiter: desc.trim() ? postDelims[idx] : '',

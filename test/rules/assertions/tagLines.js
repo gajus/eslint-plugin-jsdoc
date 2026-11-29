@@ -669,6 +669,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * Some description:
+             an indented note
+         *
+         * @param {string} a
+         */
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Expected only 0 lines after block description',
+        },
+      ],
+      options: [
+        'any',
+        {
+          startLines: 0,
+        },
+      ],
+      output: `
+        /**
+         * Some description:
+             an indented note
+         * @param {string} a
+         */
+      `,
+    },
+    {
+      code: `
+        /**
          * Some description
          *
          * @param {string} a
@@ -725,6 +754,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * Some description:
+             an indented note
+         * @param {string} a
+         */
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Expected 1 lines after block description',
+        },
+      ],
+      options: [
+        'any',
+        {
+          startLines: 1,
+        },
+      ],
+      output: `
+        /**
+         * Some description:
+             an indented note
+         *
+         * @param {string} a
+         */
+      `,
+    },
+    {
+      code: `
+        /**
          *
          * Some description
          *
@@ -758,6 +816,41 @@ export default /** @type {import('../index.js').TestCases} */ ({
          *
          *
          * Def
+         *
+         * @param {string} a
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * Some description:
+             an indented note
+         *
+         *
+         * Abc
+         *
+         * @param {string} a
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected a maximum of 1 line within block description',
+        },
+      ],
+      options: [
+        'any',
+        {
+          maxBlockLines: 1,
+        },
+      ],
+      output: `
+        /**
+         * Some description:
+             an indented note
+         *
+         * Abc
          *
          * @param {string} a
          */
