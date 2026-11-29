@@ -1200,6 +1200,90 @@ export default /** @type {import('../index.js').TestCases} */ ({
       ],
       output: '/**\r\n *\r\n * Some description\r\n *\r\n * Abc\r\n *\r\n *\r\n * Def\r\n *\r\n * @param {string} a\r\n */\r\nfunction quux (a) {}',
     },
+    {
+      code: `
+      /**
+       * @param {{
+       *   a: string
+       * }} b
+       * @param {number} c
+       */
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Expected 1 line between tags but found 0',
+        },
+      ],
+      options: [
+        'always',
+      ],
+      output: `
+      /**
+       * @param {{
+       *   a: string
+       * }} b
+       *
+       * @param {number} c
+       */
+      `,
+    },
+    {
+      code: `
+      /**
+       * @returns {{
+       *   a: string
+       * }}
+       * @throws {Error}
+       */
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Expected 1 line between tags but found 0',
+        },
+      ],
+      options: [
+        'always',
+      ],
+      output: `
+      /**
+       * @returns {{
+       *   a: string
+       * }}
+       *
+       * @throws {Error}
+       */
+      `,
+    },
+    {
+      code: `
+      /**
+       * @typedef {{
+       *   a: string
+       * }} Foo
+       * @property {string} a
+       */
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Expected 1 line between tags but found 0',
+        },
+      ],
+      options: [
+        'always',
+      ],
+      output: `
+      /**
+       * @typedef {{
+       *   a: string
+       * }} Foo
+       *
+       * @property {string} a
+       */
+      `,
+    },
   ],
   valid: [
     {
