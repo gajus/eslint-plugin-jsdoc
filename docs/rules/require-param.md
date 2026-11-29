@@ -1501,6 +1501,34 @@ function quux (name, {a}) {}
  */
 function quux ({a}, {b}) {}
 // Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{a}`.
+
+/** @param {Props} */
+function quux ({label, onClick}) {}
+// Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{label, onClick}`.
+
+/** @param */
+function quux ({a}) {}
+// Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{a}`.
+
+/**
+ * Renders the card.
+ * @param {Props}
+ */
+function quux ({title, body}) {}
+// Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{title, body}`.
+
+/**
+ * @param {{
+ *   a: string,
+ * }}
+ */
+function quux ({a}) {}
+// Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{a}`.
+
+/** @param {Options}
+ */
+function quux ({a}) {}
+// Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{a}`.
 ````
 
 
