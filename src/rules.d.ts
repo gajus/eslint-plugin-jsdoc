@@ -1115,10 +1115,13 @@ export interface Rules {
            * a multi-comment block and at-sign `/* @`.
            *
            * Defaults to `['ts-check', 'ts-expect-error', 'ts-ignore', 'ts-nocheck',
-           * 'license', 'license-end', 'licstart', 'licend', 'source',]`
+           * 'license', 'license-end', 'licstart', 'licend', 'source', '__PURE__',
+           * '__NO_SIDE_EFFECTS__', 'vite-ignore',]`
            *
            * (directives that are either [used by TypeScript](https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html#ts-check)
-           * or by the [LibreJS standard](https://www.gnu.org/software/librejs/free-your-javascript.html)).
+           * or by the [LibreJS standard](https://www.gnu.org/software/librejs/free-your-javascript.html),
+           * or annotations for bundlers and minifiers (`@__PURE__`,
+           * `@__NO_SIDE_EFFECTS__`) and for Vite (`@vite-ignore`)).
            */
           ignore?: string[];
           /**
