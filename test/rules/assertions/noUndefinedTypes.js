@@ -302,6 +302,33 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+      /**
+       * @template T
+       * @param {T extends Array<infer U> ? U : never} value
+       */
+      function first (value) {
+      }
+
+      /**
+       * @param {T} value
+       * @returns {U}
+       */
+      function second (value) {
+      }
+      `,
+      errors: [
+        {
+          line: 10,
+          message: 'The type \'T\' is undefined.',
+        },
+        {
+          line: 11,
+          message: 'The type \'U\' is undefined.',
+        },
+      ],
+    },
+    {
+      code: `
           /**
            * @type {strnig}
            */
