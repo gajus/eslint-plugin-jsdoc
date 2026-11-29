@@ -65,6 +65,11 @@ The following patterns are considered problems:
 // Message: import points to package which is not found in dependencies
 
 /**
+ * @type {null|import('missingpackage\..\..\..\subpackage').SomeApi}
+ */
+// Message: import points to package which is not found in dependencies
+
+/**
  * @type {null|import('@sth/pkg').SomeApi}
  */
 // Message: import points to package which is not found in dependencies
@@ -107,6 +112,10 @@ The following patterns are not considered problems:
 
 /**
  * @type {null|import('eslint/use-at-your-own-risk').ESLint}
+ */
+
+/**
+ * @type {null|import('eslint\use-at-your-own-risk').ESLint}
  */
 
 /**
