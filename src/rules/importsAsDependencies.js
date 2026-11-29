@@ -126,7 +126,8 @@ export default iterateJsdoc(({
 
     traverse(typeAst, (nde) => {
       if (nde.type === 'JsdocTypeImport') {
-        const mod = nde.element.value.replace(
+        // A backslash separates the path segments too, as on Windows
+        const mod = nde.element.value.replaceAll('\\', '/').replace(
           /^(@[^\/]+\/[^\/]+|[^\/]+).*$/v, '$1',
         );
 

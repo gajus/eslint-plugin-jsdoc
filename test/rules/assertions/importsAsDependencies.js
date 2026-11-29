@@ -47,6 +47,19 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @type {null|import('missingpackage\\..\\..\\..\\subpackage').SomeApi}
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'import points to package which is not found in dependencies',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          * @type {null|import('@sth/pkg').SomeApi}
          */
       `,
@@ -132,6 +145,13 @@ export default /** @type {import('../index.js').TestCases} */ ({
       code: `
         /**
          * @type {null|import('eslint/use-at-your-own-risk').ESLint}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @type {null|import('eslint\\use-at-your-own-risk').ESLint}
          */
       `,
     },
