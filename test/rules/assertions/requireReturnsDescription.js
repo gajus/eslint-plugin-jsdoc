@@ -35,6 +35,54 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @returns {Promise.<string>}
+           */
+          function quux () {
+
+          }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @returns description.',
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @returns {string|undefined}
+           */
+          function quux () {
+
+          }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @returns description.',
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @returns {() => void}
+           */
+          function quux () {
+
+          }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @returns description.',
+        },
+      ],
+    },
+    {
+      code: `
+          /**
            * @returns {string}
            */
           function quux (foo) {
@@ -339,6 +387,56 @@ export default /** @type {import('../index.js').TestCases} */ ({
       code: `
           /**
            * @returns {Promise<undefined>}
+           */
+          function quux () {
+
+          }
+      `,
+    },
+    {
+      code: `
+          /**
+           * @returns {Promise.<void>}
+           */
+          function quux () {
+
+          }
+      `,
+    },
+    {
+      code: `
+          /**
+           * @returns {Promise.<undefined>}
+           */
+          function quux () {
+
+          }
+      `,
+    },
+    {
+      code: `
+          /**
+           * @returns {Promise< void >}
+           */
+          function quux () {
+
+          }
+      `,
+    },
+    {
+      code: `
+          /**
+           * @returns {void|undefined}
+           */
+          function quux () {
+
+          }
+      `,
+    },
+    {
+      code: `
+          /**
+           * @returns {Promise<void|undefined>}
            */
           function quux () {
 
