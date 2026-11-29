@@ -496,6 +496,40 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+          export declare namespace NS {
+            /**
+             * @param foo
+             */
+            function quux (foo: string): void;
+            namespace Inner {
+              /**
+               * @param bar
+               */
+              function quux2 (bar: string): void;
+            }
+          }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+        {
+          line: 9,
+          message: 'Missing JSDoc @param "bar" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -682,6 +716,26 @@ export default /** @type {import('../index.js').TestCases} */ ({
              */
             function quux (foo: string): void;
             function quux (foo: any) {}
+          }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          export namespace NS {
+            declare namespace Inner {
+              /**
+               * @param foo
+               */
+              function quux (foo: string): void;
+            }
           }
       `,
       languageOptions: {

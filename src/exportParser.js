@@ -1055,6 +1055,29 @@ const getPublicOnlyOptions = (publicOnly) => {
 };
 
 /**
+ * Whether `node` is in an ambient namespace (`declare namespace`, or a
+ *   namespace within one), whose members are exported with or without `export`
+ * @param {import('eslint').Rule.Node} node
+ * @returns {boolean}
+ */
+const isInAmbientNamespace = (node) => {
+  for (
+    let nde = /** @type {import('eslint').Rule.Node|null} */ (node);
+    nde;
+    nde = nde.parent
+  ) {
+    if (
+      nde.type === /** @type {string} */ ('TSModuleDeclaration') &&
+      /** @type {{declare?: boolean}} */ (nde).declare
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
+/**
  * Whether an ESM export makes `node` public: its own export (as for
  *   `export declare function` or an exported overload, which the variable map
  *   of `parse` does not know), and, inside a TypeScript namespace, the export
@@ -1072,13 +1095,14 @@ const isPublicByExport = (node) => {
   }
 
   while (exportNode) {
-    // Not exported from the namespace it is in
+    // Not exported from the namespace it is in (unless it is ambient, as in
+    //   the `export declare namespace` which `tsc` writes in `.d.ts` files)
     for (
       let nde = /** @type {import('eslint').Rule.Node} */ (declaration.parent);
       nde !== exportNode;
       nde = /** @type {import('eslint').Rule.Node} */ (nde.parent)
     ) {
-      if (nde.type === /** @type {string} */ ('TSModuleBlock')) {
+      if (nde.type === /** @type {string} */ ('TSModuleBlock') && !isInAmbientNamespace(nde)) {
         return false;
       }
     }
