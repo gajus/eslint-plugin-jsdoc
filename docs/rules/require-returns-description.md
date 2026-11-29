@@ -12,7 +12,7 @@
 
 Requires that the `@returns` tag has a `description` value. The error
 will not be reported if the return value is `void` or `undefined`
-or if it is `Promise<void>` or `Promise<undefined>`.
+(or a union of these) or if it is `Promise<void>` or `Promise<undefined>`.
 
 <a name="user-content-require-returns-description-options"></a>
 <a name="require-returns-description-options"></a>
@@ -88,6 +88,30 @@ function quux (foo) {
  * @returns {string}
  */
 function quux (foo) {
+
+}
+// Message: Missing JSDoc @returns description.
+
+/**
+ * @returns {Promise.<string>}
+ */
+function quux () {
+
+}
+// Message: Missing JSDoc @returns description.
+
+/**
+ * @returns {string|undefined}
+ */
+function quux () {
+
+}
+// Message: Missing JSDoc @returns description.
+
+/**
+ * @returns {() => void}
+ */
+function quux () {
 
 }
 // Message: Missing JSDoc @returns description.
@@ -249,6 +273,41 @@ function quux () {
 
 /**
  * @returns {Promise<undefined>}
+ */
+function quux () {
+
+}
+
+/**
+ * @returns {Promise.<void>}
+ */
+function quux () {
+
+}
+
+/**
+ * @returns {Promise.<undefined>}
+ */
+function quux () {
+
+}
+
+/**
+ * @returns {Promise< void >}
+ */
+function quux () {
+
+}
+
+/**
+ * @returns {void|undefined}
+ */
+function quux () {
+
+}
+
+/**
+ * @returns {Promise<void|undefined>}
  */
 function quux () {
 
