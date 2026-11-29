@@ -219,6 +219,36 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+          /** @implements {SomeClass} Implements it
+           * and more text.
+           * @param a The a.
+           */
+          function quux (a) {
+
+          }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: '@implements used on a non-constructor function',
+        },
+      ],
+      options: [
+        {
+          fix: 'remove',
+        },
+      ],
+      output: `
+          /**
+           * @param a The a.
+           */
+          function quux (a) {
+
+          }
+      `,
+    },
+    {
+      code: `
           /**
            * Desc.
            * @implements {SomeClass}

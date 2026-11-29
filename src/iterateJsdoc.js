@@ -1187,6 +1187,10 @@ const getUtils = (
               )
             ] = '';
           }
+
+          // The tag's continuation lines go with it
+          jsdoc.source.splice(spliceIdx + 1, spliceCount - 1);
+          tagSource.splice(tagIdx + 1, spliceCount - 1);
         } else {
           jsdoc.source.splice(spliceIdx, spliceCount - tagSourceOffset + (spliceIdx ? 0 : jsdoc.source.length));
           tagSource.splice(tagIdx + tagSourceOffset, spliceCount - tagSourceOffset + (spliceIdx ? 0 : jsdoc.source.length));
