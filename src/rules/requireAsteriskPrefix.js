@@ -20,12 +20,22 @@ export default iterateJsdoc(({
   const always = defaultRequireValue === 'always';
   const never = defaultRequireValue === 'never';
 
-  /** @type {string} */
+  /**
+   * The lines to fix, all in one fix, so that one `--fix` pass is enough
+   * @type {{
+   *   fix: () => void,
+   *   message: string,
+   *   number: import('../iterateJsdoc.js').Integer
+   * }[]}
+   */
+  const problems = [];
+
+  /** @type {string|undefined} */
   let currentTag;
-  source.some(({
+  for (const {
     number,
     tokens,
-  }) => {
+  } of source) {
     const {
       delimiter,
       description,
@@ -38,7 +48,9 @@ export default iterateJsdoc(({
      */
     const neverFix = () => {
       tokens.delimiter = '';
-      tokens.postDelimiter = '';
+      // Only the space after the `*` goes, so that indented text, as in
+      //   `@example` code or a nested list, keeps its indentation
+      tokens.postDelimiter = tokens.postDelimiter.slice(1);
     };
 
     /**
@@ -50,10 +62,11 @@ export default iterateJsdoc(({
         never && !tagMap.always?.includes(checkValue) ||
         tagMap.never?.includes(checkValue)
       )) {
-        utils.reportJSDoc('Expected JSDoc line to have no prefix.', {
-          column: 0,
-          line: number,
-        }, neverFix);
+        problems.push({
+          fix: neverFix,
+          message: 'Expected JSDoc line to have no prefix.',
+          number,
+        });
 
         return true;
       }
@@ -65,12 +78,17 @@ export default iterateJsdoc(({
      * @returns {void}
      */
     const alwaysFix = () => {
-      if (!tokens.start) {
-        tokens.start = indent + ' ';
-      }
+      // The `*` goes in the column of the other lines' `*`; text indented past
+      //   the column of their text keeps that extra indentation after it
+      const textStart = indent + ' * ';
+      const extraIndent = tokens.start.startsWith(indent) &&
+        tokens.start.length > textStart.length ?
+        tokens.start.slice(textStart.length) :
+        '';
 
+      tokens.start = indent + ' ';
       tokens.delimiter = '*';
-      tokens.postDelimiter = tag || description ? ' ' : '';
+      tokens.postDelimiter = tag || description ? ' ' + extraIndent : '';
     };
 
     /**
@@ -84,10 +102,11 @@ export default iterateJsdoc(({
           tagMap.always?.includes(checkValue)
         )
       ) {
-        utils.reportJSDoc('Expected JSDoc line to have the prefix.', {
-          column: 0,
-          line: number,
-        }, alwaysFix);
+        problems.push({
+          fix: alwaysFix,
+          message: 'Expected JSDoc line to have the prefix.',
+          number,
+        });
 
         return true;
       }
@@ -105,39 +124,37 @@ export default iterateJsdoc(({
       //  populated and will be safely ignored later
       end && !tag
     ) {
-      return false;
+      continue;
     }
 
-    if (!currentTag) {
-      if (tagMap.any?.includes('*description')) {
-        return false;
+    const lineCheckValue = currentTag || '*description';
+    if (tagMap.any?.includes(lineCheckValue)) {
+      continue;
+    }
+
+    if (!checkNever(lineCheckValue)) {
+      checkAlways(lineCheckValue);
+    }
+  }
+
+  if (problems.length) {
+    const [
+      {
+        message,
+        number,
+      },
+    ] = problems;
+    utils.reportJSDoc(message, {
+      column: 0,
+      line: number,
+    }, () => {
+      for (const {
+        fix,
+      } of problems) {
+        fix();
       }
-
-      if (checkNever('*description')) {
-        return true;
-      }
-
-      if (checkAlways('*description')) {
-        return true;
-      }
-
-      return false;
-    }
-
-    if (tagMap.any?.includes(currentTag)) {
-      return false;
-    }
-
-    if (checkNever(currentTag)) {
-      return true;
-    }
-
-    if (checkAlways(currentTag)) {
-      return true;
-    }
-
-    return false;
-  });
+    });
+  }
 }, {
   iterateAllJsdocs: true,
   meta: {

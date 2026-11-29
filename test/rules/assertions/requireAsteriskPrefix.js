@@ -137,16 +137,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       options: [
         'never',
       ],
-      output: `
-
-        /**
-         Desc
-         *
-         */
-        function quux (foo) {
-          // with spaces
-        }
-      `,
+      output: '\n\n        /**\n         Desc\n         \n         */\n        function quux (foo) {\n          // with spaces\n        }\n      ',
     },
     {
       code: `
@@ -304,7 +295,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       ],
       output: `
         /**
-          * @param {Number} foo
+         * @param {Number} foo
          */function quux (foo) {
           // with spaces
         }
@@ -362,6 +353,91 @@ export default /** @type {import('../index.js').TestCases} */ ({
          */function quux (foo) {
           // with spaces
         }
+      `,
+    },
+    {
+      code: `
+        /**
+         * Adds.
+         * @example
+           if (a) {
+             add(1, 2);
+           }
+         */
+        function add (a, b) {}
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Expected JSDoc line to have the prefix.',
+        },
+      ],
+      output: `
+        /**
+         * Adds.
+         * @example
+         * if (a) {
+         *   add(1, 2);
+         * }
+         */
+        function add (a, b) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Options:
+           - first
+             - nested
+         * @returns {void}
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Expected JSDoc line to have the prefix.',
+        },
+      ],
+      output: `
+        /**
+         * Options:
+         * - first
+         *   - nested
+         * @returns {void}
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Adds.
+         * @example
+         * if (a) {
+         *   add(1, 2);
+         * }
+         */
+        function add (a, b) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected JSDoc line to have no prefix.',
+        },
+      ],
+      options: [
+        'never',
+      ],
+      output: `
+        /**
+         Adds.
+         @example
+         if (a) {
+           add(1, 2);
+         }
+         */
+        function add (a, b) {}
       `,
     },
   ],
