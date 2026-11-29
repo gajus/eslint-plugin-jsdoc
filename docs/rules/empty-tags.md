@@ -154,6 +154,16 @@ function quux () {
 // Settings: {"jsdoc":{"ignorePrivate":true}}
 // Message: @private should be empty.
 
+/** @async {Promise<void>} */
+async function quux () {}
+// Message: @async should be empty.
+
+/**
+ * Desc.
+ * @async {Promise<void>} */
+async function quux () {}
+// Message: @async should be empty.
+
 /** @private A */
 const a = "a";
 // Message: @private should be empty.
