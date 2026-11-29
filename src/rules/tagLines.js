@@ -286,7 +286,9 @@ export default iterateJsdoc(({
         },
       },
     ] of tg.source.entries()) {
-      if (description) {
+      // The lines are added after the last line of the tag's text, which may
+      //   be the end of a type over several lines, not only of a description
+      if (tag || type || name || description) {
         lines.splice(0);
         tagSourceIdx = idx;
       }
