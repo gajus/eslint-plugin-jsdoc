@@ -296,6 +296,21 @@ declare module 'x' {
 }
 // "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
 // Message: Missing JSDoc @param "foo" description.
+
+export declare namespace NS {
+  /**
+   * @param foo
+   */
+  function quux (foo: string): void;
+  namespace Inner {
+    /**
+     * @param bar
+     */
+    function quux2 (bar: string): void;
+  }
+}
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
 ````
 
 
@@ -402,6 +417,16 @@ export namespace NS {
    */
   function quux (foo: string): void;
   function quux (foo: any) {}
+}
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+
+export namespace NS {
+  declare namespace Inner {
+    /**
+     * @param foo
+     */
+    function quux (foo: string): void;
+  }
 }
 // "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
 ````
