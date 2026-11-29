@@ -412,6 +412,30 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param {{
+             a: string
+           }} foo The foo.
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Expected JSDoc line to have the prefix.',
+        },
+      ],
+      output: `
+        /**
+         * @param {{
+         *   a: string
+         * }} foo The foo.
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * Adds.
          * @example
          * if (a) {
