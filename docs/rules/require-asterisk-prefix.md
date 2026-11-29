@@ -203,6 +203,36 @@ function quux (foo) {
 }
 // "jsdoc/require-asterisk-prefix": ["error"|"warn", "never"]
 // Message: Expected JSDoc line to have no prefix.
+
+/**
+ * Adds.
+ * @example
+   if (a) {
+     add(1, 2);
+   }
+ */
+function add (a, b) {}
+// Message: Expected JSDoc line to have the prefix.
+
+/**
+ * Options:
+   - first
+     - nested
+ * @returns {void}
+ */
+function quux () {}
+// Message: Expected JSDoc line to have the prefix.
+
+/**
+ * Adds.
+ * @example
+ * if (a) {
+ *   add(1, 2);
+ * }
+ */
+function add (a, b) {}
+// "jsdoc/require-asterisk-prefix": ["error"|"warn", "never"]
+// Message: Expected JSDoc line to have no prefix.
 ````
 
 
