@@ -1029,6 +1029,40 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * @typedef {object} Item
+       * @property {string} id The id.
+       * @property {string} name The name.
+       */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '\'@typedef\' is redundant when using a type system.',
+        },
+        {
+          line: 4,
+          message: '\'@property\' is redundant when using a type system.',
+        },
+        {
+          line: 5,
+          message: '\'@property\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+      /**
+       * @property {string} id The id.
+       * @property {string} name The name.
+       */
+      `,
+    },
+    {
+      code: `
+      /**
        * @property {string} id - my id
        */
       `,
@@ -1573,6 +1607,48 @@ const obj = {
         const obj = {
             BASIC: 1,
         };
+      `,
+    },
+    {
+      code: `
+          class A {
+            /**
+             * The count.
+             * @override
+             * @readonly
+             * @private
+             */
+            count = 1;
+          }
+      `,
+      errors: [
+        {
+          line: 5,
+          message: '\'@override\' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.',
+        },
+        {
+          line: 6,
+          message: '\'@readonly\' is redundant when using a type system.',
+        },
+        {
+          line: 7,
+          message: '\'@private\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+          class A {
+            /**
+             * The count.
+             * @readonly
+             * @private
+             */
+            count = 1;
+          }
       `,
     },
     {

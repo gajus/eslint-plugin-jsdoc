@@ -618,6 +618,12 @@ export default iterateJsdoc(({
 
   const propertyRelocationFixer = getPropertyRelocationFixer();
 
+  // A removal fixer runs when its tag is reported and renumbers the lines
+  //   after it, so keep the line of each tag for its report first
+  for (const jsdocTag of jsdoc.tags) {
+    jsdocTag.line = jsdocTag.source[0].number;
+  }
+
   for (let tagIndex = 0; tagIndex < jsdoc.tags.length; tagIndex += 1) {
     const jsdocTag = jsdoc.tags[tagIndex];
     const tagName = jsdocTag.tag;
