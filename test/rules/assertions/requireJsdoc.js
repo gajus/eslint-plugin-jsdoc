@@ -6079,6 +6079,55 @@ function quux (foo) {
     },
     {
       code: `
+      export default __proto__;
+
+      function quux () {
+
+      }
+    `,
+      languageOptions: {
+        sourceType: 'module',
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+      export {__proto__};
+
+      function quux () {
+
+      }
+    `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+        sourceType: 'module',
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+      toString.title = 'Quux';
+
+      function quux () {
+
+      }
+    `,
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
       /**
        *
        */

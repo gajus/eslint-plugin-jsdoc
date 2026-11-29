@@ -29,7 +29,9 @@ const debug = debugModule('requireExportJsdoc');
  */
 const createNode = function () {
   return {
-    props: {},
+    // Without a prototype, so that names from the code such as `__proto__`
+    //   or `toString` are not found on `Object.prototype`
+    props: Object.create(null),
   };
 };
 
