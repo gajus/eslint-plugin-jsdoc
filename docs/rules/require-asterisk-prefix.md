@@ -224,6 +224,14 @@ function quux () {}
 // Message: Expected JSDoc line to have the prefix.
 
 /**
+ * @param {{
+     a: string
+   }} foo The foo.
+ */
+function quux (foo) {}
+// Message: Expected JSDoc line to have the prefix.
+
+/**
  * Adds.
  * @example
  * if (a) {
