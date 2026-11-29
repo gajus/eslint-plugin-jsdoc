@@ -1378,6 +1378,31 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * Makes an A.
+         * @constructor A
+         *
+         * @param a The a.
+         */
+        function A (a) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Intra-group tags have unexpected whitespace',
+        },
+      ],
+      output: `
+        /**
+         * Makes an A.
+         * @constructor A
+         * @param a The a.
+         */
+        function A (a) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * @xyz
          * @def
          * @abc

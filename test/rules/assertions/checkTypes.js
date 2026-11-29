@@ -2629,6 +2629,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @param {constructor} ctor
+           * @param {toString} format
+           */
+          function quux (ctor, format) {
+          }
+      `,
+    },
+    {
+      code: `
+          /**
            * @param {(number | string | boolean)=} foo
            */
           function quux (foo, bar, baz) {

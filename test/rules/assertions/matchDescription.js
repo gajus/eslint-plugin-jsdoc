@@ -1047,6 +1047,23 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * Makes an A.
+           * @constructor A
+           * @param a The a.
+           */
+          function A (a) {}
+      `,
+      options: [
+        {
+          tags: {
+            param: true,
+          },
+        },
+      ],
+    },
+    {
+      code: `
+          /**
            * Foo.
            */
           function quux () {
