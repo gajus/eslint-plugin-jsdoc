@@ -1,5 +1,48 @@
 import exportParser from '../exportParser.js';
 import iterateJsdoc from '../iterateJsdoc.js';
+import {
+  tryParse as tryParseType,
+} from '@es-joy/jsdoccomment';
+import {
+  parse as espree,
+} from 'espree';
+
+/**
+ * Whether the type is `void` or `undefined`, a union of these, or a `Promise`
+ *   of one of these.
+ * @param {import('jsdoc-type-pratt-parser').RootResult} parsedType
+ * @returns {boolean}
+ */
+const isVoidType = (parsedType) => {
+  switch (parsedType.type) {
+    case 'JsdocTypeGeneric': {
+      const {
+        value,
+      } = /** @type {import('jsdoc-type-pratt-parser').NameResult} */ (parsedType.left);
+
+      return value === 'Promise' && parsedType.elements.length === 1 &&
+        isVoidType(parsedType.elements[0]);
+    }
+
+    case 'JsdocTypeName': {
+      return parsedType.value === 'void';
+    }
+
+    case 'JsdocTypeUndefined': {
+      return true;
+    }
+
+    case 'JsdocTypeUnion': {
+      return parsedType.elements.every((element) => {
+        return isVoidType(element);
+      });
+    }
+
+    default: {
+      return false;
+    }
+  }
+};
 
 export default iterateJsdoc(({
   context,
@@ -18,11 +61,16 @@ export default iterateJsdoc(({
   }
 
   utils.forEachPreferredTag('returns', (jsdocTag, targetTagName) => {
-    const type = jsdocTag.type && jsdocTag.type.trim();
+    let parsedType;
+    try {
+      parsedType = tryParseType(jsdocTag.type, undefined, {
+        computedPropertyParser: espree,
+      });
+    } catch {
+      // No type, or one that does not parse
+    }
 
-    if ([
-      'Promise<undefined>', 'Promise<void>', 'undefined', 'void',
-    ].includes(type)) {
+    if (parsedType && isVoidType(parsedType)) {
       return;
     }
 
