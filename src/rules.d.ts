@@ -2731,7 +2731,8 @@ export interface Rules {
           exemptedBy?: string[];
           /**
            * This option will insist that a missing `@throws` is only reported for
-           * functions / class declarations that are exported from the module.
+           * functions that are exported from the module (a `@throws` declared as
+           * `never` on a function which does throw is still reported).
            * May be a boolean or object. If set to `true`, the defaults below will be
            * used. If unset, reporting will not be limited to exports.
            *
