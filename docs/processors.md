@@ -203,6 +203,9 @@ with `*`, which host JSDoc rules can interpret as gutters. Declined fixes and
 suggestions are removed, but their messages remain reported. Fixes are kept only
 for example code on its own lines: code on the `@example` line itself (as in a
 one-line block) and edits starting or ending on a blank line stay report-only.
+An example whose linted code still holds a Markdown code fence (as when no
+`exampleCodeRegex` takes the code out of the fence) is report-only as well, since
+the fence lines are linted along with the code.
 
 <a name="user-content-processors-options-checkparams"></a>
 <a name="processors-options-checkparams"></a>
