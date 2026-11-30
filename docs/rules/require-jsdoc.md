@@ -2059,6 +2059,12 @@ const obj = {
 }
 // "jsdoc/require-jsdoc": ["error"|"warn", {"checkGetters":"no-setter","checkSetters":false,"contexts":["Property > FunctionExpression"]}]
 
+const obj = {
+  get aName () {},
+  set aName (val) {}
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"checkGetters":false,"checkSetters":"no-getter","contexts":["Property"]}]
+
 class Foo {
   set aName (val) {}
 }

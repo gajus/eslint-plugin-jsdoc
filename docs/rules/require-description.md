@@ -670,6 +670,19 @@ class TestClass {
 }
 // "jsdoc/require-description": ["error"|"warn", {"checkSetters":false}]
 
+class TestClass {
+  /**
+   *
+   */
+  get Test() { }
+
+  /**
+   *
+   */
+  set Test(value) { }
+}
+// "jsdoc/require-description": ["error"|"warn", {"checkGetters":false,"checkSetters":false,"contexts":["MethodDefinition"]}]
+
 /**
  * Multi
  * line
