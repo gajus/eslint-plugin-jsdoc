@@ -287,6 +287,42 @@ function * quux () {
 // Message: Missing JSDoc @yields declaration.
 
 /**
+ * Lists the values.
+ */
+export function * list () {
+  yield 1;
+}
+
+/**
+ * Lists the values later.
+ */
+const listLater = function * () {
+  yield 1;
+};
+
+class Store {
+  /**
+   * Lists the stored values.
+   */
+  * listStored () {
+    yield 1;
+  }
+}
+// "jsdoc/require-yields": ["error"|"warn", {"contexts":["any"]}]
+// Message: Missing JSDoc @yields declaration.
+
+class Store {
+  /**
+   * Lists the stored values.
+   */
+  * listStored () {
+    yield 1;
+  }
+}
+// "jsdoc/require-yields": ["error"|"warn", {"contexts":["MethodDefinition"],"forceRequireYields":true}]
+// Message: Missing JSDoc @yields declaration.
+
+/**
  * @yields {undefined}
  * @yields {void}
  */

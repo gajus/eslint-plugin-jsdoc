@@ -99,6 +99,28 @@ function quux () {
 // Message: @implements used on a non-constructor function
 
 /**
+ * @implements {SomeClass}
+ */
+export function quux () {
+}
+
+/**
+ * @implements {SomeClass}
+ */
+export default function quuxDefault () {
+}
+
+class Foo {
+  /**
+   * @implements {SomeClass}
+   */
+  quuxField = () => {
+  };
+}
+// "jsdoc/implements-on-classes": ["error"|"warn", {"contexts":["any"]}]
+// Message: @implements used on a non-constructor function
+
+/**
  * @function
  * @implements {SomeClass}
  */

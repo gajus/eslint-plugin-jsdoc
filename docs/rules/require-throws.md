@@ -110,6 +110,31 @@ const quux = (foo) => {
 // Message: Missing JSDoc @throws declaration.
 
 /**
+ * Checks the value.
+ */
+export function check (key) {
+  throw new Error(key);
+}
+
+/**
+ * Checks the value later.
+ */
+const checkLater = (key) => {
+  throw new Error(key);
+};
+
+class Store {
+  /**
+   * Checks the stored value.
+   */
+  checkStored (key) {
+    throw new Error(key);
+  }
+}
+// "jsdoc/require-throws": ["error"|"warn", {"contexts":["any"]}]
+// Message: Missing JSDoc @throws declaration.
+
+/**
  *
  */
 function quux (foo) {

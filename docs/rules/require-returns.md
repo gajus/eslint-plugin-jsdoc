@@ -281,6 +281,38 @@ function quux () {
 // "jsdoc/require-returns": ["error"|"warn", {"contexts":["any"],"forceRequireReturn":true}]
 // Message: Missing JSDoc @returns declaration.
 
+/**
+ * Gets the value.
+ */
+export function get (key) {
+  return key;
+}
+
+/**
+ * Gets the default value.
+ */
+export default function getDefault (key) {
+  return key;
+}
+
+/**
+ * Gets the value later.
+ */
+const getLater = (key) => {
+  return key;
+};
+
+const store = {
+  /**
+   * Gets the stored value.
+   */
+  getStored (key) {
+    return key;
+  },
+};
+// "jsdoc/require-returns": ["error"|"warn", {"contexts":["any"]}]
+// Message: Missing JSDoc @returns declaration.
+
 const language = {
   /**
    * @param {string} name
