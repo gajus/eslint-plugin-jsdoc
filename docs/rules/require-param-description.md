@@ -311,6 +311,56 @@ export declare namespace NS {
 }
 // "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
 // Message: Missing JSDoc @param "foo" description.
+
+namespace Quux {
+  /**
+   * @param foo
+   */
+  export function quux (foo: string) {}
+}
+export {Quux};
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
+namespace Quux {
+  /**
+   * @param foo
+   */
+  export function quux (foo: string) {}
+}
+export {Quux as Q};
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
+namespace Quux {
+  /**
+   * @param foo
+   */
+  export function quux (foo: string) {}
+}
+export = Quux;
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
+namespace Quux {
+  /**
+   * @param foo
+   */
+  export function quux (foo: string) {}
+}
+export default Quux;
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
+namespace Quux.Corge {
+  /**
+   * @param foo
+   */
+  export function quux (foo: string) {}
+}
+export {Quux};
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
 ````
 
 
@@ -428,6 +478,36 @@ export namespace NS {
     function quux (foo: string): void;
   }
 }
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+
+namespace Quux {
+  /**
+   * @param foo
+   */
+  export function quux (foo: string) {}
+}
+export {Quux} from './quux';
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+
+namespace Quux {
+  /**
+   * @param foo
+   */
+  export function quux (foo: string) {}
+}
+export {Corge};
+export default 5;
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+
+namespace Quux {
+  namespace Corge {
+    /**
+     * @param foo
+     */
+    export function quux (foo: string) {}
+  }
+}
+export {Quux};
 // "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
 ````
 
