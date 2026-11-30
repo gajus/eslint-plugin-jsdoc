@@ -530,6 +530,131 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+          namespace Quux {
+            /**
+             * @param foo
+             */
+            export function quux (foo: string) {}
+          }
+          export {Quux};
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          namespace Quux {
+            /**
+             * @param foo
+             */
+            export function quux (foo: string) {}
+          }
+          export {Quux as Q};
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          namespace Quux {
+            /**
+             * @param foo
+             */
+            export function quux (foo: string) {}
+          }
+          export = Quux;
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          namespace Quux {
+            /**
+             * @param foo
+             */
+            export function quux (foo: string) {}
+          }
+          export default Quux;
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          namespace Quux.Corge {
+            /**
+             * @param foo
+             */
+            export function quux (foo: string) {}
+          }
+          export {Quux};
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -737,6 +862,66 @@ export default /** @type {import('../index.js').TestCases} */ ({
               function quux (foo: string): void;
             }
           }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          namespace Quux {
+            /**
+             * @param foo
+             */
+            export function quux (foo: string) {}
+          }
+          export {Quux} from './quux';
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          namespace Quux {
+            /**
+             * @param foo
+             */
+            export function quux (foo: string) {}
+          }
+          export {Corge};
+          export default 5;
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          namespace Quux {
+            namespace Corge {
+              /**
+               * @param foo
+               */
+              export function quux (foo: string) {}
+            }
+          }
+          export {Quux};
       `,
       languageOptions: {
         parser: typescriptEslintParser,
