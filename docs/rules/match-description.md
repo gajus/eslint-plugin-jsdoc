@@ -672,6 +672,14 @@ function quux () {
 // "jsdoc/match-description": ["error"|"warn", {"tags":{"param":true}}]
 
 /**
+ * Makes an A.
+ * @constructor A
+ * @param a The a.
+ */
+function A (a) {}
+// "jsdoc/match-description": ["error"|"warn", {"tags":{"param":true}}]
+
+/**
  * Foo.
  */
 function quux () {

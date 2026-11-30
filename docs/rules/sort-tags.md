@@ -524,6 +524,15 @@ function quux () {}
 // Message: Tag groups do not have the expected whitespace
 
 /**
+ * Makes an A.
+ * @constructor A
+ *
+ * @param a The a.
+ */
+function A (a) {}
+// Message: Intra-group tags have unexpected whitespace
+
+/**
  * @xyz
  * @def
  * @abc
