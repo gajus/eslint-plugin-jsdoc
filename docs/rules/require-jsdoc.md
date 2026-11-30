@@ -1774,6 +1774,27 @@ function quux () {
 export default quux;
 // "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":{"ancestorsOnly":true},"require":{"FunctionExpression":true}}]
 
+export default __proto__;
+
+function quux () {
+
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true}]
+
+export {__proto__};
+
+function quux () {
+
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true}]
+
+toString.title = 'Quux';
+
+function quux () {
+
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true}]
+
 /**
  *
  */
