@@ -840,6 +840,14 @@ function Test() {
 // Message: '@typedef' is redundant when using a type system.
 
 /**
+ * @typedef {object} Item
+ * @property {string} id The id.
+ * @property {string} name The name.
+ */
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@typedef' is redundant when using a type system.
+
+/**
  * @property {string} id - my id
  */
 // "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
@@ -1003,6 +1011,18 @@ const obj = {
 };
 // "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
 // Message: '@property' is redundant when using a type system.
+
+class A {
+  /**
+   * The count.
+   * @override
+   * @readonly
+   * @private
+   */
+  count = 1;
+}
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@override' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.
 
 class A {
   /**
