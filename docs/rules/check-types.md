@@ -939,6 +939,13 @@ function quux (foo, bar, baz) {
 }
 
 /**
+ * @param {constructor} ctor
+ * @param {toString} format
+ */
+function quux (ctor, format) {
+}
+
+/**
  * @param {(number | string | boolean)=} foo
  */
 function quux (foo, bar, baz) {
