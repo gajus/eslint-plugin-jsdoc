@@ -1302,6 +1302,16 @@ class TestClass {
 }
 // "jsdoc/require-returns": ["error"|"warn", {"checkGetters":false}]
 
+class TestClass {
+  /**
+   *
+   */
+  get Test() {
+    return 0;
+  }
+}
+// "jsdoc/require-returns": ["error"|"warn", {"checkGetters":false,"contexts":["MethodDefinition"]}]
+
 /**
  *
  */

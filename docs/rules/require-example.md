@@ -405,6 +405,32 @@ class TestClass {
 
 class TestClass {
   /**
+   *
+   */
+  get Test() { }
+
+  /**
+   *
+   */
+  set Test(value) { }
+}
+// "jsdoc/require-example": ["error"|"warn", {"contexts":["MethodDefinition"]}]
+
+const test = {
+  /**
+   *
+   */
+  get Test() { },
+
+  /**
+   *
+   */
+  set Test(value) { },
+};
+// "jsdoc/require-example": ["error"|"warn", {"contexts":["any"]}]
+
+class TestClass {
+  /**
    * @example Test
    */
   set Test(value) { }
