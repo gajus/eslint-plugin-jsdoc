@@ -3,6 +3,27 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @throws {never}
+           */
+          function quux () {
+            throw new Error('err')
+          }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'JSDoc @throws declaration set to "never" but throw value found.',
+        },
+      ],
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
            *
            */
           export function quux () {
