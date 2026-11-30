@@ -148,6 +148,15 @@ function quux (foo, {bar}, baz) {
 // Message: Missing root type for @param.
 
 /**
+ * @param
+ *   root The options.
+ * @param {string} root.bar The bar.
+ */
+function quux ({bar}) {}
+// "jsdoc/require-param-type": ["error"|"warn", {"setDefaultDestructuredRootType":true}]
+// Message: Missing root type for @param.
+
+/**
  * @param {number} foo
  * @param root
  * @param {boolean} baz
