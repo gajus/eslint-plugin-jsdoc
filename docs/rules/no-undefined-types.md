@@ -249,6 +249,21 @@ class Bar {
 // Message: The type 'TEMPLATE_TYPE' is undefined.
 
 /**
+ * @template T
+ * @param {T extends Array<infer U> ? U : never} value
+ */
+function first (value) {
+}
+
+/**
+ * @param {T} value
+ * @returns {U}
+ */
+function second (value) {
+}
+// Message: The type 'T' is undefined.
+
+/**
  * @type {strnig}
  */
 var quux = {
