@@ -1080,6 +1080,56 @@ const isInAmbientNamespace = (node) => {
 };
 
 /**
+ * Whether a statement of the file exports the namespace by its name:
+ *   `export {Quux}`, `export {Quux as Q}`, `export = Quux` or
+ *   `export default Quux`.
+ * @param {import('eslint').Rule.Node} moduleDeclaration
+ * @returns {boolean}
+ */
+const isExportedByName = (moduleDeclaration) => {
+  const {
+    parent,
+  } = /** @type {import('@typescript-eslint/types').TSESTree.TSModuleDeclaration} */ (
+    /** @type {unknown} */ (moduleDeclaration)
+  );
+  if (parent.type !== 'Program') {
+    return false;
+  }
+
+  // `namespace Quux.Corge {}` is exported along with `Quux`
+  let id = /** @type {import('@typescript-eslint/types').TSESTree.EntityName} */ (
+    /** @type {import('@typescript-eslint/types').TSESTree.TSModuleDeclaration} */ (
+      /** @type {unknown} */ (moduleDeclaration)
+    ).id
+  );
+  while (id.type === 'TSQualifiedName') {
+    id = id.left;
+  }
+
+  const {
+    name,
+  } = /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (id);
+
+  return parent.body.some((statement) => {
+    switch (statement.type) {
+      case 'ExportDefaultDeclaration':
+        return /** @type {{name?: string}} */ (statement.declaration).name === name;
+      case 'ExportNamedDeclaration':
+        // Not `export {Quux} from 'quux'`, the `Quux` of another module
+        return !statement.source && statement.specifiers.some(({
+          local,
+        }) => {
+          return /** @type {{name?: string}} */ (local).name === name;
+        });
+      case 'TSExportAssignment':
+        return /** @type {{name?: string}} */ (statement.expression).name === name;
+      default:
+        return false;
+    }
+  });
+};
+
+/**
  * Whether an ESM export makes `node` public: its own export (as for
  *   `export declare function` or an exported overload, which the variable map
  *   of `parse` does not know), and, inside a TypeScript namespace, the export
@@ -1129,8 +1179,8 @@ const isPublicByExport = (node) => {
     exportNode = getExportAncestor(declaration);
   }
 
-  // A namespace around it is not exported
-  return false;
+  // A namespace around it has no `export`, but a statement may export it
+  return isExportedByName(declaration);
 };
 
 /**
