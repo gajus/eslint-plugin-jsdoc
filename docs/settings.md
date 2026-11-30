@@ -237,7 +237,7 @@ for any of the "require" rules (i.e., `require-param`, `require-description`,
 * `settings.jsdoc.overrideReplacesDocs` (`@override`) - Defaults to `true`
 * `settings.jsdoc.augmentsExtendsReplacesDocs` (`@augments` or its alias
     `@extends`) - Defaults to `false`.
-* `settings.jsdoc.implementsReplacesDocs` (`@implements`) - Defaults to `false`
+* `settings.jsdoc.implementsReplacesDocs` (`@implements`) - Defaults to `true`
 
 The format of the configuration is as follows:
 

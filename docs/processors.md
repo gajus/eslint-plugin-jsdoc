@@ -128,7 +128,7 @@ export default [
         matchingFileName: 'dummy.md/*.ts',
         // If you only want to match @example content within fenced
         //    Markdown blocks, use:
-        // exampleCodeRegex: "^```ts([\\s\\S]*)```\\s*$"
+        // exampleCodeRegex: "^\\s*```ts([\\s\\S]*)```\\s*$"
       }),
     },
     processor: 'examples/examples'
