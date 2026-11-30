@@ -109,6 +109,28 @@ class quux {
 // Message: Types are not permitted on @param.
 
 /**
+ * @param {number} foo
+ */
+export function quux (foo) {
+}
+
+/**
+ * @param {number} bar
+ */
+export default function quuxDefault (bar) {
+}
+
+const obj = {
+  /**
+   * @param {number} baz
+   */
+  quuxMethod (baz) {
+  },
+};
+// "jsdoc/no-types": ["error"|"warn", {"contexts":["any"]}]
+// Message: Types are not permitted on @param.
+
+/**
  * @function
  * @param {number} foo
  */

@@ -1263,6 +1263,30 @@ export function myPublicFunction(foo: number, bar: number, baz: number) {}
 // "jsdoc/require-param": ["error"|"warn", {"contexts":[{"comment":"JsdocBlock:has(JsdocTag[tag=\"param\"])","context":"FunctionDeclaration"}]}]
 // Message: Missing JSDoc @param "baz" declaration.
 
+class Store {
+  /**
+   * Adds an item.
+   */
+  add (item) {
+  }
+
+  /**
+   * Removes an item.
+   */
+  remove = (item) => {
+  };
+}
+
+const api = {
+  /**
+   * Finds an item.
+   */
+  find (item) {
+  },
+};
+// "jsdoc/require-param": ["error"|"warn", {"contexts":["any"]}]
+// Message: Missing JSDoc @param "item" declaration.
+
 /**
  * [A description]
  */

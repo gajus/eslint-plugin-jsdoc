@@ -75,6 +75,22 @@ const quux = async function () {
 // Message: Promise-rejecting function requires `@rejects` tag
 
 /**
+ * Loads the value.
+ */
+export async function load (key) {
+  throw new Error(key);
+}
+
+/**
+ * Loads the value later.
+ */
+const loadLater = async (key) => {
+  throw new Error(key);
+};
+// "jsdoc/require-rejects": ["error"|"warn", {"contexts":["any"]}]
+// Message: Promise-rejecting function requires `@rejects` tag
+
+/**
  *
  */
 async function quux () {

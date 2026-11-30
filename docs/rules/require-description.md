@@ -474,6 +474,15 @@ export function exportedFunction(value) {
 // "jsdoc/require-description": ["error"|"warn", {"contexts":["any"],"publicOnly":{"cjs":false,"esm":true}}]
 // Message: Missing JSDoc block description.
 
+module.exports = class Quux {
+  /**
+   *
+   */
+  method () {}
+};
+// "jsdoc/require-description": ["error"|"warn", {"contexts":["MethodDefinition"],"publicOnly":true}]
+// Message: Missing JSDoc block description.
+
 /**
  * Exported.
  */
