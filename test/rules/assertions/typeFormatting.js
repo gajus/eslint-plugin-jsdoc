@@ -203,6 +203,52 @@ export default {
     {
       code: `
         /**
+         * @param {"it's"} cfg
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Inconsistent single string quotes usage',
+        },
+      ],
+      options: [
+        {
+          stringQuotes: 'single',
+        },
+      ],
+      output: `
+        /**
+         * @param {'it\\'s'} cfg
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {'say "hi" \\' \\\\'} cfg
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Inconsistent double string quotes usage',
+        },
+      ],
+      options: [
+        {
+          stringQuotes: 'double',
+        },
+      ],
+      output: `
+        /**
+         * @param {"say \\"hi\\" \\' \\\\"} cfg
+         */
+      `,
+    },
+    {
+      code: `
+        /**
          * @param {Array<string>} cfg
          */
       `,

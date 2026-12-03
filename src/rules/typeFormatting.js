@@ -409,6 +409,15 @@ export default iterateJsdoc(({
         case 'JsdocTypeStringValue': {
           const typeNode = /** @type {import('jsdoc-type-pratt-parser').StringValueResult} */ (nde);
           if (typeNode.meta.quote !== stringQuotes) {
+            // The value is kept as written, so a quote of the new kind inside
+            //   it would end the string early unless it is escaped
+            // (the old kind cannot appear unescaped, so only the new kind needs it)
+            typeNode.value = typeNode.value.replaceAll(
+              stringQuotes === 'single' ? /(\\[\s\S])|'/gv : /(\\[\s\S])|"/gv,
+              (match, escaped) => {
+                return escaped ?? `\\${match}`;
+              },
+            );
             typeNode.meta.quote = stringQuotes;
             errorMessage = `Inconsistent ${stringQuotes} string quotes usage`;
           }
