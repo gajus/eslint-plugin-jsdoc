@@ -285,6 +285,18 @@ The following patterns are considered problems:
 // Message: Inconsistent double string quotes usage
 
 /**
+ * @param {"it's"} cfg
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"stringQuotes":"single"}]
+// Message: Inconsistent single string quotes usage
+
+/**
+ * @param {'say "hi" \' \\'} cfg
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"stringQuotes":"double"}]
+// Message: Inconsistent double string quotes usage
+
+/**
  * @param {Array<string>} cfg
  */
 // "jsdoc/type-formatting": ["error"|"warn", {"arrayBrackets":"square"}]
