@@ -136,13 +136,13 @@ export default /** @type {import('../index.js').TestCases} */ ({
       errors: [
         {
           line: 2,
-          message: 'The description for the "@ts-expect-error" directive must match the ^: TS\\d+ [\\w-]+$ format.',
+          message: 'The description for the "@ts-expect-error" directive must match the ^: TS\\d+ [\\w\\-]+$ format.',
         },
       ],
       options: [
         {
           'ts-expect-error': {
-            descriptionFormat: '^: TS\\d+ [\\w-]+$',
+            descriptionFormat: '^: TS\\d+ [\\w\\-]+$',
           },
         },
       ],
@@ -230,7 +230,20 @@ export default /** @type {import('../index.js').TestCases} */ ({
       options: [
         {
           'ts-expect-error': {
-            descriptionFormat: '^: TS\\d+ [\\w-]+$',
+            descriptionFormat: '^: TS\\d+ [\\w\\-]+$',
+          },
+        },
+      ],
+    },
+    {
+      code: `
+      // @ts-expect-error: ÄBC
+      foo();
+      `,
+      options: [
+        {
+          'ts-expect-error': {
+            descriptionFormat: '^: \\p{Lu}+$',
           },
         },
       ],
