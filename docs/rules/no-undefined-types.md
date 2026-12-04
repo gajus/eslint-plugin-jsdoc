@@ -264,6 +264,13 @@ function second (value) {
 // Message: The type 'T' is undefined.
 
 /**
+ * @template [T=Missing]
+ * @param {T} value
+ */
+function quux (value) {}
+// Message: The type 'Missing' is undefined.
+
+/**
  * @type {strnig}
  */
 var quux = {
@@ -979,6 +986,8 @@ const a = 'string';
 const a = new Todo();
 // Settings: {"jsdoc":{"mode":"typescript"}}
 
+class SomeDefault {}
+
 /**
  * @template A, [B=SomeDefault]
  */
@@ -1540,6 +1549,25 @@ export async function * g (source) {}
 function get (x) {
   return x;
 }
+
+import {Options} from './options.js';
+
+/**
+ * @template [T=Options]
+ * @param {T} opts
+ * @returns {T}
+ */
+export function configure (opts) {
+  return opts;
+}
+
+/**
+ * @template T
+ * @template [U=T[]]
+ * @param {T} a
+ * @param {U} b
+ */
+function quux (a, b) {}
 
 /**
  * @param {<T>(value: T, cb?: (value: T) => string) => void} a
