@@ -163,6 +163,71 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        class Abc {
+          /** The count. */
+          #count = 0;
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'This description only repeats the name it describes.',
+        },
+      ],
+    },
+    {
+      code: `
+        interface User {
+          /** The user id. */
+          userId: string;
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'This description only repeats the name it describes.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        type User = {
+          /** The user id. */
+          userId: string;
+        };
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'This description only repeats the name it describes.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        interface Counter {
+          /** Reset. */
+          reset(): void;
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'This description only repeats the name it describes.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
         const _ = class Abc {
           /** the abc def! */
           def;
@@ -559,6 +624,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
       languageOptions: {
         parser: typescriptEslintParser,
       },
+    },
+    {
+      code: `
+        /**
+         * Resets all counters to zero.
+         * @example
+         * reset();
+         */
+        function reset () {}
+      `,
     },
     {
       code: `
