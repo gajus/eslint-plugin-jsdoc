@@ -25,6 +25,9 @@ const getNamesFromNode = (node) => {
     case 'TSAbstractAccessorProperty':
     case 'TSAbstractMethodDefinition':
     case 'TSAbstractPropertyDefinition':
+    // Members of an interface or type literal
+    case 'TSMethodSignature':
+    case 'TSPropertySignature':
       return [
         ...getNamesFromNode(
         /** @type {import('@typescript-eslint/types').TSESTree.Node} */ (
@@ -45,7 +48,6 @@ const getNamesFromNode = (node) => {
     case 'TSEnumDeclaration':
     case 'TSEnumMember':
     case 'TSInterfaceDeclaration':
-    case 'TSMethodSignature':
     case 'TSModuleDeclaration':
     case 'TSTypeAliasDeclaration':
       return getNamesFromNode(
@@ -59,6 +61,8 @@ const getNamesFromNode = (node) => {
         (node).declaration,
       );
     case 'Identifier':
+    // `#count` (as `count`)
+    case 'PrivateIdentifier':
       return [
         node.name,
       ];
@@ -124,7 +128,8 @@ export default iterateJsdoc(({
   let descriptionReported = false;
 
   for (const tag of jsdoc.tags) {
-    if (excludedTags.includes(tag.tag)) {
+    // The content of an `@example` is code, not a description
+    if (tag.tag === 'example' || excludedTags.includes(tag.tag)) {
       continue;
     }
 
