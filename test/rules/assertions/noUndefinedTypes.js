@@ -329,6 +329,21 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        /**
+         * @template [T=Missing]
+         * @param {T} value
+         */
+        function quux (value) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'The type \'Missing\' is undefined.',
+        },
+      ],
+    },
+    {
+      code: `
           /**
            * @type {strnig}
            */
@@ -1797,6 +1812,8 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+      class SomeDefault {}
+
       /**
        * @template A, [B=SomeDefault]
        */
@@ -2710,6 +2727,37 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function get (x) {
           return x;
         }
+      `,
+    },
+    {
+      code: `
+        import {Options} from './options.js';
+
+        /**
+         * @template [T=Options]
+         * @param {T} opts
+         * @returns {T}
+         */
+        export function configure (opts) {
+          return opts;
+        }
+      `,
+      languageOptions: {
+        sourceType: 'module',
+      },
+      rules: {
+        'no-unused-vars': 'error',
+      },
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @template [U=T[]]
+         * @param {T} a
+         * @param {U} b
+         */
+        function quux (a, b) {}
       `,
     },
     {

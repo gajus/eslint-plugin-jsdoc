@@ -2,6 +2,7 @@ import iterateJsdoc, {
   parseComment,
 } from '../iterateJsdoc.js';
 import {
+  getClosureTemplateTagDefaults,
   getDocumentNamepathDefiningTags,
   getJSDocCommentBlocks,
   isDocumentNamepathDefiningTag,
@@ -387,8 +388,24 @@ export default iterateJsdoc(({
     return utils.isNamepathOrUrlReferencingTag(tag);
   }).map(tagToParsedType('namepathOrURL'));
 
+  // The default of a template (`@template [T=Options]`) is a type as well, in
+  //   the modes where the constraint of a template is one
+  const templateDefaultTags = utils.filterTags(({
+    tag,
+  }) => {
+    return tag === 'template' && Boolean(utils.tagMightHaveTypePosition(tag));
+  }).flatMap((tag) => {
+    return getClosureTemplateTagDefaults(tag).map((defaultType) => {
+      return tagToParsedType('type')({
+        ...tag,
+        type: defaultType,
+      });
+    });
+  });
+
   const tagsWithTypes = /** @type {TypeAndTagInfo[]} */ ([
     ...typeTags,
+    ...templateDefaultTags,
     ...namepathReferencingTags,
     ...namepathOrUrlReferencingTags,
     // Remove types which failed to parse
