@@ -162,8 +162,7 @@ export default iterateJsdoc(({
       } else if (
         typeof option === 'object' &&
         option.descriptionFormat &&
-        // eslint-disable-next-line require-unicode-regexp -- As in typescript-eslint; `[\w-]+` is not valid with `v`
-        !new RegExp(option.descriptionFormat).test(description)
+        !new RegExp(option.descriptionFormat, 'v').test(description)
       ) {
         report(
           `The description for the "@ts-${directive}" directive must match the ${option.descriptionFormat} format.`,
@@ -204,7 +203,7 @@ export default iterateJsdoc(({
                 additionalProperties: false,
                 properties: {
                   descriptionFormat: {
-                    description: 'A regular expression indicating the format the directive should follow',
+                    description: 'A regular expression indicating the format the directive should follow. It is compiled with the `v` flag, so a hyphen in a character class must be escaped, e.g., `[\\w\\-]+`.',
                     type: 'string',
                   },
                 },
@@ -229,7 +228,7 @@ export default iterateJsdoc(({
                 additionalProperties: false,
                 properties: {
                   descriptionFormat: {
-                    description: 'A regular expression indicating the format the directive should follow',
+                    description: 'A regular expression indicating the format the directive should follow. It is compiled with the `v` flag, so a hyphen in a character class must be escaped, e.g., `[\\w\\-]+`.',
                     type: 'string',
                   },
                 },
@@ -254,7 +253,7 @@ export default iterateJsdoc(({
                 additionalProperties: false,
                 properties: {
                   descriptionFormat: {
-                    description: 'A regular expression indicating the format the directive should follow',
+                    description: 'A regular expression indicating the format the directive should follow. It is compiled with the `v` flag, so a hyphen in a character class must be escaped, e.g., `[\\w\\-]+`.',
                     type: 'string',
                   },
                 },
@@ -279,7 +278,7 @@ export default iterateJsdoc(({
                 additionalProperties: false,
                 properties: {
                   descriptionFormat: {
-                    description: 'A regular expression indicating the format the directive should follow',
+                    description: 'A regular expression indicating the format the directive should follow. It is compiled with the `v` flag, so a hyphen in a character class must be escaped, e.g., `[\\w\\-]+`.',
                     type: 'string',
                   },
                 },
