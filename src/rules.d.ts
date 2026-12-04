@@ -3241,7 +3241,7 @@ export interface Rules {
             | "allow-with-description"
             | {
                 /**
-                 * A regular expression indicating the format the directive should follow
+                 * A regular expression indicating the format the directive should follow. It is compiled with the `v` flag, so a hyphen in a character class must be escaped, e.g., `[\w\-]+`.
                  */
                 descriptionFormat?: string;
               };
@@ -3253,7 +3253,7 @@ export interface Rules {
             | "allow-with-description"
             | {
                 /**
-                 * A regular expression indicating the format the directive should follow
+                 * A regular expression indicating the format the directive should follow. It is compiled with the `v` flag, so a hyphen in a character class must be escaped, e.g., `[\w\-]+`.
                  */
                 descriptionFormat?: string;
               };
@@ -3265,7 +3265,7 @@ export interface Rules {
             | "allow-with-description"
             | {
                 /**
-                 * A regular expression indicating the format the directive should follow
+                 * A regular expression indicating the format the directive should follow. It is compiled with the `v` flag, so a hyphen in a character class must be escaped, e.g., `[\w\-]+`.
                  */
                 descriptionFormat?: string;
               };
@@ -3277,7 +3277,7 @@ export interface Rules {
             | "allow-with-description"
             | {
                 /**
-                 * A regular expression indicating the format the directive should follow
+                 * A regular expression indicating the format the directive should follow. It is compiled with the `v` flag, so a hyphen in a character class must be escaped, e.g., `[\w\-]+`.
                  */
                 descriptionFormat?: string;
               };

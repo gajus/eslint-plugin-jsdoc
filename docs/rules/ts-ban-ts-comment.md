@@ -112,8 +112,8 @@ foo();
 
 // @ts-expect-error: TS2345 not a ticket id
 foo();
-// "jsdoc/ts-ban-ts-comment": ["error"|"warn", {"ts-expect-error":{"descriptionFormat":"^: TS\\d+ [\\w-]+$"}}]
-// Message: The description for the "@ts-expect-error" directive must match the ^: TS\d+ [\w-]+$ format.
+// "jsdoc/ts-ban-ts-comment": ["error"|"warn", {"ts-expect-error":{"descriptionFormat":"^: TS\\d+ [\\w\\-]+$"}}]
+// Message: The description for the "@ts-expect-error" directive must match the ^: TS\d+ [\w\-]+$ format.
 
 /*
    @ts-expect-error: not matching format text */
@@ -157,7 +157,11 @@ foo();
 
 // @ts-expect-error: TS2345 ABC-123
 foo();
-// "jsdoc/ts-ban-ts-comment": ["error"|"warn", {"ts-expect-error":{"descriptionFormat":"^: TS\\d+ [\\w-]+$"}}]
+// "jsdoc/ts-ban-ts-comment": ["error"|"warn", {"ts-expect-error":{"descriptionFormat":"^: TS\\d+ [\\w\\-]+$"}}]
+
+// @ts-expect-error: ÄBC
+foo();
+// "jsdoc/ts-ban-ts-comment": ["error"|"warn", {"ts-expect-error":{"descriptionFormat":"^: \\p{Lu}+$"}}]
 
 // @ts-expect-error: TS2345 because reasons
 foo();
