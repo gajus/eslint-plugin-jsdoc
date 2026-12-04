@@ -166,6 +166,30 @@ class Abc {
 }
 // Message: This description only repeats the name it describes.
 
+class Abc {
+  /** The count. */
+  #count = 0;
+}
+// Message: This description only repeats the name it describes.
+
+interface User {
+  /** The user id. */
+  userId: string;
+}
+// Message: This description only repeats the name it describes.
+
+type User = {
+  /** The user id. */
+  userId: string;
+};
+// Message: This description only repeats the name it describes.
+
+interface Counter {
+  /** Reset. */
+  reset(): void;
+}
+// Message: This description only repeats the name it describes.
+
 const _ = class Abc {
   /** the abc def! */
   def;
@@ -312,6 +336,13 @@ let myValue = 3;
 
 /** Informative info user id. */
 let userId: string;
+
+/**
+ * Resets all counters to zero.
+ * @example
+ * reset();
+ */
+function reset () {}
 
 let myValue,
   /** count value **/
