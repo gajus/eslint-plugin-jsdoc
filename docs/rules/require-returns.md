@@ -270,6 +270,13 @@ function quux () {
 // Message: Missing JSDoc @returns declaration.
 
 /**
+ *
+ */
+export declare function quux (): string;
+// "jsdoc/require-returns": ["error"|"warn", {"contexts":["any"]}]
+// Message: Missing JSDoc @returns declaration.
+
+/**
  * @function
  */
 // "jsdoc/require-returns": ["error"|"warn", {"contexts":["any"],"forceRequireReturn":true}]
