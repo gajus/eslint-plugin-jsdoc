@@ -193,6 +193,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @param {object} options The options
+           * @param {number} options.age
+           */
+          function quux ({age}) {
+
+          }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "options.age" description.',
+        },
+      ],
+      options: [
+        {
+          setDefaultDestructuredRootDescription: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
            * @param {{
            *   bar: string
            * }} root

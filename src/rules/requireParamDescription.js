@@ -30,7 +30,8 @@ export default iterateJsdoc(({
           return;
         }
 
-        if (setDefaultDestructuredRootDescription) {
+        // The root tag itself, not a property of the destructured root
+        if (setDefaultDestructuredRootDescription && !jsdocParameter.name.includes('.')) {
           utils.reportJSDoc(`Missing root description for @${targetTagName}.`, jsdocParameter, () => {
             // After the name, which is on the line where a type over
             //   several lines ends, not on the tag line

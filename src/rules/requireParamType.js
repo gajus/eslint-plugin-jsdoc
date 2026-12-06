@@ -22,7 +22,8 @@ export default iterateJsdoc(({
           return;
         }
 
-        if (setDefaultDestructuredRootType) {
+        // The root tag itself, not a property of the destructured root
+        if (setDefaultDestructuredRootType && !jsdocParameter.name.includes('.')) {
           utils.reportJSDoc(`Missing root type for @${targetTagName}.`, jsdocParameter, () => {
             const {
               tokens,
