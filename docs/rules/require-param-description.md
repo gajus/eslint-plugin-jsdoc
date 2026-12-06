@@ -169,6 +169,16 @@ function quux (foo, {bar}, baz) {
 // Message: Missing root description for @param.
 
 /**
+ * @param {object} options The options
+ * @param {number} options.age
+ */
+function quux ({age}) {
+
+}
+// "jsdoc/require-param-description": ["error"|"warn", {"setDefaultDestructuredRootDescription":true}]
+// Message: Missing JSDoc @param "options.age" description.
+
+/**
  * @param {{
  *   bar: string
  * }} root
