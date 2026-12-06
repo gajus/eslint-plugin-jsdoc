@@ -352,6 +352,57 @@ export = Quux;
 // "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
 // Message: Missing JSDoc @param "foo" description.
 
+/**
+ * @param foo
+ */
+function quux (foo: string) {}
+export = quux;
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
+class Quux {
+  /**
+   * @param foo
+   */
+  quux (foo: string) {}
+}
+export = Quux;
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
+declare namespace Quux {
+  /**
+   * @param foo
+   */
+  function quux (foo: string): void;
+}
+export = Quux;
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
+declare namespace Quux {
+  namespace Inner {
+    /**
+     * @param foo
+     */
+    function quux (foo: string): void;
+  }
+}
+export default Quux;
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
+declare module 'quux' {
+  namespace Inner {
+    /**
+     * @param foo
+     */
+    function quux (foo: string): void;
+  }
+}
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @param "foo" description.
+
 namespace Quux {
   /**
    * @param foo
@@ -382,6 +433,21 @@ export {Quux};
 The following patterns are not considered problems:
 
 ````ts
+declare namespace Quux {
+  /**
+   * @param foo
+   */
+  function quux (foo: string): void;
+}
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+
+/**
+ * @param foo
+ */
+function quux (foo: string) {}
+export = other;
+// "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
+
 /**
  *
  */
