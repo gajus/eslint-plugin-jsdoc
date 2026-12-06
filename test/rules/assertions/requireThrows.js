@@ -44,6 +44,52 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+          export class Foo {
+            /**
+             *
+             */
+            handle = () => {
+              throw new Error('err')
+            }
+          }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          export default class {
+            /**
+             *
+             */
+            handle = function () {
+              throw new Error('err')
+            }
+          }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
           /**
            *
            */
@@ -562,6 +608,23 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+          export class Foo {
+            /**
+             *
+             */
+            #handle = () => {
+              throw new Error('err')
+            }
+          }
+      `,
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
     {
       code: `
           /**
