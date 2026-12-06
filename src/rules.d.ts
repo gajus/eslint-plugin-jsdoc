@@ -475,7 +475,7 @@ export interface Rules {
           /**
            * An array of prefixes to allow at the beginning of a comment.
            *
-           * Defaults to `['@ts-', '@license', '@license-end', 'istanbul ', 'c8 ', 'v8 ', 'eslint', 'prettier-']`.
+           * Defaults to `['@ts-', '@license', '@license-end', 'istanbul ', 'c8 ', 'v8 ', 'eslint', 'prettier-', 'global ', 'globals ', 'exported ']`.
            *
            * Supplying your own value overrides the defaults.
            */
