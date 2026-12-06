@@ -497,6 +497,10 @@ const isExportOfNames = (node) => {
   switch (node.type) {
     case 'ExportDefaultDeclaration':
       return node.declaration.type === 'Identifier';
+    case /** @type {string} */ ('TSExportAssignment'):
+      return /** @type {import('@typescript-eslint/types').TSESTree.TSExportAssignment} */ (
+        /** @type {unknown} */ (node)
+      ).expression.type === 'Identifier';
     case 'ExportNamedDeclaration':
       return !node.declaration;
     case 'ExpressionStatement': {
@@ -553,13 +557,18 @@ const mapVariables = function (node, globals, opt, isExport) {
       break;
     }
 
-    case 'ExportDefaultDeclaration': {
+    // `export = foo` (TypeScript) exports as `export default foo` does
+    case 'ExportDefaultDeclaration':
+    case 'TSExportAssignment': {
+      const declaration = node.type === 'TSExportAssignment' ?
+        node.expression :
+        node.declaration;
       const symbol = createSymbol(
       /** @type {import('eslint').Rule.Node} */
-        (node.declaration),
+        (declaration),
         globals,
         /** @type {import('eslint').Rule.Node} */
-        (node.declaration),
+        (declaration),
       );
       if (symbol) {
         symbol.exported = true;
@@ -568,7 +577,7 @@ const mapVariables = function (node, globals, opt, isExport) {
         //   `export default {}`; `default` cannot be a variable name
         const anonymousSymbol = getSymbol(
           /** @type {import('eslint').Rule.Node} */
-          (node.declaration),
+          (declaration),
           globals,
           globals,
         );
@@ -1080,7 +1089,25 @@ const isPublicByExport = (node) => {
   let declaration = node;
   let exportNode = getExportAncestor(declaration);
   if (!exportNode) {
-    return undefined;
+    // A member of a `declare namespace` is exported without `export`, so the
+    //   outermost namespace decides, also when it is exported by its name
+    if (!isInAmbientNamespace(node)) {
+      return undefined;
+    }
+
+    let outer = node;
+    for (let nde = node.parent; nde; nde = nde.parent) {
+      if (nde.type === /** @type {string} */ ('TSModuleDeclaration')) {
+        outer = nde;
+      }
+    }
+
+    // Exported to the importers of the `declare module 'x'`
+    if (/** @type {import('eslint').Rule.Node & {id: {type: string}}} */ (outer).id.type === 'Literal') {
+      return true;
+    }
+
+    return Boolean(getExportAncestor(outer)) || isExportedByName(outer);
   }
 
   while (exportNode) {
