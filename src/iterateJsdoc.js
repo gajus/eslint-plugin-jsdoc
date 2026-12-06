@@ -778,6 +778,7 @@ const getUtils = (
     'FunctionDeclaration',
     'FunctionExpression',
     'MethodDefinition',
+    'TSDeclareFunction',
   ];
 
   /** @type {IsIteratingFunction} */

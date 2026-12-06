@@ -352,6 +352,30 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           *
+           */
+          export declare function quux (): string;
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @returns declaration.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          contexts: [
+            'any',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+          /**
            * @function
            */
       `,
