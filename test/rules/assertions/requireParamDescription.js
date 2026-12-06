@@ -629,6 +629,132 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+          /**
+           * @param foo
+           */
+          function quux (foo: string) {}
+          export = quux;
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          class Quux {
+            /**
+             * @param foo
+             */
+            quux (foo: string) {}
+          }
+          export = Quux;
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          declare namespace Quux {
+            /**
+             * @param foo
+             */
+            function quux (foo: string): void;
+          }
+          export = Quux;
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          declare namespace Quux {
+            namespace Inner {
+              /**
+               * @param foo
+               */
+              function quux (foo: string): void;
+            }
+          }
+          export default Quux;
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          declare module 'quux' {
+            namespace Inner {
+              /**
+               * @param foo
+               */
+              function quux (foo: string): void;
+            }
+          }
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Missing JSDoc @param "foo" description.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
           namespace Quux {
             /**
              * @param foo
@@ -679,6 +805,41 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+          declare namespace Quux {
+            /**
+             * @param foo
+             */
+            function quux (foo: string): void;
+          }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @param foo
+           */
+          function quux (foo: string) {}
+          export = other;
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
     {
       code: `
           /**
