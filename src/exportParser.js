@@ -497,10 +497,6 @@ const isExportOfNames = (node) => {
   switch (node.type) {
     case 'ExportDefaultDeclaration':
       return node.declaration.type === 'Identifier';
-    case /** @type {string} */ ('TSExportAssignment'):
-      return /** @type {import('@typescript-eslint/types').TSESTree.TSExportAssignment} */ (
-        /** @type {unknown} */ (node)
-      ).expression.type === 'Identifier';
     case 'ExportNamedDeclaration':
       return !node.declaration;
     case 'ExpressionStatement': {
@@ -518,9 +514,23 @@ const isExportOfNames = (node) => {
       );
     }
 
+    case /** @type {string} */ ('TSExportAssignment'):
+      return /** @type {import('@typescript-eslint/types').TSESTree.TSExportAssignment} */ (
+        /** @type {unknown} */ (node)
+      ).expression.type === 'Identifier';
+
     default:
       return false;
   }
+};
+
+/**
+ * The value which `export default` or `export =` (TypeScript) exports
+ * @param {{type: string, declaration?: unknown, expression?: unknown}} node
+ * @returns {unknown}
+ */
+const getExportedValue = (node) => {
+  return node.type === 'TSExportAssignment' ? node.expression : node.declaration;
 };
 
 /**
@@ -560,9 +570,7 @@ const mapVariables = function (node, globals, opt, isExport) {
     // `export = foo` (TypeScript) exports as `export default foo` does
     case 'ExportDefaultDeclaration':
     case 'TSExportAssignment': {
-      const declaration = node.type === 'TSExportAssignment' ?
-        node.expression :
-        node.declaration;
+      const declaration = getExportedValue(node);
       const symbol = createSymbol(
       /** @type {import('eslint').Rule.Node} */
         (declaration),
