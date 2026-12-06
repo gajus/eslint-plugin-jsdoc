@@ -325,6 +325,36 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param {string} a
+         */
+        declare function quux (a: string): void;
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Types are not permitted on @param.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          contexts: [
+            'any',
+          ],
+        },
+      ],
+      output: `
+        /**
+         * @param a
+         */
+        declare function quux (a: string): void;
+      `,
+    },
+    {
+      code: `
+        /**
          * @class
          * @property {object} x
          */
