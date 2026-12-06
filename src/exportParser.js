@@ -741,7 +741,8 @@ const findNode = function (node, block, cache) {
   if (
     typeof block === 'object' &&
     'type' in block &&
-    (block.type === 'object' || block.type === 'MethodDefinition') &&
+    (block.type === 'object' || block.type === 'MethodDefinition' ||
+      block.type === 'PropertyDefinition') &&
     block.value === node
   ) {
     return true;

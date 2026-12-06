@@ -8,6 +8,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        export class Foo {
+          handle = () => {};
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      options: [
+        {
+          publicOnly: true,
+          require: {
+            ArrowFunctionExpression: true,
+          },
+        },
+      ],
+      output: `
+        export class Foo {
+          /**
+           *
+           */
+          handle = () => {};
+        }
+      `,
+    },
+    {
+      code: `
         export namespace Quux {
           export function f(a: string) {}
         }
