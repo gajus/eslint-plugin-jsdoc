@@ -852,8 +852,46 @@ export default /** @type {import('../index.js').TestCases} */ ({
         export function quux () {}
       `,
     },
+    {
+      code: `
+        /* the global state */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Block comments should be JSDoc-style.',
+        },
+      ],
+      output: `
+        /**
+         * the global state
+         */
+        function quux () {}
+      `,
+    },
   ],
   valid: [
+    {
+      code: `
+        /* global $ */
+        function init () {
+          return $('#app');
+        }
+      `,
+    },
+    {
+      code: `
+        /* globals jQuery, $ */
+        function init () {}
+      `,
+    },
+    {
+      code: `
+        /* exported init */
+        function init () {}
+      `,
+    },
     {
       code: `
         /** A single line comment */

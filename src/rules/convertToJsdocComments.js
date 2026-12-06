@@ -16,6 +16,8 @@ import {
 const defaultAllowedPrefixes = [
   '@ts-', '@license', '@license-end',
   'istanbul ', 'c8 ', 'v8 ', 'eslint', 'prettier-',
+  // ESLint's own `global`, `globals` and `exported` directives
+  'global ', 'globals ', 'exported ',
 ];
 
 // TypeScript reads `/// <reference ... />` (and the AMD directives) only as
@@ -442,7 +444,7 @@ export default {
           allowedPrefixes: {
             description: `An array of prefixes to allow at the beginning of a comment.
 
-Defaults to \`['@ts-', '@license', '@license-end', 'istanbul ', 'c8 ', 'v8 ', 'eslint', 'prettier-']\`.
+Defaults to \`['@ts-', '@license', '@license-end', 'istanbul ', 'c8 ', 'v8 ', 'eslint', 'prettier-', 'global ', 'globals ', 'exported ']\`.
 
 Supplying your own value overrides the defaults.`,
             items: {
