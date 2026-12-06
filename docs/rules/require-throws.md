@@ -112,6 +112,28 @@ export function quux () {
 // "jsdoc/require-throws": ["error"|"warn", {"publicOnly":true}]
 // Message: Missing JSDoc @throws declaration.
 
+export class Foo {
+  /**
+   *
+   */
+  handle = () => {
+    throw new Error('err')
+  }
+}
+// "jsdoc/require-throws": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @throws declaration.
+
+export default class {
+  /**
+   *
+   */
+  handle = function () {
+    throw new Error('err')
+  }
+}
+// "jsdoc/require-throws": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @throws declaration.
+
 /**
  *
  */
@@ -390,6 +412,16 @@ function quux () {
 The following patterns are not considered problems:
 
 ````ts
+export class Foo {
+  /**
+   *
+   */
+  #handle = () => {
+    throw new Error('err')
+  }
+}
+// "jsdoc/require-throws": ["error"|"warn", {"publicOnly":true}]
+
 /**
  *
  */

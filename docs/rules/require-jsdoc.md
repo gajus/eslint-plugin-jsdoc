@@ -241,6 +241,12 @@ Defaults to `true`.
 The following patterns are considered problems:
 
 ````ts
+export class Foo {
+  handle = () => {};
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true,"require":{"ArrowFunctionExpression":true}}]
+// Message: Missing JSDoc comment.
+
 export namespace Quux {
   export function f(a: string) {}
 }
