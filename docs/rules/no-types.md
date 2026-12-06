@@ -172,6 +172,13 @@ export interface B {
 // Message: Types are not permitted on @param.
 
 /**
+ * @param {string} a
+ */
+declare function quux (a: string): void;
+// "jsdoc/no-types": ["error"|"warn", {"contexts":["any"]}]
+// Message: Types are not permitted on @param.
+
+/**
  * @class
  * @property {object} x
  */
