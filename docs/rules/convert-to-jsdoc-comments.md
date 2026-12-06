@@ -28,7 +28,7 @@ A single options object has the following properties.
 
 An array of prefixes to allow at the beginning of a comment.
 
-Defaults to `['@ts-', '@license', '@license-end', 'istanbul ', 'c8 ', 'v8 ', 'eslint', 'prettier-']`.
+Defaults to `['@ts-', '@license', '@license-end', 'istanbul ', 'c8 ', 'v8 ', 'eslint', 'prettier-', 'global ', 'globals ', 'exported ']`.
 
 Supplying your own value overrides the defaults.
 
@@ -333,6 +333,10 @@ function quux () {}
 // Does it.
 export function quux () {}
 // Message: Line comments should be JSDoc-style.
+
+/* the global state */
+function quux () {}
+// Message: Block comments should be JSDoc-style.
 ````
 
 
@@ -344,6 +348,17 @@ export function quux () {}
 The following patterns are not considered problems:
 
 ````ts
+/* global $ */
+function init () {
+  return $('#app');
+}
+
+/* globals jQuery, $ */
+function init () {}
+
+/* exported init */
+function init () {}
+
 /** A single line comment */
 function quux () {}
 // "jsdoc/convert-to-jsdoc-comments": ["error"|"warn", {"enforceJsdocLineStyle":"single"}]
