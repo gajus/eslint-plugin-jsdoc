@@ -185,6 +185,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @param {object} options
+           * @param options.name
+           */
+          function quux ({name}) {
+
+          }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc @param "options.name" type.',
+        },
+      ],
+      options: [
+        {
+          setDefaultDestructuredRootType: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
            * @param
            *   root The options.
            * @param {string} root.bar The bar.
