@@ -241,6 +241,16 @@ Defaults to `true`.
 The following patterns are considered problems:
 
 ````ts
+export default {load, save};
+
+function load () {}
+
+function save () {}
+
+function other () {}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc comment.
+
 export class Foo {
   handle = () => {};
 }
