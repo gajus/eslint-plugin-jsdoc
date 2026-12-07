@@ -184,6 +184,22 @@ const flattenRoots = (params, root = '') => {
 };
 
 /**
+ * The name of a property signature, with its quotes for a quoted key
+ *   (`'aria-label'`), as for an object pattern
+ * @param {import('@typescript-eslint/types').TSESTree.TSPropertySignature} propSignature
+ * @returns {string}
+ */
+const getPropertySignatureKeyName = ({
+  key,
+}) => {
+  return key.type === 'Literal' ?
+    String(key.raw) :
+    /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
+      key
+    ).name;
+};
+
+/**
  * @param {import('@typescript-eslint/types').TSESTree.TSIndexSignature|
  *  import('@typescript-eslint/types').TSESTree.TSConstructSignatureDeclaration|
  *  import('@typescript-eslint/types').TSESTree.TSCallSignatureDeclaration|
@@ -201,9 +217,7 @@ const getPropertiesFromPropertySignature = (propSignature) => {
 
   if (propSignature.typeAnnotation && propSignature.typeAnnotation.typeAnnotation.type === 'TSTypeLiteral') {
     return [
-      /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
-        propSignature.key
-      ).name,
+      getPropertySignatureKeyName(propSignature),
       propSignature.typeAnnotation.typeAnnotation.members.map((member) => {
         return /** @type {string} */ (
           getPropertiesFromPropertySignature(
@@ -216,9 +230,7 @@ const getPropertiesFromPropertySignature = (propSignature) => {
     ];
   }
 
-  return /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
-    propSignature.key
-  ).name;
+  return getPropertySignatureKeyName(propSignature);
 };
 
 /**

@@ -2025,6 +2025,20 @@ export default /** @type {import('../index.js').TestCases} */ ({
   valid: [
     {
       code: `
+        /**
+         * Renders the button.
+         * @param props The props.
+         * @param props.title The title.
+         * @param props."aria-label" The label.
+         */
+        function render (props: {title: string; 'aria-label': string}) {}
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
           /**
            * @param bar
            * @param foo
