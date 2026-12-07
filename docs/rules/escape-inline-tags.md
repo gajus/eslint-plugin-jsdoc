@@ -60,6 +60,17 @@ Defaults to "backslash".
 The following patterns are considered problems:
 
 ````ts
+/**
+ * @remarks
+ * ```ts
+ * @Component({selector: 'app'})
+ * ```
+ * Use @outside the fence.
+ */
+function quux () {}
+// "jsdoc/escape-inline-tags": ["error"|"warn", {"enableFixer":true}]
+// Message: Unexpected inline JSDoc tag. Did you mean to use {@outside}, \@outside, or `@outside`?
+
 /**\r
  * Supports @yearly and\r
  * more.\r
@@ -255,6 +266,25 @@ function quux () {}
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * Registers a component.
+ * @remarks
+ * ```ts
+ * @Component({selector: 'app'})
+ * class App {}
+ * ```
+ */
+export function register () {}
+// "jsdoc/escape-inline-tags": ["error"|"warn", {"enableFixer":true}]
+
+/**
+ * @description
+ * ```ts
+ * @Component({selector: 'app'})
+ * ```
+ */
+export function register () {}
+
 /**
  * @file Main CLI that is run via the `npm init @eslint/config` command.
  */
