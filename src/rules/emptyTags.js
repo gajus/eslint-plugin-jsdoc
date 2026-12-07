@@ -59,6 +59,7 @@ export default iterateJsdoc(({
         tokens: {
           delimiter,
           end,
+          lineEnd,
           postName,
           postType,
           start,
@@ -75,6 +76,8 @@ export default iterateJsdoc(({
           {
             delimiter,
             end,
+            // The CR of a CRLF line, but none on the line of `*/`
+            lineEnd,
             // Keep the space before `*/`, after the name or, with only a
             //   type, after the type
             postName: end ? postName || postType : '',

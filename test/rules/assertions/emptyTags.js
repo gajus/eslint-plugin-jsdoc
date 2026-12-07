@@ -11,6 +11,26 @@ export default /** @type {import('../index.js').TestCases} */ ({
       output: '/**\r\n * Desc.\r\n * @abstract\r\n */\r\nfunction quux () {}\r\n',
     },
     {
+      code: '/** @async foo */\r\nasync function quux () {}\r\n',
+      errors: [
+        {
+          line: 1,
+          message: '@async should be empty.',
+        },
+      ],
+      output: '/** @async */\r\nasync function quux () {}\r\n',
+    },
+    {
+      code: '/**\r\n * Desc.\r\n * @private foo */\r\nfunction quux () {}\r\n',
+      errors: [
+        {
+          line: 3,
+          message: '@private should be empty.',
+        },
+      ],
+      output: '/**\r\n * Desc.\r\n * @private */\r\nfunction quux () {}\r\n',
+    },
+    {
       code: `
           /**
            * @abstract extra text
