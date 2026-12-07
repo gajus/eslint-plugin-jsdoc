@@ -7,6 +7,24 @@ export default {
     {
       code: `
         /**
+         * @see [A](https://a.com) and {@linkcode Foo|foo}
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected @see link to use the pipe form.',
+        },
+      ],
+      output: `
+        /**
+         * @see {@link https://a.com|A} and {@linkcode Foo|foo}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
          * @see [Docs](https://api.example.com/v1?ids=1|2|3)
          */
       `,
@@ -1292,6 +1310,20 @@ export default {
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @see {@linkcode Foo|the foo}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @see [docs]{@linkplain https://a.com}
+         */
+      `,
+    },
     {
       code: `
         /**
