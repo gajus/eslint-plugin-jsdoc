@@ -488,7 +488,8 @@ const isModuleExports = (node) => {
 
 /**
  * Whether a top-level statement exports names which may be declared later in
- * the file: `export {foo}`, `export default foo`, `module.exports = {foo}`,
+ * the file: `export {foo}`, `export default foo`, `export default {foo}`,
+ * `module.exports = {foo}`,
  * `module.exports.foo = foo` or `exports.foo = foo`
  * @param {import('estree').Node} node
  * @returns {boolean}
@@ -496,7 +497,9 @@ const isModuleExports = (node) => {
 const isExportOfNames = (node) => {
   switch (node.type) {
     case 'ExportDefaultDeclaration':
-      return node.declaration.type === 'Identifier';
+      // `export default foo` or `export default {foo, bar}`
+      return node.declaration.type === 'Identifier' ||
+        node.declaration.type === 'ObjectExpression';
     case 'ExportNamedDeclaration':
       return !node.declaration;
     case 'ExpressionStatement': {

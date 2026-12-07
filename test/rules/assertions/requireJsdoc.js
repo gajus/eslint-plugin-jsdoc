@@ -8,6 +8,47 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        export default {load, save};
+
+        function load () {}
+
+        function save () {}
+
+        function other () {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc comment.',
+        },
+        {
+          line: 6,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+      output: `
+        export default {load, save};
+
+        /**
+         *
+         */
+        function load () {}
+
+        /**
+         *
+         */
+        function save () {}
+
+        function other () {}
+      `,
+    },
+    {
+      code: `
         export class Foo {
           handle = () => {};
         }
