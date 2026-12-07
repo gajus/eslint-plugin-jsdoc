@@ -129,6 +129,31 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @param {number} a The a.
+ */
+function add (a) {}
+
+/**
+ * @type {number}
+ */
+const value = 1;
+
+/**
+ * @returns {void}
+ */
+function noop () {}
+
+/**
+ */
+class Shape {}
+
+/**
+ * @callback Listener
+ */
+// "jsdoc/require-description": ["error"|"warn", {"contexts":[{"comment":"JsdocBlock:has(JsdocTag[tag=\"callback\"])","context":"any"},{"comment":"JsdocBlock:has(JsdocTag[tag=\"param\"])","context":"FunctionDeclaration"},"ClassDeclaration"]}]
+// Message: Missing JSDoc block description.
+
+/**
  *
  */
 function quux () {
