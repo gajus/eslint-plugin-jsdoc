@@ -8,6 +8,34 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * Renders the button.
+         * @param props The props.
+         * @param props.title The title.
+         */
+        function render (props: {title: string; 'aria-label': string}) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "props.\'aria-label\'" declaration.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      output: `
+        /**
+         * Renders the button.
+         * @param props The props.
+         * @param props.title The title.
+         * @param props.'aria-label'
+         */
+        function render (props: {title: string; 'aria-label': string}) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * Handles it.
          * @param this The context.
          * @param options The options.
