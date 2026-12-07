@@ -2487,11 +2487,30 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
       let lastComment;
       let lastIndex;
       // eslint-disable-next-line no-loop-func
-      if (contexts && contexts.every(({
-        comment,
-      }, idx) => {
+      if (contexts && contexts.every((ctxt, idx) => {
+        const {
+          comment,
+          context: ctxtContext,
+        } = typeof ctxt === 'string' ?
+          {
+            comment: undefined,
+            context: ctxt,
+          } :
+          ctxt;
         lastComment = comment;
         lastIndex = idx;
+
+        // An entry for another kind of node does not apply to this block
+        if (ctxtContext !== 'any' && (!node || !esquery.matches(
+          /** @type {Node} */ (node),
+          esquery.parse(/** @type {string} */ (ctxtContext)),
+          undefined,
+          {
+            visitorKeys: sourceCode.visitorKeys,
+          },
+        ))) {
+          return true;
+        }
 
         return comment && handler(comment, jsdoc) === false;
       })) {

@@ -6,6 +6,61 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        /**
+         * @param {number} a The a.
+         */
+        function add (a) {}
+
+        /**
+         * @type {number}
+         */
+        const value = 1;
+
+        /**
+         * @returns {void}
+         */
+        function noop () {}
+
+        /**
+         */
+        class Shape {}
+
+        /**
+         * @callback Listener
+         */
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc block description.',
+        },
+        {
+          line: 17,
+          message: 'Missing JSDoc block description.',
+        },
+        {
+          line: 21,
+          message: 'Missing JSDoc block description.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            {
+              comment: 'JsdocBlock:has(JsdocTag[tag="callback"])',
+              context: 'any',
+            },
+            {
+              comment: 'JsdocBlock:has(JsdocTag[tag="param"])',
+              context: 'FunctionDeclaration',
+            },
+            'ClassDeclaration',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
           /**
            *
            */
