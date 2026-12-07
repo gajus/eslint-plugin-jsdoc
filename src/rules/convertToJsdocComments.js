@@ -310,6 +310,35 @@ export default {
     };
 
     /**
+     * Whether `node` is a declarator after the first of its declaration
+     * @param {import('eslint').Rule.Node} node
+     * @returns {boolean}
+     */
+    const isLaterDeclarator = (node) => {
+      return node.type === 'VariableDeclarator' &&
+      /** @type {import('estree').VariableDeclaration} */ (
+        node.parent
+      ).declarations[0] !== node;
+    };
+
+    /**
+     * @param {Token} comment
+     * @returns {boolean}
+     */
+    const isAfterCodeOnItsLine = (comment) => {
+      const tokenBefore = sourceCode.getTokenBefore(comment, {
+        includeComments: true,
+      });
+
+      // A later declarator has at least the `,` before it
+      return /** @type {{loc: import('estree').SourceLocation}} */ (
+        /** @type {unknown} */ (tokenBefore)
+      ).loc.end.line === /** @type {{loc: import('estree').SourceLocation}} */ (
+        /** @type {unknown} */ (comment)
+      ).loc.start.line;
+    };
+
+    /**
      * @type {import('../iterateJsdoc.js').CheckJsdoc}
      */
     const checkNonJsdoc = (_info, _handler, node) => {
@@ -318,6 +347,9 @@ export default {
       if (
         !comment ||
         comment.type === 'Line' && tripleSlashDirective.test(comment.value) ||
+        // The comment after the code of its line (`let x = 0, // x`) is for
+        //   that code, not for the declarator on the next line
+        isLaterDeclarator(node) && isAfterCodeOnItsLine(comment) ||
         /** @type {string[]} */
         (allowedPrefixes).some((prefix) => {
           return comment.value.trimStart().startsWith(prefix);
@@ -358,6 +390,12 @@ export default {
      * @param {import('../iterateJsdoc.js').Context[]} ctxts
      */
     const checkNonJsdocAfter = (node, ctxts) => {
+      // The comment after a later declarator (`let x = 0, // x` and
+      //   `y = 0; // y`) is not for the declaration, before which it would go
+      if (isLaterDeclarator(node)) {
+        return;
+      }
+
       const comment = getFollowingComment(sourceCode, node);
 
       if (
