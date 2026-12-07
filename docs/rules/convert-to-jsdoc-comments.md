@@ -119,6 +119,11 @@ Defaults to `both`.
 The following patterns are considered problems:
 
 ````ts
+let x = 0,
+  // y pos
+  y = 0;
+// Message: Line comments should be JSDoc-style.
+
 const a = 1; // The a\r
 const b = 2;
 // Message: Line comments should be JSDoc-style.
@@ -348,6 +353,16 @@ function quux () {}
 The following patterns are not considered problems:
 
 ````ts
+function quux () {
+  let x = 0, // x pos
+    y = 0; // y pos
+  return x + y;
+}
+
+const a = 1, // first
+  b = 2, // second
+  c = 3; // third
+
 /* global $ */
 function init () {
   return $('#app');
