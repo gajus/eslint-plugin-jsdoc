@@ -2021,6 +2021,30 @@ export default /** @type {import('../index.js').TestCases} */ ({
           function quux (a) {}
       `,
     },
+    {
+      code: `
+        /**
+         * @param patsh
+         */
+        function quux (id: string, patch: { a?: string }) {
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected @param names to be "id, patch". Got "patsh".',
+          suggestions: 1,
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          disableMissingParamChecks: true,
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -2923,6 +2947,23 @@ export default /** @type {import('../index.js').TestCases} */ ({
       languageOptions: {
         parser: typescriptEslintParser,
       },
+    },
+    {
+      code: `
+        /**
+         * @param patch
+         */
+        function quux (id: string, patch: { a?: string }) {
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          disableMissingParamChecks: true,
+        },
+      ],
     },
   ],
 });
