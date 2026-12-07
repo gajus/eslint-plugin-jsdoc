@@ -962,6 +962,14 @@ function quux (staff) {}
 function quux (a) {}
 // "jsdoc/check-param-names": ["error"|"warn", {"extraParams":true}]
 // Message: @param "employees" does not match an existing function parameter.
+
+/**
+ * @param patsh
+ */
+function quux (id: string, patch: { a?: string }) {
+}
+// "jsdoc/check-param-names": ["error"|"warn", {"disableMissingParamChecks":true}]
+// Message: Expected @param names to be "id, patch". Got "patsh".
 ````
 
 
@@ -1505,5 +1513,12 @@ export function quux(this: {count: number}, a: string) {}
  * @param a The a.
  */
 export function quux(this: {count: number}, a: string) {}
+
+/**
+ * @param patch
+ */
+function quux (id: string, patch: { a?: string }) {
+}
+// "jsdoc/check-param-names": ["error"|"warn", {"disableMissingParamChecks":true}]
 ````
 

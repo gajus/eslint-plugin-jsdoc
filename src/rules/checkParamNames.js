@@ -512,6 +512,17 @@ const validateParameterNames = (
              * @type {[string|undefined, (import('../jsdocUtils.js').FlattendRootInfo & {
              *   annotationParamName?: string,
               })]} */ (item)?.[1]?.names) {
+          // A named parameter with an inline object type keeps its own name
+          const [
+            paramName,
+          ] = /**
+               * @type {[string|undefined, (import('../jsdocUtils.js').FlattendRootInfo & {
+               *   annotationParamName?: string,
+                })]} */ (item);
+          if (paramName !== undefined) {
+            return paramName;
+          }
+
           // Not the tag at this position if it documents another parameter
           return functionParameterNames.includes(actualNames[idx]) && unmatchedNames.length ?
             unmatchedNames.shift() :
