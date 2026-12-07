@@ -974,6 +974,14 @@ The following patterns are not considered problems:
 
 ````ts
 /**
+ * Renders the button.
+ * @param props The props.
+ * @param props.title The title.
+ * @param props."aria-label" The label.
+ */
+function render (props: {title: string; 'aria-label': string}) {}
+
+/**
  * @param bar
  * @param foo
  */

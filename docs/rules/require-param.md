@@ -549,6 +549,14 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * Renders the button.
+ * @param props The props.
+ * @param props.title The title.
+ */
+function render (props: {title: string; 'aria-label': string}) {}
+// Message: Missing JSDoc @param "props.'aria-label'" declaration.
+
+/**
  * Handles it.
  * @param this The context.
  * @param options The options.
