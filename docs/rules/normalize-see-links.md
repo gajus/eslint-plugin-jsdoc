@@ -65,6 +65,11 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @see [A](https://a.com) and {@linkcode Foo|foo}
+ */
+// Message: Expected @see link to use the pipe form.
+
+/**
  * @see [Docs](https://api.example.com/v1?ids=1|2|3)
  */
 // Message: Expected @see link to use the pipe form.
@@ -408,6 +413,14 @@ const value: string = 'value';
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @see {@linkcode Foo|the foo}
+ */
+
+/**
+ * @see [docs]{@linkplain https://a.com}
+ */
+
 /**
  * @see {@link https://example.com/api|See {options\}}
  */
