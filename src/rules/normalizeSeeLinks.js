@@ -5,8 +5,9 @@ const prefixLinkRegex = /(?<!\\)\[((?:[^\\\]\r\n]|\\[^\r\n])+)\]\{@link\s+([^\}\
 const pipeLinkRegex = /\{@link\s+([^\}\s\|]+)\s*\|\s*((?:[^\\\}\r\n]|\\[^\r\n])+)\}/gv;
 
 const markdownLinkAttemptRegex = /(?<!\\)\[[^\]\r\n]*\]\([^\r\n]*(?:\)|$)/v;
-const prefixLinkAttemptRegex = /(?<!\\)\[[^\]\r\n]*\]\{@link[^\}\r\n]*(?:\}|$)/v;
-const pipeLinkAttemptRegex = /\{@link[^\}\r\n]*\|[^\}\r\n]*(?:\}|$)/v;
+// Not `{@linkcode}` or `{@linkplain}`, which are left as they are
+const prefixLinkAttemptRegex = /(?<!\\)\[[^\]\r\n]*\]\{@link(?!\w)[^\}\r\n]*(?:\}|$)/v;
+const pipeLinkAttemptRegex = /\{@link(?!\w)[^\}\r\n]*\|[^\}\r\n]*(?:\}|$)/v;
 
 const scopedPackageNameRegex = /^@[\w.\-]+\/[\w.\-]+/v;
 const markdownCodeSpanRegex = /(?<!\\)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/gv;
