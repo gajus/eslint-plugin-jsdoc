@@ -7,6 +7,26 @@ import {
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
+      code: `
+        let x = 0,
+          // y pos
+          y = 0;
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Line comments should be JSDoc-style.',
+        },
+      ],
+      output: `
+        let x = 0,
+          /**
+           * y pos
+           */
+          y = 0;
+      `,
+    },
+    {
       code: 'const a = 1; // The a\r\nconst b = 2;\r\n',
       errors: [
         {
@@ -872,6 +892,22 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+        function quux () {
+          let x = 0, // x pos
+            y = 0; // y pos
+          return x + y;
+        }
+      `,
+    },
+    {
+      code: `
+        const a = 1, // first
+          b = 2, // second
+          c = 3; // third
+      `,
+    },
     {
       code: `
         /* global $ */
