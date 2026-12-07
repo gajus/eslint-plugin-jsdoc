@@ -86,6 +86,16 @@ The following patterns are considered problems:
 function quux () {}
 // Message: @abstract should be empty.
 
+/** @async foo */\r
+async function quux () {}
+// Message: @async should be empty.
+
+/**\r
+ * Desc.\r
+ * @private foo */\r
+function quux () {}
+// Message: @private should be empty.
+
 /**
  * @abstract extra text
  */
