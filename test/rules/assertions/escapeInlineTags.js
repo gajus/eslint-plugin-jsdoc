@@ -1,6 +1,39 @@
 export default {
   invalid: [
     {
+      code: `
+        /**
+         * @remarks
+         * \`\`\`ts
+         * @Component({selector: 'app'})
+         * \`\`\`
+         * Use @outside the fence.
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 7,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@outside}, \\@outside, or `@outside`?',
+        },
+      ],
+      options: [
+        {
+          enableFixer: true,
+        },
+      ],
+      output: `
+        /**
+         * @remarks
+         * \`\`\`ts
+         * @Component({selector: 'app'})
+         * \`\`\`
+         * Use \\@outside the fence.
+         */
+        function quux () {}
+      `,
+    },
+    {
       code: '/**\r\n * Supports @yearly and\r\n * more.\r\n */\r\nfunction quux () {}\r\n',
       errors: [
         {
@@ -590,6 +623,35 @@ export default {
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * Registers a component.
+         * @remarks
+         * \`\`\`ts
+         * @Component({selector: 'app'})
+         * class App {}
+         * \`\`\`
+         */
+        export function register () {}
+      `,
+      options: [
+        {
+          enableFixer: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @description
+         * \`\`\`ts
+         * @Component({selector: 'app'})
+         * \`\`\`
+         */
+        export function register () {}
+      `,
+    },
     {
       code: `
         /**

@@ -246,16 +246,21 @@ export default iterateJsdoc(({
       continue;
     }
 
-    /** @type {string} */
-    let tagName = '';
-    while (/** @type {string[]} */ (
-      utils.getTagDescription(tag, true)
-    // eslint-disable-next-line no-loop-func -- Safe
-    ).some((desc) => {
-      tagName = getUnescapedInlineTagName(desc);
+    // The description of the tag is checked as a whole, so that a code span
+    //   or a fence over several lines is seen as one
+    const getTagText = () => {
+      return tag.source.map(({
+        tokens: {
+          description: lineDescription,
+        },
+      }) => {
+        return lineDescription;
+      }).join('\n');
+    };
 
-      return tagName;
-    })) {
+    /** @type {string} */
+    let tagName;
+    while ((tagName = getUnescapedInlineTagName(getTagText()))) {
       const [
         ,
         escapeInlineTag,
@@ -264,17 +269,18 @@ export default iterateJsdoc(({
       // Escape the first line whose `@tagName` is not ignored; a line which
       //   has it only in a code span or a `{@link @scope/pkg}` reference is
       //   kept as it is, so escaping it would never end the loop
+      const escapedLines = escapeInlineTag(getTagText()).split('\n');
       const lineIdx = tag.source.findIndex(({
         tokens: {
           description: lineDescription,
         },
-      }) => {
-        return escapeInlineTag(lineDescription) !== lineDescription;
+      }, idx) => {
+        return escapedLines[idx] !== lineDescription;
       });
       const {
         tokens,
       } = tag.source[lineIdx];
-      tokens.description = escapeInlineTag(tokens.description);
+      tokens.description = escapedLines[lineIdx];
 
       const line = lineIdx + tag.source[0].number;
       utils.reportJSDoc(
