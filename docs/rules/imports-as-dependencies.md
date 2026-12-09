@@ -49,6 +49,11 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @type {null|import('babel-plugin-add-module-exports').SomeApi}
+ */
+// Message: import points to package which is not found in dependencies
+
+/**
  * @type {null|import('sth').SomeApi}
  */
 // Message: import points to package which is not found in dependencies
@@ -106,6 +111,14 @@ The following patterns are considered problems:
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @type {typeof import('globals').browser}
+ */
+
+/**
+ * @type {typeof import('are-docs-informative').areDocsInformative}
+ */
+
 /**
  * @type {null|import('eslint').ESLint}
  */
