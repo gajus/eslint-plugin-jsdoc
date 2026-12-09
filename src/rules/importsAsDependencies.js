@@ -90,7 +90,8 @@ const hasOwnTypes = (mod, modulePkg) => {
     /\.([cm]?)js$/v, '.d.$1ts',
   );
 
-  return Boolean(mainDeclaration?.endsWith('.ts') &&
+  // Only a declaration file (not a `.ts` source file given as `main`)
+  return Boolean(mainDeclaration && (/\.d\.[cm]?ts$/v).test(mainDeclaration) &&
     existsSync(join(dir, mainDeclaration))) ||
     existsSync(join(dir, 'index.d.ts'));
 };
