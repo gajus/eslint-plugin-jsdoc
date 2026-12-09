@@ -642,7 +642,7 @@ export interface Rules {
         }
       ];
 
-  /** Reports if JSDoc `import()` statements point to a package which is not listed in `dependencies` or `devDependencies` */
+  /** Reports if JSDoc `import()` statements or `@import` tags point to a package which is not listed in `dependencies` or `devDependencies` */
   "jsdoc/imports-as-dependencies": 
     | []
     | [
