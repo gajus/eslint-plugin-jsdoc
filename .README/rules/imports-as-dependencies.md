@@ -1,8 +1,8 @@
 ### `imports-as-dependencies`
 
-This rule will report an issue if JSDoc `import()` statements point to a package
-which is not listed in `dependencies` or `devDependencies` (by
-default; see the options).
+This rule will report an issue if JSDoc `import()` statements or `@import` tags
+point to a package which is not listed in `dependencies` or `devDependencies`
+(by default; see the options).
 
 |||
 |---|---|

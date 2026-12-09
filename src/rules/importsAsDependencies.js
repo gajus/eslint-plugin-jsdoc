@@ -242,7 +242,7 @@ export default iterateJsdoc(({
   iterateAllJsdocs: true,
   meta: {
     docs: {
-      description: 'Reports if JSDoc `import()` statements point to a package which is not listed in `dependencies` or `devDependencies`',
+      description: 'Reports if JSDoc `import()` statements or `@import` tags point to a package which is not listed in `dependencies` or `devDependencies`',
       url: 'https://github.com/gajus/eslint-plugin-jsdoc/blob/main/docs/rules/imports-as-dependencies.md#repos-sticky-header',
     },
     schema: [
