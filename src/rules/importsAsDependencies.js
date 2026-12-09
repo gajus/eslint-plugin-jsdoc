@@ -18,6 +18,9 @@ import {
 import {
   join,
 } from 'node:path';
+import {
+  parseImportsExports,
+} from 'parse-imports-exports';
 
 /**
  * @typedef {'dependencies'|'devDependencies'|'peerDependencies'} DependencyField
@@ -97,6 +100,31 @@ const hasOwnTypes = (mod, modulePkg) => {
 };
 
 /**
+ * The packages an `@import` tag imports from
+ * @param {import('comment-parser').Spec} tag
+ * @returns {string[]}
+ */
+const getImportTagSpecifiers = ({
+  description,
+  name,
+  type,
+}) => {
+  const typePart = type ? `{${type}} ` : '';
+  const importsExports = parseImportsExports(('import ' + (description ?
+    `${typePart}${name} ${description}` :
+    `${typePart}${name}`)).trim());
+
+  return [
+    importsExports.namedImports,
+    importsExports.namespaceImports,
+    importsExports.typeNamedImports,
+    importsExports.typeNamespaceImports,
+  ].flatMap((imports) => {
+    return Object.keys(imports ?? {});
+  });
+};
+
+/**
  * For each imported package, the name to look for in `package.json`:
  * `@types/<name>` when the package has no types of its own.
  * @type {Map<string, string>}
@@ -135,7 +163,62 @@ export default iterateJsdoc(({
     mode,
   } = settings;
 
+  /**
+   * Reports the import of a package not listed in `package.json`
+   * @param {string} specifier
+   * @param {import('comment-parser').Spec} tag
+   * @returns {void}
+   */
+  const checkImport = (specifier, tag) => {
+    // A backslash separates the path segments too, as on Windows
+    const mod = specifier.replaceAll('\\', '/').replace(
+      /^(@[^\/]+\/[^\/]+|[^\/]+).*$/v, '$1',
+    );
+
+    if ((/^[.\/]/v).test(mod)) {
+      return;
+    }
+
+    if (isBuiltinModule(mod)) {
+      // mod = '@types/node';
+      // moduleCheck.set(mod, !deps.has(mod));
+      return;
+    } else if (!moduleCheck.has(mod)) {
+      let modulePkg;
+      try {
+        modulePkg = JSON.parse(
+          readFileSync(join(process.cwd(), 'node_modules', mod, './package.json'), 'utf8'),
+        );
+      } catch {
+        // Ignore
+      }
+
+      moduleCheck.set(
+        mod,
+        !modulePkg || !hasOwnTypes(mod, modulePkg) ?
+          // DefinitelyTyped names `@scope/name` as `@types/scope__name`
+          `@types/${mod.replace(/^@([^\/]+)\//v, '$1__')}` :
+          mod,
+      );
+    }
+
+    if (!deps.has(/** @type {string} */ (moduleCheck.get(mod)))) {
+      utils.reportJSDoc(
+        'import points to package which is not found in dependencies',
+        tag,
+      );
+    }
+  };
+
   for (const tag of jsdoc.tags) {
+    if (tag.tag === 'import') {
+      for (const specifier of getImportTagSpecifiers(tag)) {
+        checkImport(specifier, tag);
+      }
+
+      continue;
+    }
+
     let typeAst;
     try {
       typeAst = mode === 'permissive' ?
@@ -151,44 +234,7 @@ export default iterateJsdoc(({
 
     traverse(typeAst, (nde) => {
       if (nde.type === 'JsdocTypeImport') {
-        // A backslash separates the path segments too, as on Windows
-        const mod = nde.element.value.replaceAll('\\', '/').replace(
-          /^(@[^\/]+\/[^\/]+|[^\/]+).*$/v, '$1',
-        );
-
-        if ((/^[.\/]/v).test(mod)) {
-          return;
-        }
-
-        if (isBuiltinModule(mod)) {
-          // mod = '@types/node';
-          // moduleCheck.set(mod, !deps.has(mod));
-          return;
-        } else if (!moduleCheck.has(mod)) {
-          let modulePkg;
-          try {
-            modulePkg = JSON.parse(
-              readFileSync(join(process.cwd(), 'node_modules', mod, './package.json'), 'utf8'),
-            );
-          } catch {
-            // Ignore
-          }
-
-          moduleCheck.set(
-            mod,
-            !modulePkg || !hasOwnTypes(mod, modulePkg) ?
-              // DefinitelyTyped names `@scope/name` as `@types/scope__name`
-              `@types/${mod.replace(/^@([^\/]+)\//v, '$1__')}` :
-              mod,
-          );
-        }
-
-        if (!deps.has(/** @type {string} */ (moduleCheck.get(mod)))) {
-          utils.reportJSDoc(
-            'import points to package which is not found in dependencies',
-            tag,
-          );
-        }
+        checkImport(nde.element.value, tag);
       }
     });
   }
