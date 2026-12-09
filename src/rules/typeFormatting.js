@@ -18,6 +18,23 @@ import {
 
 const digitRegex = (/^(\d+(\.\d*)?|\.\d+)([eE][\-+]?\d+)?$/v);
 
+/**
+ * A quoted value is kept as written, so a quote of the new kind inside it
+ *   would end it early unless it is escaped (the old kind cannot appear
+ *   unescaped, so only the new kind needs it)
+ * @param {string} value
+ * @param {'double'|'single'} quote
+ * @returns {string}
+ */
+const escapeQuotes = (value, quote) => {
+  return value.replaceAll(
+    quote === 'single' ? /(\\[\s\S])|'/gv : /(\\[\s\S])|"/gv,
+    (match, escaped) => {
+      return escaped ?? `\\${match}`;
+    },
+  );
+};
+
 export default iterateJsdoc(({
   context,
   indent,
@@ -236,6 +253,7 @@ export default iterateJsdoc(({
               }),
               quote: methodQuotes,
             };
+            typeNode.name = escapeQuotes(typeNode.name, methodQuotes);
             errorMessage = `Method quoting style should be "${methodQuotes}"`;
             break;
           }
@@ -391,6 +409,10 @@ export default iterateJsdoc(({
                 !digitRegex.test(typeNode.key))
           ) {
             typeNode.meta.quote = objectFieldQuote ?? undefined;
+            if (objectFieldQuote && typeof typeNode.key === 'string') {
+              typeNode.key = escapeQuotes(typeNode.key, objectFieldQuote);
+            }
+
             errorMessage = `Inconsistent object field quotes ${objectFieldQuote}`;
           } else if ((typeNode.meta?.postKeySpacing ?? '') !== keyValuePostKeySpacing) {
             typeNode.meta.postKeySpacing = keyValuePostKeySpacing;
@@ -409,15 +431,7 @@ export default iterateJsdoc(({
         case 'JsdocTypeStringValue': {
           const typeNode = /** @type {import('jsdoc-type-pratt-parser').StringValueResult} */ (nde);
           if (typeNode.meta.quote !== stringQuotes) {
-            // The value is kept as written, so a quote of the new kind inside
-            //   it would end the string early unless it is escaped
-            // (the old kind cannot appear unescaped, so only the new kind needs it)
-            typeNode.value = typeNode.value.replaceAll(
-              stringQuotes === 'single' ? /(\\[\s\S])|'/gv : /(\\[\s\S])|"/gv,
-              (match, escaped) => {
-                return escaped ?? `\\${match}`;
-              },
-            );
+            typeNode.value = escapeQuotes(typeNode.value, stringQuotes);
             typeNode.meta.quote = stringQuotes;
             errorMessage = `Inconsistent ${stringQuotes} string quotes usage`;
           }

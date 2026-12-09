@@ -3,6 +3,52 @@ export default {
     {
       code: `
         /**
+         * @type {{"it's": string}}
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Inconsistent object field quotes single',
+        },
+      ],
+      options: [
+        {
+          objectFieldQuote: 'single',
+        },
+      ],
+      output: `
+        /**
+         * @type {{'it\\'s': string}}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @type {{'say "hi"'(): void}}
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Method quoting style should be "double"',
+        },
+      ],
+      options: [
+        {
+          methodQuotes: 'double',
+        },
+      ],
+      output: `
+        /**
+         * @type {{"say \\"hi\\""(): void}}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
          * @param {{a: string; b: number; c: boolean,}} cfg
          */
       `,
