@@ -9,6 +9,7 @@ import {
   parse as espree,
 } from 'espree';
 import {
+  existsSync,
   readFileSync,
 } from 'node:fs';
 import {
@@ -69,6 +70,29 @@ const getDeps = (fields) => {
   }
 
   return deps;
+};
+
+/**
+ * Whether a package ships its own types: by `types`, `typings` or `exports`,
+ *   or, as TypeScript also finds them, by a `.d.ts` file next to its `main`
+ *   file or an `index.d.ts`.
+ * @param {string} mod
+ * @param {{types?: string, typings?: string, main?: string}} modulePkg
+ * @returns {boolean}
+ */
+const hasOwnTypes = (mod, modulePkg) => {
+  if (modulePkg.types || modulePkg.typings || resolve.types(modulePkg)) {
+    return true;
+  }
+
+  const dir = join(process.cwd(), 'node_modules', mod);
+  const mainDeclaration = modulePkg.main?.replace(
+    /\.([cm]?)js$/v, '.d.$1ts',
+  );
+
+  return Boolean(mainDeclaration?.endsWith('.ts') &&
+    existsSync(join(dir, mainDeclaration))) ||
+    existsSync(join(dir, 'index.d.ts'));
 };
 
 /**
@@ -151,7 +175,7 @@ export default iterateJsdoc(({
 
           moduleCheck.set(
             mod,
-            !modulePkg || (!modulePkg.types && !modulePkg.typings && !resolve.types(modulePkg)) ?
+            !modulePkg || !hasOwnTypes(mod, modulePkg) ?
               // DefinitelyTyped names `@scope/name` as `@types/scope__name`
               `@types/${mod.replace(/^@([^\/]+)\//v, '$1__')}` :
               mod,
