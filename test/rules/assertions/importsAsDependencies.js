@@ -3,6 +3,19 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @type {null|import('babel-plugin-add-module-exports').SomeApi}
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'import points to package which is not found in dependencies',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          * @type {null|import('sth').SomeApi}
          */
       `,
@@ -134,6 +147,20 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @type {typeof import('globals').browser}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @type {typeof import('are-docs-informative').areDocsInformative}
+         */
+      `,
+    },
     {
       code: `
         /**
