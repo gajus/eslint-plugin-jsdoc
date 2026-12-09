@@ -232,6 +232,18 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @type {{"it's": string}}
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"objectFieldQuote":"single"}]
+// Message: Inconsistent object field quotes single
+
+/**
+ * @type {{'say "hi"'(): void}}
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"methodQuotes":"double"}]
+// Message: Method quoting style should be "double"
+
+/**
  * @param {{a: string; b: number; c: boolean,}} cfg
  */
 // "jsdoc/type-formatting": ["error"|"warn", {"objectFieldSeparator":"semicolon"}]
