@@ -16,6 +16,32 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @import {SomeApi} from 'sth'
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'import points to package which is not found in dependencies',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @import * as pkg from '@sth/pkg'
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'import points to package which is not found in dependencies',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          * @type {null|import('sth').SomeApi}
          */
       `,
@@ -157,7 +183,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @import {ESLint} from 'eslint'
+         */
+      `,
+    },
+    {
+      code: `
+        /**
          * @type {typeof import('are-docs-informative').areDocsInformative}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @import {Options} from './options.js'
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @import './setup.js'
          */
       `,
     },
