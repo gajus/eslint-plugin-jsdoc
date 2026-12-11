@@ -54,6 +54,16 @@ The following patterns are considered problems:
 // Message: import points to package which is not found in dependencies
 
 /**
+ * @import {SomeApi} from 'sth'
+ */
+// Message: import points to package which is not found in dependencies
+
+/**
+ * @import * as pkg from '@sth/pkg'
+ */
+// Message: import points to package which is not found in dependencies
+
+/**
  * @type {null|import('sth').SomeApi}
  */
 // Message: import points to package which is not found in dependencies
@@ -116,7 +126,19 @@ The following patterns are not considered problems:
  */
 
 /**
+ * @import {ESLint} from 'eslint'
+ */
+
+/**
  * @type {typeof import('are-docs-informative').areDocsInformative}
+ */
+
+/**
+ * @import {Options} from './options.js'
+ */
+
+/**
+ * @import './setup.js'
  */
 
 /**
