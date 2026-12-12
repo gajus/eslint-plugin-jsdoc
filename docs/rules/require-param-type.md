@@ -81,6 +81,14 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @param root0
+ * @param {string} root0.a The a.
+ */
+function quux (this: Window, {a}: {a: string}) {}
+// "jsdoc/require-param-type": ["error"|"warn", {"setDefaultDestructuredRootType":true}]
+// Message: Missing root type for @param.
+
+/**
  * @param foo
  */
 function quux (foo) {
@@ -198,6 +206,21 @@ function quux (foo, {bar}, baz) {
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @param root0
+ * @param {string} root0.a The a.
+ */
+function quux (this: Window, {a}: {a: string}) {}
+// Settings: {"jsdoc":{"exemptDestructuredRootsFromChecks":true}}
+
+/**
+ * @param {Window} this The window.
+ * @param root0
+ * @param {string} root0.a The a.
+ */
+function quux (this: Window, {a}: {a: string}) {}
+// Settings: {"jsdoc":{"exemptDestructuredRootsFromChecks":true}}
+
 /**
  *
  */

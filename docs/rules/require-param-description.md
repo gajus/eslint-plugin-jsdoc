@@ -100,6 +100,14 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @param {object} root0
+ * @param {string} root0.a The a.
+ */
+function quux (this: Window, {a}: {a: string}) {}
+// "jsdoc/require-param-description": ["error"|"warn", {"setDefaultDestructuredRootDescription":true}]
+// Message: Missing root description for @param.
+
+/**
  * @param foo
  */
 function quux (foo) {
@@ -433,6 +441,21 @@ export {Quux};
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @param {object} root0
+ * @param {string} root0.a The a.
+ */
+function quux (this: Window, {a}: {a: string}) {}
+// Settings: {"jsdoc":{"exemptDestructuredRootsFromChecks":true}}
+
+/**
+ * @param {Window} this The window.
+ * @param {object} root0
+ * @param {string} root0.a The a.
+ */
+function quux (this: Window, {a}: {a: string}) {}
+// Settings: {"jsdoc":{"exemptDestructuredRootsFromChecks":true}}
+
 declare namespace Quux {
   /**
    * @param foo
