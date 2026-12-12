@@ -7,6 +7,32 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * Iterates:
+       * ~~~js
+       * *[Symbol.iterator] () {}
+       * ~~~
+       **
+       */
+      `,
+      errors: [
+        {
+          line: 7,
+          message: 'Should be no multiple asterisks on middle lines.',
+        },
+      ],
+      output: `
+      /**
+       * Iterates:
+       * ~~~js
+       * *[Symbol.iterator] () {}
+       * ~~~
+       *
+       */
+      `,
+    },
+    {
+      code: `
+      /**
        *
        **
        */
@@ -563,6 +589,33 @@ export default /** @type {import('../index.js').TestCases} */ ({
        * \`\`\`
        */
       function area (w, h) {}
+      `,
+    },
+    {
+      code: `
+      /**
+       * Iterates:
+       *
+       * ~~~js
+       * *[Symbol.iterator] () {}
+       * ~~~
+       */
+      function iterate () {}
+      `,
+    },
+    {
+      code: `
+      /**
+       * Iterates:
+       *
+       * ~~~~md
+       * ~~~
+       * *[Symbol.iterator] () {}
+       * \`\`\`
+       * *[Symbol.iterator] () {}
+       * ~~~~
+       */
+      function iterate () {}
       `,
     },
     {

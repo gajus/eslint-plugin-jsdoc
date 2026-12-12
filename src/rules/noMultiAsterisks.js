@@ -3,6 +3,8 @@ import iterateJsdoc from '../iterateJsdoc.js';
 const middleAsterisksBlockWS = /^([\t ]|\*(?!\*))+/v;
 const middleAsterisksNoBlockWS = /^\*+/v;
 
+const fenceRegex = /^(?:`{3,}|~{3,})/v;
+
 const endAsterisksSingleLineBlockWS = /\*((?:\*|(?: |\t))*)\*$/v;
 const endAsterisksMultipleLineBlockWS = /((?:\*|(?: |\t))*)\*$/v;
 
@@ -23,9 +25,11 @@ export default iterateJsdoc(({
   const middleAsterisks = allowWhitespace ? middleAsterisksNoBlockWS : middleAsterisksBlockWS;
 
   // The content of an `@example` and fenced code (from a line starting with
-  //   ``` to the next one) are code, whose lines may start with `*`
+  //   ``` or ~~~ to the next fence of the same kind) are code, whose lines may
+  //   start with `*`
   let inExample = false;
-  let inFence = false;
+  /** @type {string} */
+  let fence = '';
 
   /**
    * @param {string} tag
@@ -35,12 +39,19 @@ export default iterateJsdoc(({
   const isCodeLine = (tag, description) => {
     if (tag) {
       inExample = tag === '@example';
-      inFence = false;
-    } else if (description.startsWith('```')) {
-      inFence = !inFence;
+      fence = '';
+    } else {
+      const marker = fenceRegex.exec(description)?.[0];
+      if (marker) {
+        if (!fence) {
+          fence = marker;
+        } else if (marker[0] === fence[0] && marker.length >= fence.length) {
+          fence = '';
+        }
+      }
     }
 
-    return inExample || inFence;
+    return inExample || Boolean(fence);
   };
 
   jsdoc.source.some(({
