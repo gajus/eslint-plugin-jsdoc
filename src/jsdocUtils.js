@@ -1947,7 +1947,12 @@ const isConstructor = (node) => {
  * @returns {import('eslint').Rule.Node} The method or property
  */
 const getMethodOrProperty = (node) => {
-  return node.type === 'MethodDefinition' || node.type === 'Property' ?
+  return [
+    'MethodDefinition',
+    'Property',
+    'TSAbstractMethodDefinition',
+    'TSMethodSignature',
+  ].includes(node.type) ?
     node :
     /** @type {import('eslint').Rule.Node} */ (node.parent);
 };
@@ -2002,13 +2007,16 @@ const hasAccessorPair = (node) => {
 
   const oppositeKind = sourceKind === 'get' ? 'set' : 'get';
 
-  const sibling = type === 'MethodDefinition' ?
-    /** @type {import('@typescript-eslint/types').TSESTree.ClassBody} */ (
-      node.parent
-    ).body :
+  const sibling = type === 'Property' ?
     /** @type {import('@typescript-eslint/types').TSESTree.ObjectExpression} */ (
       node.parent
-    ).properties;
+    ).properties :
+    /**
+     * @type {import('@typescript-eslint/types').TSESTree.ClassBody|
+     *   import('@typescript-eslint/types').TSESTree.TSInterfaceBody}
+     */ (
+      node.parent
+    ).body;
 
   return (
     sibling.some((child) => {

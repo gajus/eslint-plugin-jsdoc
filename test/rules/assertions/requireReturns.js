@@ -2388,6 +2388,25 @@ export default /** @type {import('../index.js').TestCases} */ ({
   valid: [
     {
       code: `
+        export interface Shape {
+          /** The area. */
+          get area (): number;
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          checkGetters: false,
+          contexts: [
+            'TSMethodSignature',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
           /**
            * @returns Foo.
            */

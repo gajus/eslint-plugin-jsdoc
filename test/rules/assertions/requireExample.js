@@ -487,6 +487,26 @@ function quux () {
   valid: [
     {
       code: `
+        export abstract class Shape {
+          /** The area. */
+          abstract get area (): number;
+          /** Sets the area. */
+          abstract set area (value: number);
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          contexts: [
+            'any',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
           /**
            *
            */
