@@ -65,6 +65,11 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @see ![Diagram](https://a.com/d.png) and [A](https://a.com)
+ */
+// Message: Expected @see link to use the pipe form.
+
+/**
  * @see [A](https://a.com) and {@linkcode Foo|foo}
  */
 // Message: Expected @see link to use the pipe form.
@@ -413,6 +418,15 @@ const value: string = 'value';
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @see ![Diagram](https://a.com/d.png)
+ */
+
+/**
+ * @see ![Diagram](https://a.com/d.png)
+ */
+// "jsdoc/normalize-see-links": ["error"|"warn", {"canonicalForm":"prefix"}]
+
 /**
  * @see {@linkcode Foo|the foo}
  */
