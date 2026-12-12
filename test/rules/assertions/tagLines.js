@@ -6,6 +6,59 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        /** Adds numbers.
+         * @param {number} a The a.
+         */
+        function add (a) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Expected 1 lines after block description',
+        },
+      ],
+      options: [
+        'never',
+        {
+          startLines: 1,
+        },
+      ],
+      output: `
+        /** Adds numbers.
+         *
+         * @param {number} a The a.
+         */
+        function add (a) {}
+      `,
+    },
+    {
+      code: `
+        /** Adds numbers.
+         */
+        function add () {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Expected 2 lines after block description',
+        },
+      ],
+      options: [
+        'any',
+        {
+          startLinesWithNoTags: 2,
+        },
+      ],
+      output: `
+        /** Adds numbers.
+         *
+         *
+         */
+        function add () {}
+      `,
+    },
+    {
+      code: `
       /**
        * @param {string} a
        * @param {number} b */

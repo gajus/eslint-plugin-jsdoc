@@ -406,6 +406,32 @@ export default iterateJsdoc(({
           line: lastDescriptionLine,
         },
         () => {
+          const [
+            {
+              tokens: firstTokens,
+            },
+            next,
+          ] = jsdoc.source;
+
+          // The whole description is on the `/**` line, so it has no lines
+          //   of its own to add the blank lines after
+          if (!firstTokens.end && (next.tokens.tag || next.tokens.end)) {
+            jsdoc.source.splice(1, 0, ...Array.from({
+              length: -trailingDiff,
+            }, () => {
+              return {
+                number: 0,
+                source: '',
+                tokens: utils.seedTokens({
+                  delimiter: '*',
+                  lineEnd: utils.newLineEnd,
+                  start: next.tokens.start,
+                }),
+              };
+            }));
+            return;
+          }
+
           utils.setBlockDescription((info, seedTokens, descLines, postDelims, prefixes) => {
             return [
               ...descLines,
