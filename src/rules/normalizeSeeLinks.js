@@ -1,10 +1,11 @@
 import iterateJsdoc from '../iterateJsdoc.js';
 
-const markdownLinkRegex = /(?<!\\)\[((?:[^\\`\]\r\n]|\\[^\r\n])+)\]\(([^`\(\)\s]+)\)/gv;
+// Not a Markdown image (`![alt](url)`), which is left as it is
+const markdownLinkRegex = /(?<![\\!])\[((?:[^\\`\]\r\n]|\\[^\r\n])+)\]\(([^`\(\)\s]+)\)/gv;
 const prefixLinkRegex = /(?<!\\)\[((?:[^\\\]\r\n]|\\[^\r\n])+)\]\{@link\s+([^\}\s\|]+)\}/gv;
 const pipeLinkRegex = /\{@link\s+([^\}\s\|]+)\s*\|\s*((?:[^\\\}\r\n]|\\[^\r\n])+)\}/gv;
 
-const markdownLinkAttemptRegex = /(?<!\\)\[[^\]\r\n]*\]\([^\r\n]*(?:\)|$)/v;
+const markdownLinkAttemptRegex = /(?<![\\!])\[[^\]\r\n]*\]\([^\r\n]*(?:\)|$)/v;
 // Not `{@linkcode}` or `{@linkplain}`, which are left as they are
 const prefixLinkAttemptRegex = /(?<!\\)\[[^\]\r\n]*\]\{@link(?!\w)[^\}\r\n]*(?:\}|$)/v;
 const pipeLinkAttemptRegex = /\{@link(?!\w)[^\}\r\n]*\|[^\}\r\n]*(?:\}|$)/v;

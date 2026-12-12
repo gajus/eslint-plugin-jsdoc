@@ -7,6 +7,24 @@ export default {
     {
       code: `
         /**
+         * @see ![Diagram](https://a.com/d.png) and [A](https://a.com)
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected @see link to use the pipe form.',
+        },
+      ],
+      output: `
+        /**
+         * @see ![Diagram](https://a.com/d.png) and {@link https://a.com|A}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
          * @see [A](https://a.com) and {@linkcode Foo|foo}
          */
       `,
@@ -1310,6 +1328,25 @@ export default {
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @see ![Diagram](https://a.com/d.png)
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @see ![Diagram](https://a.com/d.png)
+         */
+      `,
+      options: [
+        {
+          canonicalForm: 'prefix',
+        },
+      ],
+    },
     {
       code: `
         /**
