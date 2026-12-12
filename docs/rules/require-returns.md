@@ -957,6 +957,12 @@ function one () {
 The following patterns are not considered problems:
 
 ````ts
+export interface Shape {
+  /** The area. */
+  get area (): number;
+}
+// "jsdoc/require-returns": ["error"|"warn", {"checkGetters":false,"contexts":["TSMethodSignature"]}]
+
 /**
  * @returns Foo.
  */

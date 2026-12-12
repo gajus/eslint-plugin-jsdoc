@@ -241,6 +241,12 @@ Defaults to `true`.
 The following patterns are considered problems:
 
 ````ts
+export interface Shape {
+  get area (): number;
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"checkGetters":"no-setter","checkSetters":false,"contexts":["TSMethodSignature"]}]
+// Message: Missing JSDoc comment.
+
 export default {load, save};
 
 function load () {}
@@ -1346,6 +1352,12 @@ export class Quux {
 The following patterns are not considered problems:
 
 ````ts
+export interface Shape {
+  get area (): number;
+  set area (value: number);
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"checkGetters":"no-setter","checkSetters":false,"contexts":["TSMethodSignature"]}]
+
 namespace Quux {
   export function f(a: string) {}
 }

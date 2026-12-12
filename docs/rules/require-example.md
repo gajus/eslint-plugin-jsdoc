@@ -277,6 +277,14 @@ function quux (foo) {}
 The following patterns are not considered problems:
 
 ````ts
+export abstract class Shape {
+  /** The area. */
+  abstract get area (): number;
+  /** Sets the area. */
+  abstract set area (value: number);
+}
+// "jsdoc/require-example": ["error"|"warn", {"contexts":["any"]}]
+
 /**
  *
  */
