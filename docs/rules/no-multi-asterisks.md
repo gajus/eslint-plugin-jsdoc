@@ -87,6 +87,15 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * Iterates:
+ * ~~~js
+ * *[Symbol.iterator] () {}
+ * ~~~
+ **
+ */
+// Message: Should be no multiple asterisks on middle lines.
+
+/**
  *
  **
  */
@@ -309,6 +318,27 @@ function makeBag () {}
  * ```
  */
 function area (w, h) {}
+
+/**
+ * Iterates:
+ *
+ * ~~~js
+ * *[Symbol.iterator] () {}
+ * ~~~
+ */
+function iterate () {}
+
+/**
+ * Iterates:
+ *
+ * ~~~~md
+ * ~~~
+ * *[Symbol.iterator] () {}
+ * ```
+ * *[Symbol.iterator] () {}
+ * ~~~~
+ */
+function iterate () {}
 
 /**
  * The method does 2 things:
