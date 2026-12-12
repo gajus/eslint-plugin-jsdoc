@@ -130,6 +130,19 @@ Defaults to empty object.
 The following patterns are considered problems:
 
 ````ts
+/** Adds numbers.
+ * @param {number} a The a.
+ */
+function add (a) {}
+// "jsdoc/tag-lines": ["error"|"warn", "never",{"startLines":1}]
+// Message: Expected 1 lines after block description
+
+/** Adds numbers.
+ */
+function add () {}
+// "jsdoc/tag-lines": ["error"|"warn", "any",{"startLinesWithNoTags":2}]
+// Message: Expected 2 lines after block description
+
 /**
  * @param {string} a
  * @param {number} b */
