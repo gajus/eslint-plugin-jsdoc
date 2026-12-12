@@ -3,6 +3,7 @@ import iterateJsdoc from '../iterateJsdoc.js';
 
 export default iterateJsdoc(({
   context,
+  jsdoc,
   node,
   report,
   settings,
@@ -21,8 +22,20 @@ export default iterateJsdoc(({
 
   const functionParameterNames = utils.getFunctionParameterNames();
 
-  let rootCount = -1;
+  /** @type {number|null} */
+  let rootCount = null;
   utils.forEachPreferredTag('param', (jsdocParameter, targetTagName) => {
+    // An undocumented TypeScript `this` parameter has no tag, so the tags
+    //   start at the next parameter
+    rootCount ??= functionParameterNames[0] === 'this' &&
+      !jsdoc.tags.some(({
+        name,
+        tag,
+      }) => {
+        return tag === targetTagName && name === 'this';
+      }) ?
+      0 :
+      -1;
     rootCount += jsdocParameter.name.includes('.') ? 0 : 1;
     if (!jsdocParameter.description.trim()) {
       if (Array.isArray(functionParameterNames[rootCount])) {

@@ -1,5 +1,39 @@
+import {
+  parser as typescriptEslintParser,
+} from 'typescript-eslint';
+
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
+    {
+      code: `
+          /**
+           * @param root0
+           * @param {string} root0.a The a.
+           */
+          function quux (this: Window, {a}: {a: string}) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing root type for @param.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          setDefaultDestructuredRootType: true,
+        },
+      ],
+      output: `
+          /**
+           * @param {object} root0
+           * @param {string} root0.a The a.
+           */
+          function quux (this: Window, {a}: {a: string}) {}
+      `,
+    },
     {
       code: `
           /**
@@ -292,6 +326,41 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+          /**
+           * @param root0
+           * @param {string} root0.a The a.
+           */
+          function quux (this: Window, {a}: {a: string}) {}
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      settings: {
+        jsdoc: {
+          exemptDestructuredRootsFromChecks: true,
+        },
+      },
+    },
+    {
+      code: `
+          /**
+           * @param {Window} this The window.
+           * @param root0
+           * @param {string} root0.a The a.
+           */
+          function quux (this: Window, {a}: {a: string}) {}
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      settings: {
+        jsdoc: {
+          exemptDestructuredRootsFromChecks: true,
+        },
+      },
+    },
     {
       code: `
           /**

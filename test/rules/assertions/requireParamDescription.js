@@ -7,6 +7,36 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @param {object} root0
+           * @param {string} root0.a The a.
+           */
+          function quux (this: Window, {a}: {a: string}) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing root description for @param.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          setDefaultDestructuredRootDescription: true,
+        },
+      ],
+      output: `
+          /**
+           * @param {object} root0 The root object
+           * @param {string} root0.a The a.
+           */
+          function quux (this: Window, {a}: {a: string}) {}
+      `,
+    },
+    {
+      code: `
+          /**
            * @param foo
            */
           function quux (foo) {
@@ -805,6 +835,41 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+          /**
+           * @param {object} root0
+           * @param {string} root0.a The a.
+           */
+          function quux (this: Window, {a}: {a: string}) {}
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      settings: {
+        jsdoc: {
+          exemptDestructuredRootsFromChecks: true,
+        },
+      },
+    },
+    {
+      code: `
+          /**
+           * @param {Window} this The window.
+           * @param {object} root0
+           * @param {string} root0.a The a.
+           */
+          function quux (this: Window, {a}: {a: string}) {}
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      settings: {
+        jsdoc: {
+          exemptDestructuredRootsFromChecks: true,
+        },
+      },
+    },
     {
       code: `
           declare namespace Quux {
