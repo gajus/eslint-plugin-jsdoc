@@ -76,15 +76,35 @@ const getDeps = (fields) => {
 };
 
 /**
- * Whether a package ships its own types: by `types`, `typings` or `exports`,
- *   or, as TypeScript also finds them, by a `.d.ts` file next to its `main`
- *   file or an `index.d.ts`.
- * @param {string} mod
+ * Whether `exports` gives types for an entry; `resolve.exports` throws when
+ *   `exports` has no such entry, such as a package with only subpaths and
+ *   no `"."`.
  * @param {{types?: string, typings?: string, main?: string}} modulePkg
+ * @param {string} entry
  * @returns {boolean}
  */
-const hasOwnTypes = (mod, modulePkg) => {
-  if (modulePkg.types || modulePkg.typings || resolve.types(modulePkg)) {
+const exportsTypes = (modulePkg, entry) => {
+  try {
+    return Boolean(resolve.types(modulePkg, entry));
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Whether a package ships its own types: by `types`, `typings` or `exports`
+ *   (for the imported subpath or the package itself), or, as TypeScript also
+ *   finds them, by a `.d.ts` file next to its `main` file or an `index.d.ts`.
+ * @param {string} mod
+ * @param {{types?: string, typings?: string, main?: string}} modulePkg
+ * @param {string} entry The imported subpath, such as `./core`, or `.`
+ * @returns {boolean}
+ */
+const hasOwnTypes = (mod, modulePkg, entry) => {
+  if (
+    modulePkg.types || modulePkg.typings ||
+    exportsTypes(modulePkg, entry) || exportsTypes(modulePkg, '.')
+  ) {
     return true;
   }
 
@@ -125,7 +145,7 @@ const getImportTagSpecifiers = ({
 };
 
 /**
- * For each imported package, the name to look for in `package.json`:
+ * For each import path, the name to look for in `package.json`:
  * `@types/<name>` when the package has no types of its own.
  * @type {Map<string, string>}
  */
@@ -171,7 +191,8 @@ export default iterateJsdoc(({
    */
   const checkImport = (specifier, tag) => {
     // A backslash separates the path segments too, as on Windows
-    const mod = specifier.replaceAll('\\', '/').replace(
+    const path = specifier.replaceAll('\\', '/');
+    const mod = path.replace(
       /^(@[^\/]+\/[^\/]+|[^\/]+).*$/v, '$1',
     );
 
@@ -183,7 +204,7 @@ export default iterateJsdoc(({
       // mod = '@types/node';
       // moduleCheck.set(mod, !deps.has(mod));
       return;
-    } else if (!moduleCheck.has(mod)) {
+    } else if (!moduleCheck.has(path)) {
       let modulePkg;
       try {
         modulePkg = JSON.parse(
@@ -194,15 +215,15 @@ export default iterateJsdoc(({
       }
 
       moduleCheck.set(
-        mod,
-        !modulePkg || !hasOwnTypes(mod, modulePkg) ?
+        path,
+        !modulePkg || !hasOwnTypes(mod, modulePkg, `.${path.slice(mod.length)}`) ?
           // DefinitelyTyped names `@scope/name` as `@types/scope__name`
           `@types/${mod.replace(/^@([^\/]+)\//v, '$1__')}` :
           mod,
       );
     }
 
-    if (!deps.has(/** @type {string} */ (moduleCheck.get(mod)))) {
+    if (!deps.has(/** @type {string} */ (moduleCheck.get(path)))) {
       utils.reportJSDoc(
         'import points to package which is not found in dependencies',
         tag,
