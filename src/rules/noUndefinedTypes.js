@@ -1097,7 +1097,7 @@ export default iterateJsdoc(({
     const allComments = context.sourceCode.getAllComments();
     const comments = allComments
       .filter((comment) => {
-        return (/^\*(?!\*)/v).test(comment.value);
+        return (/^\*[^*]/v).test(comment.value);
       })
       .map((commentNode) => {
         return {

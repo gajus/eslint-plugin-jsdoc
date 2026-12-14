@@ -1579,6 +1579,15 @@ let linter;
   valid: [
     {
       code: `
+        /***/
+        /**
+         * @param {string} a The a.
+         */
+        function quux (a) {}
+      `,
+    },
+    {
+      code: `
         /** @typedef {import('eslint').Rule.Node} RuleNode  */
         /**
          * @type {RuleNode}

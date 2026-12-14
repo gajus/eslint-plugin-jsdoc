@@ -985,6 +985,15 @@ export default /** @type {import('../index.js').TestCases} */ ({
   valid: [
     {
       code: `
+        /***/
+        /**
+         * @param {string} a The a.
+         */
+        function quux (a) {}
+      `,
+    },
+    {
+      code: `
           /**
            * @param {string} foo - Bar.
            */
