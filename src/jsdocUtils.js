@@ -1157,7 +1157,7 @@ const getJSDocCommentBlocks = (sourceCode) => {
   if (!blocks) {
     blocks = sourceCode.getAllComments()
       .filter((comment) => {
-        return (/^\*(?!\*)/v).test(comment.value);
+        return (/^\*[^*]/v).test(comment.value);
       })
       .map((commentNode) => {
         return parseComment(commentNode, '');
