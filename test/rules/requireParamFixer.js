@@ -63,6 +63,44 @@ function foo(a, b, c) {}
   });
 });
 
+describe('`require-param` fixer with deep destructuring', () => {
+  // The fix is built once and shared by every message, as building it per
+  //   message took cubic time and memory in the depth
+  it('gives every message the same complete fix, in little time', () => {
+    const depth = 500;
+    const code = '/**\n * D.\n * @param {object} root R.\n */\n' +
+      `function f (${'{a:'.repeat(depth)}b${'}'.repeat(depth)}) {}\n`;
+    /** @type {import('eslint').Linter.Config} */
+    const config = {
+      plugins: {
+        jsdoc: index,
+      },
+      rules: {
+        'jsdoc/require-param': 'error',
+      },
+    };
+    const start = performance.now();
+    const messages = new Linter().verify(code, config);
+    expect(performance.now() - start).to.be.below(10_000);
+    expect(messages).to.have.length(depth);
+
+    const {
+      output,
+    } = new Linter().verifyAndFix(code, config);
+    for (const {
+      fix,
+    } of messages) {
+      if (!fix) {
+        throw new Error('Expected a fix');
+      }
+
+      expect(
+        code.slice(0, fix.range[0]) + fix.text + code.slice(fix.range[1]),
+      ).to.equal(output);
+    }
+  });
+});
+
 describe('`require-param` with `check-tag-names`', () => {
   it('leaves parameters written with an alias to `check-tag-names`', () => {
     const code = `

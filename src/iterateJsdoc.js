@@ -810,6 +810,16 @@ const getUtils = (
       specRewire ? block : tagBlock));
   };
 
+  /**
+   * The new block text for each fix handler. A handler given to several
+   *   reports (as `require-param` does, so each report fixes every missing
+   *   tag) makes the same change for each, so the text is built only once
+   *   (as otherwise k reports each build a block of k tags, which takes cubic
+   *   time and memory).
+   * @type {WeakMap<Function, string>}
+   */
+  const replacementByHandler = new WeakMap();
+
   /** @type {ReportJSDoc} */
   utils.reportJSDoc = (msg, tag, handler, specRewire, data, suggestions) => {
     /**
@@ -820,7 +830,11 @@ const getUtils = (
       return (fixer) => {
         const extraFix = fixHandler(fixer);
 
-        const replacement = utils.stringify(jsdoc, specRewire);
+        let replacement = replacementByHandler.get(fixHandler);
+        if (replacement === undefined) {
+          replacement = utils.stringify(jsdoc, specRewire);
+          replacementByHandler.set(fixHandler, replacement);
+        }
 
         if (!replacement) {
           const text = sourceCode.getText();
