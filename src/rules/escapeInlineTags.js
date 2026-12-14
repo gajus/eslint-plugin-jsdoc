@@ -9,19 +9,19 @@ import iterateJsdoc from '../iterateJsdoc.js';
 const getCodeSpans = (desc) => {
   /** @type {number[][]} */
   const runs = [];
-  for (let i = 0; i < desc.length;) {
-    if (desc[i] === '`') {
-      let j = i;
-      while (desc[j] === '`') {
-        j++;
+  for (let pos = 0; pos < desc.length;) {
+    if (desc[pos] === '`') {
+      let end = pos;
+      while (desc[end] === '`') {
+        end++;
       }
 
       runs.push([
-        i, j - i,
+        pos, end - pos,
       ]);
-      i = j;
+      pos = end;
     } else {
-      i++;
+      pos++;
     }
   }
 
@@ -40,16 +40,16 @@ const getCodeSpans = (desc) => {
       start,
       len,
     ] = runs[idx];
-    for (let k = len; k >= 1; k--) {
-      const pos = start + len - k;
+    for (let count = len; count >= 1; count--) {
+      const pos = start + len - count;
       if (pos === start && desc[pos - 1] === '\\') {
         continue;
       }
 
-      const closer = nextRunOfLength.get(k);
+      const closer = nextRunOfLength.get(count);
       if (closer !== undefined) {
         openers[idx] = [
-          pos, k, closer,
+          pos, count, closer,
         ];
         break;
       }
@@ -69,11 +69,11 @@ const getCodeSpans = (desc) => {
 
     const [
       pos,
-      k,
+      count,
       closer,
     ] = opener;
     spans.push([
-      pos + k, runs[closer][0],
+      pos + count, runs[closer][0],
     ]);
     idx = closer + 1;
   }
@@ -82,15 +82,16 @@ const getCodeSpans = (desc) => {
 };
 
 /**
- * @param {number[]} arr Sorted
- * @param {(item: number) => boolean} pred Monotone: false, then true
+ * @template T
+ * @param {T[]} arr Sorted
+ * @param {(item: T) => boolean} pred Monotone: false, then true
  * @returns {number} First index for which `pred` is true, or `arr.length`
  */
 const firstIndex = (arr, pred) => {
   let lo = 0;
   let hi = arr.length;
   while (lo < hi) {
-    const mid = (lo + hi) >> 1;
+    const mid = Math.floor((lo + hi) / 2);
     if (pred(arr[mid])) {
       hi = mid;
     } else {
@@ -162,11 +163,11 @@ export default iterateJsdoc(({
       const tagStarts = [];
       /** @type {number[]} */
       const closings = [];
-      for (let i = 0; i < desc.length; i++) {
-        if (desc[i] === '{' && desc[i + 1] === '@') {
-          tagStarts.push(i);
-        } else if (desc[i] === '}') {
-          closings.push(i);
+      for (let pos = 0; pos < desc.length; pos++) {
+        if (desc[pos] === '{' && desc[pos + 1] === '@') {
+          tagStarts.push(pos);
+        } else if (desc[pos] === '}') {
+          closings.push(pos);
         }
       }
 
@@ -193,18 +194,14 @@ export default iterateJsdoc(({
     const {
       spans,
     } = getTextInfo(desc);
-    let lo = 0;
-    let hi = spans.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (spans[mid][1] > index) {
-        hi = mid;
-      } else {
-        lo = mid + 1;
-      }
-    }
+    // The first span ending after the index
+    const spanIdx = firstIndex(spans, ([
+      , contentEnd,
+    ]) => {
+      return contentEnd > index;
+    });
 
-    return lo < spans.length && index >= spans[lo][0];
+    return spanIdx < spans.length && index >= spans[spanIdx][0];
   };
 
   /**
