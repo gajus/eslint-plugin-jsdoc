@@ -816,7 +816,10 @@ const getUtils = (
    *   tag) makes the same change for each, so the text is built only once
    *   (as otherwise k reports each build a block of k tags, which takes cubic
    *   time and memory).
-   * @type {WeakMap<Function, string>}
+   * @type {WeakMap<
+   *   (fixer: import('eslint').Rule.RuleFixer) => import('eslint').Rule.Fix|void,
+   *   string
+   * >}
    */
   const replacementByHandler = new WeakMap();
 
