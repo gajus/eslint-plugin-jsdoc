@@ -542,6 +542,12 @@ function quux (a, b, c) {}
 The following patterns are not considered problems:
 
 ````ts
+/***/
+/**
+ * @param {string} a The a.
+ */
+function quux (a) {}
+
 /**
  * @param {string} foo - Bar.
  */

@@ -568,6 +568,12 @@ let x;
 The following patterns are not considered problems:
 
 ````ts
+/***/
+/**
+ * @param {string} a The a.
+ */
+function quux (a) {}
+
 /** @typedef {import('eslint').Rule.Node} RuleNode  */
 /**
  * @type {RuleNode}
