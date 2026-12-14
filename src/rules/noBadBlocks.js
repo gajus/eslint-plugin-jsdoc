@@ -29,6 +29,8 @@ export default iterateJsdoc(({
         '__PURE__',
         '__NO_SIDE_EFFECTS__',
         'vite-ignore',
+        'once',
+        'refresh',
       ],
       preventAllMultiAsteriskBlocks = false,
     } = {},
@@ -110,12 +112,13 @@ a multi-comment block and at-sign \`/* @\`.
 
 Defaults to \`['ts-check', 'ts-expect-error', 'ts-ignore', 'ts-nocheck',
 'license', 'license-end', 'licstart', 'licend', 'source', '__PURE__',
-'__NO_SIDE_EFFECTS__', 'vite-ignore',]\`
+'__NO_SIDE_EFFECTS__', 'vite-ignore', 'once', 'refresh',]\`
 
 (directives that are either [used by TypeScript](https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html#ts-check)
 or by the [LibreJS standard](https://www.gnu.org/software/librejs/free-your-javascript.html),
 or annotations for bundlers and minifiers (\`@__PURE__\`,
-\`@__NO_SIDE_EFFECTS__\`) and for Vite (\`@vite-ignore\`)).`,
+\`@__NO_SIDE_EFFECTS__\`) for Vite (\`@vite-ignore\`) and for Solid (\`@once\`,
+\`@refresh\`)).`,
             items: {
               type: 'string',
             },

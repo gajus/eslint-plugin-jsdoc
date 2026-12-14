@@ -295,6 +295,19 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
     },
     {
+      code: `
+          /* @refresh reload */
+          const App = (props) => <div class={/*@once*/ props.cls}>{/* @once */ props.name}</div>;
+      `,
+      languageOptions: {
+        parserOptions: {
+          ecmaFeatures: {
+            jsx: true,
+          },
+        },
+      },
+    },
+    {
       code: '/* */',
     },
     {
