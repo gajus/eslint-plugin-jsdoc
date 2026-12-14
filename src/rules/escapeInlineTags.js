@@ -1,5 +1,106 @@
 import iterateJsdoc from '../iterateJsdoc.js';
 
+/**
+ * Same spans as running `/(?<!\\)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/gv` over the
+ *   text, found in linear time.
+ * @param {string} desc
+ * @returns {number[][]} `[contentStart, contentEnd]` pairs
+ */
+const getCodeSpans = (desc) => {
+  /** @type {number[][]} */
+  const runs = [];
+  for (let i = 0; i < desc.length;) {
+    if (desc[i] === '`') {
+      let j = i;
+      while (desc[j] === '`') {
+        j++;
+      }
+
+      runs.push([
+        i, j - i,
+      ]);
+      i = j;
+    } else {
+      i++;
+    }
+  }
+
+  // For each run, the first start in it with a later run of the same length
+  //   as the rest of the run (the closing backticks)
+  /** @type {Map<number, number>} */
+  const nextRunOfLength = new Map();
+  /** @type {(number[]|null)[]} */
+  const openers = Array.from({
+    length: runs.length,
+  }, () => {
+    return null;
+  });
+  for (let idx = runs.length - 1; idx >= 0; idx--) {
+    const [
+      start,
+      len,
+    ] = runs[idx];
+    for (let k = len; k >= 1; k--) {
+      const pos = start + len - k;
+      if (pos === start && desc[pos - 1] === '\\') {
+        continue;
+      }
+
+      const closer = nextRunOfLength.get(k);
+      if (closer !== undefined) {
+        openers[idx] = [
+          pos, k, closer,
+        ];
+        break;
+      }
+    }
+
+    nextRunOfLength.set(len, idx);
+  }
+
+  /** @type {number[][]} */
+  const spans = [];
+  for (let idx = 0; idx < runs.length;) {
+    const opener = openers[idx];
+    if (!opener) {
+      idx++;
+      continue;
+    }
+
+    const [
+      pos,
+      k,
+      closer,
+    ] = opener;
+    spans.push([
+      pos + k, runs[closer][0],
+    ]);
+    idx = closer + 1;
+  }
+
+  return spans;
+};
+
+/**
+ * @param {number[]} arr Sorted
+ * @param {(item: number) => boolean} pred Monotone: false, then true
+ * @returns {number} First index for which `pred` is true, or `arr.length`
+ */
+const firstIndex = (arr, pred) => {
+  let lo = 0;
+  let hi = arr.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (pred(arr[mid])) {
+      hi = mid;
+    } else {
+      lo = mid + 1;
+    }
+  }
+
+  return lo;
+};
+
 export default iterateJsdoc(({
   context,
   jsdoc,
@@ -41,7 +142,47 @@ export default iterateJsdoc(({
     'linkplain',
   ]);
 
-  const markdownCodeSpanRegex = /(?<!\\)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/gv;
+  // Code spans and inline tag positions of the last text seen, so that the
+  //   checks for every `@tag` of one text share a single linear scan
+  /** @type {string|null} */
+  let infoText = null;
+  /** @type {{spans: number[][], tagStarts: number[], closings: number[]}} */
+  let info = {
+    closings: [],
+    spans: [],
+    tagStarts: [],
+  };
+
+  /**
+   * @param {string} desc
+   */
+  const getTextInfo = (desc) => {
+    if (desc !== infoText) {
+      /** @type {number[]} */
+      const tagStarts = [];
+      /** @type {number[]} */
+      const closings = [];
+      for (let i = 0; i < desc.length; i++) {
+        if (desc[i] === '{' && desc[i + 1] === '@') {
+          tagStarts.push(i);
+        } else if (desc[i] === '}') {
+          closings.push(i);
+        }
+      }
+
+      info = {
+        closings,
+        spans: getCodeSpans(desc),
+        tagStarts,
+      };
+    }
+
+    // Keep this very string, so the next check of it is an identity check
+    //   rather than a comparison of two equal copies
+    infoText = desc;
+
+    return info;
+  };
 
   /**
    * @param {string} desc
@@ -49,24 +190,21 @@ export default iterateJsdoc(({
    * @returns {boolean}
    */
   const isInsideMarkdownCodeSpan = (desc, index) => {
-    markdownCodeSpanRegex.lastIndex = 0;
-
-    let match;
-    while ((match = markdownCodeSpanRegex.exec(desc)) !== null) {
-      const delimiterLength = match[1].length;
-      const contentStart = match.index + delimiterLength;
-      const contentEnd = match.index + match[0].length - delimiterLength;
-
-      if (index < contentStart) {
-        return false;
-      }
-
-      if (index < contentEnd) {
-        return true;
+    const {
+      spans,
+    } = getTextInfo(desc);
+    let lo = 0;
+    let hi = spans.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (spans[mid][1] > index) {
+        hi = mid;
+      } else {
+        lo = mid + 1;
       }
     }
 
-    return false;
+    return lo < spans.length && index >= spans[lo][0];
   };
 
   /**
@@ -75,13 +213,26 @@ export default iterateJsdoc(({
    * @returns {string}
    */
   const getInlineTagName = (desc, atSignIndex) => {
-    const inlineTagStart = desc.lastIndexOf('{@', atSignIndex);
+    const {
+      closings,
+      tagStarts,
+    } = getTextInfo(desc);
 
-    if (inlineTagStart === -1) {
+    // Same as `desc.lastIndexOf('{@', atSignIndex)`
+    const startIdx = firstIndex(tagStarts, (pos) => {
+      return pos > atSignIndex;
+    }) - 1;
+    if (startIdx === -1) {
       return '';
     }
 
-    const inlineTagEnd = desc.indexOf('}', inlineTagStart);
+    const inlineTagStart = tagStarts[startIdx];
+
+    // Same as `desc.indexOf('}', inlineTagStart)`
+    const endIdx = firstIndex(closings, (pos) => {
+      return pos >= inlineTagStart;
+    });
+    const inlineTagEnd = endIdx === closings.length ? -1 : closings[endIdx];
 
     if (inlineTagEnd === -1 || inlineTagEnd <= atSignIndex) {
       return '';
