@@ -21,7 +21,7 @@ describe('`escape-inline-tags` time', () => {
         'jsdoc/escape-inline-tags': 'error',
       },
     });
-    expect(performance.now() - start).to.be.below(3000);
+    expect(performance.now() - start).to.be.below(3_000);
     expect(messages).to.have.length(300);
   });
 });
