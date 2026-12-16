@@ -61,6 +61,24 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * Use the @Component decorator.
+ * ```ts
+ * @Component({selector: 'app'})
+ * ```
+ */
+function quux () {}
+// "jsdoc/escape-inline-tags": ["error"|"warn", {"enableFixer":true}]
+// Message: Unexpected inline JSDoc tag. Did you mean to use {@Component}, \@Component, or `@Component`?
+
+/**
+ * Use @thing, not `a
+ * @thing` span.
+ */
+function quux () {}
+// "jsdoc/escape-inline-tags": ["error"|"warn", {"enableFixer":true,"fixType":"backticks"}]
+// Message: Unexpected inline JSDoc tag. Did you mean to use {@thing}, \@thing, or `@thing`?
+
+/**
  * @remarks
  * ```ts
  * @Component({selector: 'app'})

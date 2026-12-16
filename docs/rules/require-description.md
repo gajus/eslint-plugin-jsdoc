@@ -131,6 +131,25 @@ The following patterns are considered problems:
 /**
  * @param {number} a The a.
  */
+export function add (a) {}
+
+class Shape {
+  /**
+   * @returns {number} The area.
+   */
+  area () {}
+}
+
+/**
+ * @param {number} b The b.
+ */
+function notExported (b) {}
+// "jsdoc/require-description": ["error"|"warn", {"contexts":["ExportNamedDeclaration > FunctionDeclaration","MethodDefinition",{"comment":"JsdocBlock:has(JsdocTag[tag=\"callback\"])","context":"any"}]}]
+// Message: Missing JSDoc block description.
+
+/**
+ * @param {number} a The a.
+ */
 function add (a) {}
 
 /**

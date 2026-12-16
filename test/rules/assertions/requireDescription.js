@@ -9,6 +9,48 @@ export default /** @type {import('../index.js').TestCases} */ ({
         /**
          * @param {number} a The a.
          */
+        export function add (a) {}
+
+        class Shape {
+          /**
+           * @returns {number} The area.
+           */
+          area () {}
+        }
+
+        /**
+         * @param {number} b The b.
+         */
+        function notExported (b) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc block description.',
+        },
+        {
+          line: 8,
+          message: 'Missing JSDoc block description.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'ExportNamedDeclaration > FunctionDeclaration',
+            'MethodDefinition',
+            {
+              comment: 'JsdocBlock:has(JsdocTag[tag="callback"])',
+              context: 'any',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {number} a The a.
+         */
         function add (a) {}
 
         /**
