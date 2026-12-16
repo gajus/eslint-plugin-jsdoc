@@ -930,6 +930,40 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        /* global
+           $,
+           jQuery
+        */
+        function init () {
+          return $(jQuery);
+        }
+      `,
+    },
+    {
+      code: '/*globals\t$*/\nfunction init () {}\n',
+    },
+    {
+      code: `
+        /* exported
+           init */
+        function init () {}
+      `,
+    },
+    {
+      code: `
+        /*global*/
+        function init () {}
+      `,
+    },
+    {
+      code: `
+        /* c8 ignore
+           next */
+        function init () {}
+      `,
+    },
+    {
+      code: `
         /** A single line comment */
         function quux () {}
       `,
