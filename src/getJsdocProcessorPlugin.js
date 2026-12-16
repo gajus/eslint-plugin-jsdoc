@@ -459,7 +459,7 @@ export const getJsdocProcessorPlugin = (options = {}) => {
           // A reference is tried only where a run of characters without a
           //   space or `;` starts (the text before its `&` is kept), as trying
           //   from each `&` of a long run reads the run again each time
-          src.replaceAll(/(?<=\*)\\(?=\\*\/)/gv, '').replaceAll(/(?<![^\s;])(?<pre>[^\s;\x26]*)&(?<code>[^\s;]+);/gv, (_, pre, code) => {
+          src.replaceAll(/(?<=\*)\\(?=\\*\/)/gv, '').replaceAll(/(?<![^\s;])(?<pre>[^\s;\u{26}]*)&(?<code>[^\s;]+);/gv, (_, pre, code) => {
             // Dec
             if ((/^#\d+$/v).test(code)) {
               return pre + decodeCodePoint(Number.parseInt(code.slice(1), 10));
