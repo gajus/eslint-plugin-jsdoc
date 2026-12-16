@@ -1,19 +1,15 @@
 import iterateJsdoc from './iterateJsdoc.js';
 import {
+  parseTypeIfValid,
   setArrayBrackets,
 } from './jsdocUtils.js';
 import {
   generate,
 } from '@es-joy/escodegen';
 import {
-  parse,
   stringify,
   traverse,
-  tryParse,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
 
 /**
  * Adjusts the parent type node `meta` for generic matches (or type node
@@ -401,17 +397,8 @@ export const buildRejectOrPreferRuleDefinition = ({
       ] of jsdocTagsWithPossibleType.entries()) {
         /** @type {(string|false|undefined)[][]} */
         const invalidTypes = [];
-        let typeAst;
-
-        try {
-          typeAst = mode === 'permissive' ?
-            tryParse(jsdocTag.type, undefined, {
-              computedPropertyParser: espree,
-            }) :
-            parse(jsdocTag.type, mode, {
-              computedPropertyParser: espree,
-            });
-        } catch {
+        const typeAst = parseTypeIfValid(jsdocTag.type, mode);
+        if (!typeAst) {
           continue;
         }
 

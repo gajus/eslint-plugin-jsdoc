@@ -9,6 +9,7 @@ import {
   generate,
 } from '@es-joy/escodegen';
 import {
+  parse,
   parseComment,
   stringify,
   tryParse,
@@ -16,6 +17,52 @@ import {
 import {
   parse as espree,
 } from 'espree';
+
+/**
+ * The types that failed to parse, for each mode: rules parse the same types,
+ *   and a failing parse is slow (it throws). Cleared when it gets large, as
+ *   an editor may lint many files in one process.
+ * @type {Map<string, Set<string>>}
+ */
+const failedTypes = new Map();
+
+const maxFailedTypes = 10_000;
+
+/**
+ * Parses a type as the type rules do (`tryParse` for `permissive`), or
+ *   `null` when it does not parse.
+ * @param {string} type
+ * @param {ParserMode} mode
+ * @returns {import('jsdoc-type-pratt-parser').RootResult|null}
+ */
+const parseTypeIfValid = (type, mode) => {
+  let failed = failedTypes.get(mode);
+  if (!failed) {
+    failed = new Set();
+    failedTypes.set(mode, failed);
+  }
+
+  if (failed.has(type)) {
+    return null;
+  }
+
+  try {
+    return mode === 'permissive' ?
+      tryParse(type, undefined, {
+        computedPropertyParser: espree,
+      }) :
+      parse(type, mode, {
+        computedPropertyParser: espree,
+      });
+  } catch {
+    if (failed.size >= maxFailedTypes) {
+      failed.clear();
+    }
+
+    failed.add(type);
+    return null;
+  }
+};
 
 /**
  * @typedef {number} Integer
@@ -2547,6 +2594,7 @@ export {
   mayBeUndefinedTypeTag,
   overrideTagStructure,
   parseClosureTemplateTag,
+  parseTypeIfValid,
   pathDoesNotBeginWith,
   rewireByParsedType,
   setArrayBrackets,

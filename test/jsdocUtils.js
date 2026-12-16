@@ -335,4 +335,23 @@ describe('jsdocUtils', () => {
       expect(jsdocUtils.getJSDocCommentBlocks(sourceCodeB)[0].tags[0].name).to.equal('Bar');
     });
   });
+
+  describe('parseTypeIfValid()', () => {
+    it('parses a valid type, and gives `null` for an invalid one', () => {
+      expect(jsdocUtils.parseTypeIfValid('string', 'typescript')?.type).to.equal('JsdocTypeName');
+      expect(jsdocUtils.parseTypeIfValid('string', 'permissive')?.type).to.equal('JsdocTypeName');
+      expect(jsdocUtils.parseTypeIfValid('<', 'typescript')).to.equal(null);
+      // From the cache of failed types
+      expect(jsdocUtils.parseTypeIfValid('<', 'typescript')).to.equal(null);
+    });
+
+    it('still gives `null` for failed types after the cache was cleared', () => {
+      for (let idx = 0; idx <= 10_000; idx++) {
+        jsdocUtils.parseTypeIfValid(`<${idx}`, 'jsdoc');
+      }
+
+      expect(jsdocUtils.parseTypeIfValid('<0', 'jsdoc')).to.equal(null);
+      expect(jsdocUtils.parseTypeIfValid('number', 'jsdoc')?.type).to.equal('JsdocTypeName');
+    });
+  });
 });
