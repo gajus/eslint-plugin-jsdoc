@@ -894,6 +894,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
         'alpha',
         'beta',
         'decorator',
+        'defaultValue',
         'eventProperty',
         'experimental',
         'packageDocumentation',
