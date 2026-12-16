@@ -124,6 +124,18 @@ let x = 0,
   y = 0;
 // Message: Line comments should be JSDoc-style.
 
+// The default page size.
+const PAGE_SIZE = 20;
+// Message: Line comments should be JSDoc-style.
+
+// The default page size.
+export const PAGE_SIZE = 20;
+// Message: Line comments should be JSDoc-style.
+
+// Adds them.
+const add = (a, b) => a + b;
+// Message: Line comments should be JSDoc-style.
+
 const a = 1; // The a\r
 const b = 2;
 // Message: Line comments should be JSDoc-style.
