@@ -30,6 +30,9 @@ An array of prefixes to allow at the beginning of a comment.
 
 Defaults to `['@ts-', '@license', '@license-end', 'istanbul ', 'c8 ', 'v8 ', 'eslint', 'prettier-', 'global ', 'globals ', 'exported ']`.
 
+A prefix ending in a space also matches a tab, a line break or the end of
+the comment (so `/* global` on its own line is allowed).
+
 Supplying your own value overrides the defaults.
 
 <a name="user-content-convert-to-jsdoc-comments-options-contexts"></a>
@@ -122,6 +125,11 @@ The following patterns are considered problems:
 let x = 0,
   // y pos
   y = 0;
+// Message: Line comments should be JSDoc-style.
+
+// Adds two numbers.
+function add (a, b) {}
+const x = 1; // The x.
 // Message: Line comments should be JSDoc-style.
 
 const a = 1; // The a\r
@@ -372,6 +380,28 @@ function init () {
 function init () {}
 
 /* exported init */
+function init () {}
+
+/* global
+   $,
+   jQuery
+*/
+function init () {
+  return $(jQuery);
+}
+
+/*globals	$*/
+function init () {}
+
+/* exported
+   init */
+function init () {}
+
+/*global*/
+function init () {}
+
+/* c8 ignore
+   next */
 function init () {}
 
 /** A single line comment */

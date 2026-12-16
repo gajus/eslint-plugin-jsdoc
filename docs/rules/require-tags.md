@@ -34,6 +34,13 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * Desc.
+ */
+function quux () {}
+// "jsdoc/require-tags": ["error"|"warn", {"tags":["since","version"]}]
+// Message: Missing required tag "since"
+
+/**
  *
  */
 function quux () {}

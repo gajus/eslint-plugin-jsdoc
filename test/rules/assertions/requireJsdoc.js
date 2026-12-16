@@ -52,6 +52,157 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        const a = 1; // @ts-ignore
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      output: `
+        const a = 1; // @ts-ignore
+        /**
+         *
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        // eslint-disable-next-line no-unused-vars
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      output: `
+        /**
+         *
+         */
+        // eslint-disable-next-line no-unused-vars
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        // @ts-expect-error -- Not typed yet
+        export function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      output: `
+        /**
+         *
+         */
+        // @ts-expect-error -- Not typed yet
+        export function quux () {}
+      `,
+    },
+    {
+      code: `
+        /* c8 ignore next */
+        // @ts-ignore
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      output: `
+        /**
+         *
+         */
+        /* c8 ignore next */
+        // @ts-ignore
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        // A note
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      output: `
+        // A note
+        /**
+         *
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        // eslint-disable-next-line no-unused-vars
+
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      output: `
+        // eslint-disable-next-line no-unused-vars
+
+        /**
+         *
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+      export type Shape = {
+        get area (): number;
+      };
+    `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          checkGetters: 'no-setter',
+          checkSetters: false,
+          contexts: [
+            'TSMethodSignature',
+          ],
+        },
+      ],
+      output: `
+      export type Shape = {
+        /**
+         *
+         */
+        get area (): number;
+      };
+    `,
+    },
+    {
+      code: `
       export interface Shape {
         get area (): number;
       }
@@ -5306,6 +5457,26 @@ function quux (foo) {
     },
   ],
   valid: [
+    {
+      code: `
+      export type Shape = {
+        get area (): number;
+        set area (value: number);
+      };
+    `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          checkGetters: 'no-setter',
+          checkSetters: 'no-getter',
+          contexts: [
+            'TSMethodSignature',
+          ],
+        },
+      ],
+    },
     {
       code: `
       export interface Shape {
