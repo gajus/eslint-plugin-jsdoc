@@ -793,6 +793,19 @@ const skipBlocksWithoutRequiredTag = (handler) => {
 const nodeCommentsCache = new WeakMap();
 
 /**
+ * The keys of a node whose type the parser gives no visitor keys for, as
+ *   ESLint finds them (`getKeys` of `eslint-visitor-keys`)
+ * @param {object} node
+ * @returns {string[]}
+ */
+const getFallbackKeys = (node) => {
+  return Object.keys(node).filter((key) => {
+    return key !== 'parent' && key !== 'leadingComments' &&
+      key !== 'trailingComments' && !key.startsWith('_');
+  });
+};
+
+/**
  * @param {import('eslint').SourceCode} sourceCode
  * @param {Settings} settings
  * @returns {[import('eslint').Rule.Node, import('estree').Comment|null][]}
@@ -838,8 +851,7 @@ const getNodeComments = (sourceCode, settings) => {
         ]);
       }
 
-      /* c8 ignore next -- Guard: a node type without visitor keys */
-      for (const visitorKey of visitorKeys[node.type] ?? []) {
+      for (const visitorKey of visitorKeys[node.type] ?? getFallbackKeys(node)) {
         const value = /** @type {Record<string, unknown>} */ (
           /** @type {unknown} */ (node)
         )[visitorKey];
