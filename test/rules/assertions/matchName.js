@@ -391,7 +391,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * @returns The value.
          * @example
          * quux();
-         * @deprecated Use another.
+         * @deprecated
          */
         function quux (foo) {}
       `,
