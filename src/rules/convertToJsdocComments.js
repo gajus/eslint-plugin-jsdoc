@@ -80,6 +80,13 @@ export default {
 
     let reportingNonJsdoc = false;
 
+    /**
+     * The comments reported as needing to be JSDoc, so that a comment found
+     *   for both a declarator and the function in it is reported once
+     * @type {Set<object>}
+     */
+    const reportedComments = new Set();
+
     const lineBreak = sourceCode.text.includes('\r\n') ? '\r\n' : '\n';
 
     /**
@@ -342,7 +349,15 @@ export default {
      * @type {import('../iterateJsdoc.js').CheckJsdoc}
      */
     const checkNonJsdoc = (_info, _handler, node) => {
-      const comment = getNonJsdocComment(sourceCode, node, settings);
+      // The comment before the first declarator is before its declaration
+      //   (`// The size.\nconst size = 1;`), or before its `export`
+      const comment = getNonJsdocComment(
+        sourceCode,
+        node.type === 'VariableDeclarator' && !isLaterDeclarator(node) ?
+          /** @type {import('eslint').Rule.Node} */ (node.parent) :
+          node,
+        settings,
+      );
 
       if (
         !comment ||
@@ -359,6 +374,11 @@ export default {
       }
 
       reportingNonJsdoc = true;
+      if (reportedComments.has(comment)) {
+        return;
+      }
+
+      reportedComments.add(comment);
 
       const commentGroup = comment.type === 'Line' ?
         getPrecedingLineCommentGroup(/** @type {Token} */ (comment)) :
