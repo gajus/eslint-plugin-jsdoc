@@ -1392,6 +1392,28 @@ describe('`getJsdocProcessorPlugin`', () => {
     });
   });
 
+  it('processes an example of only backticks, which has no fence language', () => {
+    const filename = 'something.js';
+    const text = `
+    /**
+     * @example
+     * \`\`\`\`\`\`
+     */
+    function doSth () {}
+    `;
+    check({
+      filename,
+      result: [
+        text,
+        {
+          filename: 'something.md/*.js',
+          text: '\n``````',
+        },
+      ],
+      text,
+    });
+  });
+
   it('ignores language not present in default `allowedLanguagesToProcess`', () => {
     const options = {};
     const filename = 'something.js';
