@@ -75,6 +75,14 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @todo Later.
+ * @fixme Now.
+ */
+function quux () {}
+// "jsdoc/no-restricted-syntax": ["error"|"warn", {"contexts":[{"comment":"JsdocBlock:has(JsdocTag[tag=todo])","context":"any","message":"No todo"},{"comment":"JsdocBlock:has(JsdocTag[tag=fixme])","context":"any","message":"No fixme"},{"comment":"JsdocBlock:has(JsdocTag[tag=fixme])","context":"ClassDeclaration","message":"No fixme on a class"}]}]
+// Message: No todo
+
+/**
  *
  */
 function quux () {
