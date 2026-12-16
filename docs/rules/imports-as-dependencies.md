@@ -122,6 +122,16 @@ The following patterns are not considered problems:
 
 ````ts
 /**
+ * @type {import('eslint/../../
+ */
+let linter;
+
+/**
+ * @type {import('/abs/path/to/module.js').Thing}
+ */
+let thing;
+
+/**
  * @import {Config} from '#lib/config.js'
  */
 
