@@ -718,6 +718,70 @@ const getBasicUtils = (context, {
  */
 
 /**
+ * For a `comment` selector of the form `JsdocBlock:has(JsdocTag[tag=name]...)`
+ *   or `JsdocBlock:has(JsdocTag[tag=/regex/]...)` (and no `,`), a test of the
+ *   tag names a block must have to match it; `null` for any other selector.
+ * @type {Map<string, ((tagName: string) => boolean)|null>}
+ */
+const requiredTagTests = new Map();
+
+/**
+ * @param {string} selector
+ * @returns {((tagName: string) => boolean)|null}
+ */
+const getRequiredTagTest = (selector) => {
+  let test = requiredTagTests.get(selector);
+  if (test === undefined) {
+    const match = selector.includes(',') ?
+      null :
+      (/^JsdocBlock:has\(JsdocTag\[tag=(?:(?<name>\w+)|\/(?<pattern>[^\/]+)\/)\]/v).exec(selector);
+    if (match?.groups?.name) {
+      const {
+        name,
+      } = match.groups;
+      test = (tagName) => {
+        return tagName === name;
+      };
+    } else if (match?.groups?.pattern) {
+      // As esquery builds it, without flags
+      // eslint-disable-next-line require-unicode-regexp -- Same as esquery
+      const regex = new RegExp(match.groups.pattern);
+      test = (tagName) => {
+        return regex.test(tagName);
+      };
+    } else {
+      test = null;
+    }
+
+    requiredTagTests.set(selector, test);
+  }
+
+  return test;
+};
+
+/**
+ * A `comment` selector which needs a tag the block does not have cannot
+ *   match, so the block is not converted and matched (which rules such as
+ *   `require-next-type` otherwise do for every block).
+ * @param {import('@es-joy/jsdoccomment').CommentHandler} handler
+ * @returns {import('@es-joy/jsdoccomment').CommentHandler}
+ */
+const skipBlocksWithoutRequiredTag = (handler) => {
+  return (commentSelector, jsdoc) => {
+    const test = getRequiredTagTest(commentSelector);
+    if (test && !jsdoc.tags.some(({
+      tag,
+    }) => {
+      return test(tag);
+    })) {
+      return false;
+    }
+
+    return handler(commentSelector, jsdoc);
+  };
+};
+
+/**
  * Each node of a file (in the order ESLint visits them, without `Program`)
  *   with its JSDoc block, for each `minLines`/`maxLines`: found once per file
  *   for all the rules iterating all blocks.
@@ -2664,10 +2728,10 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
       }
 
       if (contexts) {
-        handler = commentHandler({
+        handler = skipBlocksWithoutRequiredTag(commentHandler({
           ...settings,
           mode: settings.mode === 'permissive' ? 'typescript' : settings.mode,
-        });
+        }));
       }
 
       const trackedJsdocs = new Set();
