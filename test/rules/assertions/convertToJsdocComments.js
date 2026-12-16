@@ -27,6 +27,20 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
     },
     {
+      code: '// Adds two numbers.\nfunction add (a, b) {}\nconst x = 1; // The x.\n',
+      errors: [
+        {
+          line: 1,
+          message: 'Line comments should be JSDoc-style.',
+        },
+        {
+          line: 3,
+          message: 'Line comments should be JSDoc-style.',
+        },
+      ],
+      output: '/**\n * Adds two numbers.\n */\nfunction add (a, b) {}\n/**\n * The x.\n */\nconst x = 1; \n',
+    },
+    {
       code: 'const a = 1; // The a\r\nconst b = 2;\r\n',
       errors: [
         {

@@ -469,6 +469,8 @@ export default {
       ...getContextObject(
         contextsBeforeAndAfter,
         (_info, _handler, node) => {
+          // Whether this node (not an earlier one) has a comment before it
+          reportingNonJsdoc = false;
           checkNonJsdoc({}, null, node);
           if (!reportingNonJsdoc) {
             checkNonJsdocAfter(node, contextsBeforeAndAfter);
