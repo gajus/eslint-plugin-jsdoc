@@ -41,11 +41,13 @@ export default iterateJsdoc(({
     const allowed = !allowNameRegex || allowNameRegex.test(tagName);
     const disallowed = disallowNameRegex && disallowNameRegex.test(tagName);
     const hasRegex = allowNameRegex || disallowNameRegex;
-    // A tag without a name, or one which cannot have a name (`@returns`, or
-    //   a `structuredTags` tag with `name: false`), has no name to match
+    // A tag which cannot have a name (`@returns`, or a `structuredTags` tag
+    //   with `name: false`) has no name to match, nor, unless its tag is
+    //   listed in `tags`, does a tag without a name
     if (hasRegex && (
-      (allowed && !disallowed) || !tagName ||
-      !utils.tagMightHaveNamePosition(tag.tag)
+      (allowed && !disallowed) ||
+      !utils.tagMightHaveNamePosition(tag.tag) ||
+      (!tagName && tags.includes('*'))
     )) {
       continue;
     }
