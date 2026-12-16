@@ -75,6 +75,13 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @type {string}
+ */
+let quux;
+// "jsdoc/no-restricted-syntax": ["error"|"warn", {"contexts":[{"comment":"JsdocBlock:has(JsdocTag[tag=see]), JsdocBlock:has(JsdocTag[tag=type])","context":"any","message":"A tag is restricted."}]}]
+// Message: A tag is restricted.
+
+/**
  *
  */
 function quux () {
