@@ -730,6 +730,77 @@ const getBasicUtils = (context, {
  * @param {string} indent
  * @returns {Utils}
  */
+/**
+ * Each node of a file (in the order ESLint visits them, without `Program`)
+ *   with its JSDoc block, for each `minLines`/`maxLines`: found once per file
+ *   for all the rules iterating all blocks.
+ * @type {WeakMap<object, Map<number, [
+ *   import('eslint').Rule.Node,
+ *   import('estree').Comment|null
+ * ][]>>}
+ */
+const nodeCommentsCache = new WeakMap();
+
+/**
+ * @param {import('eslint').SourceCode} sourceCode
+ * @param {Settings} settings
+ * @returns {[import('eslint').Rule.Node, import('estree').Comment|null][]}
+ */
+const getNodeComments = (sourceCode, settings) => {
+  let byLines = nodeCommentsCache.get(sourceCode);
+  if (!byLines) {
+    byLines = new Map();
+    nodeCommentsCache.set(sourceCode, byLines);
+  }
+
+  const key = (Number(settings.minLines) * 65_536) + Number(settings.maxLines);
+  let nodeComments = byLines.get(key);
+  if (!nodeComments) {
+    /** @type {[import('eslint').Rule.Node, import('estree').Comment|null][]} */
+    const list = [];
+    const {
+      visitorKeys,
+    } = sourceCode;
+
+    /**
+     * @param {import('eslint').Rule.Node} node
+     * @returns {void}
+     */
+    const walk = (node) => {
+      if (node.type !== 'Program') {
+        list.push([
+          node,
+          /** @type {import('estree').Comment|null} */ (
+            getJSDocComment(sourceCode, node, settings)
+          ),
+        ]);
+      }
+
+      for (const key of visitorKeys[node.type] ?? []) {
+        const value = /** @type {Record<string, unknown>} */ (
+          /** @type {unknown} */ (node)
+        )[key];
+        const children = Array.isArray(value) ? value : [
+          value,
+        ];
+        for (const child of children) {
+          if (child && typeof child.type === 'string') {
+            walk(child);
+          }
+        }
+      }
+    };
+
+    walk(/** @type {import('eslint').Rule.Node} */ (
+      /** @type {unknown} */ (sourceCode.ast)
+    ));
+    nodeComments = list;
+    byLines.set(key, nodeComments);
+  }
+
+  return nodeComments;
+};
+
 const getUtils = (
   node,
   jsdoc,
@@ -2603,56 +2674,65 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
       const heldJsdocs = new Map();
       const state = {};
 
-      return {
-        /**
-         * @param {import('eslint').Rule.Node} node
-         * @returns {void}
-         */
-        '*:not(Program)' (node) {
-          const commentNode = getJSDocComment(
-            sourceCode, node, /** @type {Settings} */ (settings),
-          );
-
-          // Check the block with the function it documents, as the default
-          //   contexts do, not with the node holding it
-          if (heldJsdocs.has(commentNode) && defaultFunctionTypes.has(node.type)) {
-            heldJsdocs.delete(commentNode);
-            callIterator(context, node, [
-              /** @type {import('estree').Comment} */
-              (commentNode),
-            ], /** @type {StateObject} */ (state));
-            return;
-          }
-
-          if (!ruleConfig.noTracking && trackedJsdocs.has(commentNode)) {
-            return;
-          }
-
-          if (!commentNode) {
-            if (ruleConfig.nonComment) {
-              const ste = /** @type {StateObject} */ (state);
-              ruleConfig.nonComment({
-                node,
-                state: ste,
-              });
-            }
-
-            return;
-          }
-
-          trackedJsdocs.add(commentNode);
-          if (
-            ruleConfig.contextDefaults && !ruleConfig.noTracking &&
-            !defaultFunctionTypes.has(node.type)
-          ) {
-            heldJsdocs.set(commentNode, node);
-            return;
-          }
-
+      /**
+       * @param {import('eslint').Rule.Node} node
+       * @param {import('estree').Comment|null} commentNode
+       * @returns {void}
+       */
+      const visitNode = (node, commentNode) => {
+        // Check the block with the function it documents, as the default
+        //   contexts do, not with the node holding it
+        if (heldJsdocs.has(commentNode) && defaultFunctionTypes.has(node.type)) {
+          heldJsdocs.delete(commentNode);
           callIterator(context, node, [
             /** @type {import('estree').Comment} */
             (commentNode),
           ], /** @type {StateObject} */ (state));
+          return;
+        }
+
+        if (!ruleConfig.noTracking && trackedJsdocs.has(commentNode)) {
+          return;
+        }
+
+        if (!commentNode) {
+          if (ruleConfig.nonComment) {
+            const ste = /** @type {StateObject} */ (state);
+            ruleConfig.nonComment({
+              node,
+              state: ste,
+            });
+          }
+
+          return;
+        }
+
+        trackedJsdocs.add(commentNode);
+        if (
+          ruleConfig.contextDefaults && !ruleConfig.noTracking &&
+          !defaultFunctionTypes.has(node.type)
+        ) {
+          heldJsdocs.set(commentNode, node);
+          return;
+        }
+
+        callIterator(context, node, [
+          /** @type {import('estree').Comment} */
+          (commentNode),
+        ], /** @type {StateObject} */ (state));
+      };
+
+      return {
+        // Every node with its block, from one walk shared by the rules
+        //   iterating all blocks, instead of each rule visiting every node
+        //   and looking up its block
+        Program () {
+          for (const [
+            node,
+            commentNode,
+          ] of getNodeComments(sourceCode, /** @type {Settings} */ (settings))) {
+            visitNode(node, commentNode);
+          }
         },
         'Program:exit' () {
           for (const [
