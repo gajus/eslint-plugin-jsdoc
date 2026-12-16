@@ -812,6 +812,13 @@ const getNodeComments = (sourceCode, settings) => {
     const {
       visitorKeys,
     } = sourceCode;
+    // As `getJSDocComment` recognizes a block (comments are in order)
+    const firstBlock = sourceCode.getAllComments().find((comment) => {
+      return comment.type === 'Block' && (/^\*\s/v).test(comment.value);
+    });
+    const firstBlockEnd = firstBlock ?
+      /** @type {[number, number]} */ (firstBlock.range)[1] :
+      Number.POSITIVE_INFINITY;
 
     /**
      * @param {import('eslint').Rule.Node} node
@@ -821,9 +828,13 @@ const getNodeComments = (sourceCode, settings) => {
       if (node.type !== 'Program') {
         list.push([
           node,
-          /** @type {import('estree').Comment|null} */ (
-            getJSDocComment(sourceCode, node, settings)
-          ),
+          // A block documents a node (or an ancestor) after it, so a node
+          //   starting before the first block ends has none
+          /** @type {[number, number]} */ (node.range)[0] < firstBlockEnd ?
+            null :
+            /** @type {import('estree').Comment|null} */ (
+              getJSDocComment(sourceCode, node, settings)
+            ),
         ]);
       }
 
