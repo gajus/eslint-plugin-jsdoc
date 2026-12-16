@@ -122,6 +122,15 @@ The following patterns are not considered problems:
 
 ````ts
 /**
+ * @import {Config} from '#lib/config.js'
+ */
+
+/**
+ * @type {import('#lib/config.js').Config}
+ */
+let config;
+
+/**
  * @type {typeof import('globals').browser}
  */
 
