@@ -784,12 +784,12 @@ const skipBlocksWithoutRequiredTag = (handler) => {
 
 /**
  * Each node of a file (in the order ESLint visits them, without `Program`)
- *   with its JSDoc block, for each `minLines`/`maxLines`: found once per file
- *   for all the rules iterating all blocks.
- * @type {WeakMap<object, Map<number, [
+ *   with its JSDoc block, for each `minLines` and `maxLines`: found once per
+ *   file for all the rules iterating all blocks.
+ * @type {WeakMap<object, Map<number, Map<number, [
  *   import('eslint').Rule.Node,
  *   import('estree').Comment|null
- * ][]>>}
+ * ][]>>>}
  */
 const nodeCommentsCache = new WeakMap();
 
@@ -812,14 +812,19 @@ const getFallbackKeys = (node) => {
  * @returns {[import('eslint').Rule.Node, import('estree').Comment|null][]}
  */
 const getNodeComments = (sourceCode, settings) => {
-  let byLines = nodeCommentsCache.get(sourceCode);
-  if (!byLines) {
-    byLines = new Map();
-    nodeCommentsCache.set(sourceCode, byLines);
+  let byMinLines = nodeCommentsCache.get(sourceCode);
+  if (!byMinLines) {
+    byMinLines = new Map();
+    nodeCommentsCache.set(sourceCode, byMinLines);
   }
 
-  const key = (Number(settings.minLines) * 65_536) + Number(settings.maxLines);
-  let nodeComments = byLines.get(key);
+  let byMaxLines = byMinLines.get(settings.minLines);
+  if (!byMaxLines) {
+    byMaxLines = new Map();
+    byMinLines.set(settings.minLines, byMaxLines);
+  }
+
+  let nodeComments = byMaxLines.get(settings.maxLines);
   if (!nodeComments) {
     /** @type {[import('eslint').Rule.Node, import('estree').Comment|null][]} */
     const list = [];
@@ -834,11 +839,17 @@ const getNodeComments = (sourceCode, settings) => {
       /** @type {[number, number]} */ (firstBlock.range)[1] :
       Number.POSITIVE_INFINITY;
 
-    /**
-     * @param {import('eslint').Rule.Node} node
-     * @returns {void}
-     */
-    const walk = (node) => {
+    // A stack, not a recursion, so that a deep AST cannot overflow the call
+    //   stack; the children are pushed last first, so that they come out in
+    //   ESLint's order
+    /** @type {import('eslint').Rule.Node[]} */
+    const stack = [
+      /** @type {import('eslint').Rule.Node} */ (
+        /** @type {unknown} */ (sourceCode.ast)
+      ),
+    ];
+    while (stack.length) {
+      const node = /** @type {import('eslint').Rule.Node} */ (stack.pop());
       if (node.type !== 'Program') {
         list.push([
           node,
@@ -852,26 +863,28 @@ const getNodeComments = (sourceCode, settings) => {
         ]);
       }
 
+      /** @type {import('eslint').Rule.Node[]} */
+      const children = [];
       for (const visitorKey of visitorKeys[node.type] ?? getFallbackKeys(node)) {
         const value = /** @type {Record<string, unknown>} */ (
           /** @type {unknown} */ (node)
         )[visitorKey];
-        const children = Array.isArray(value) ? value : [
+        for (const child of Array.isArray(value) ? value : [
           value,
-        ];
-        for (const child of children) {
+        ]) {
           if (child && typeof child.type === 'string') {
-            walk(child);
+            children.push(child);
           }
         }
       }
-    };
 
-    walk(/** @type {import('eslint').Rule.Node} */ (
-      /** @type {unknown} */ (sourceCode.ast)
-    ));
+      for (let idx = children.length - 1; idx >= 0; idx--) {
+        stack.push(children[idx]);
+      }
+    }
+
     nodeComments = list;
-    byLines.set(key, nodeComments);
+    byMaxLines.set(settings.maxLines, nodeComments);
   }
 
   return nodeComments;
