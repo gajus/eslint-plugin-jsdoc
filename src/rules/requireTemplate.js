@@ -1,12 +1,10 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   parse as parseType,
   traverse,
   tryParse as tryParseType,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
 
 export default iterateJsdoc(({
   context,
@@ -132,10 +130,10 @@ export default iterateJsdoc(({
     try {
       parsedType = mode === 'permissive' ?
         tryParseType(/** @type {string} */ (potentialTag.type), undefined, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         }) :
         parseType(/** @type {string} */ (potentialTag.type), mode, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         });
     } catch {
       return;

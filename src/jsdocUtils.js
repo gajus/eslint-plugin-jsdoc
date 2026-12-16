@@ -4,6 +4,7 @@ import {
   jsdocTags,
   typeScriptTags,
 } from './tagNames.js';
+import computedPropertyParser from './utils/computedPropertyParser.js';
 import WarnSettings from './WarnSettings.js';
 import {
   generate,
@@ -14,9 +15,6 @@ import {
   stringify,
   tryParse,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
 
 /**
  * The types that failed to parse, for each mode: rules parse the same types,
@@ -49,10 +47,10 @@ const parseTypeIfValid = (type, mode) => {
   try {
     return mode === 'permissive' ?
       tryParse(type, undefined, {
-        computedPropertyParser: espree,
+        computedPropertyParser,
       }) :
       parse(type, mode, {
-        computedPropertyParser: espree,
+        computedPropertyParser,
       });
   } catch {
     if (failed.size >= maxFailedTypes) {
@@ -1063,7 +1061,7 @@ const mayBeUndefinedTypeTag = (tag, mode) => {
         mode,
       ],
       {
-        computedPropertyParser: espree,
+        computedPropertyParser,
       },
     );
   } catch {

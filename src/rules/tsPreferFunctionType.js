@@ -2,13 +2,11 @@ import iterateJsdoc from '../iterateJsdoc.js';
 import {
   rewireByParsedType,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   parse as parseType,
   traverse,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
 
 /**
  * Parents within which a function type needs no parentheses.
@@ -45,7 +43,7 @@ export default iterateJsdoc(({
         /** @type {string} */ (potentialType),
         'typescript',
         {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         },
       );
     } catch {

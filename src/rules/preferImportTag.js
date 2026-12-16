@@ -4,6 +4,7 @@ import iterateJsdoc, {
 import {
   rewireByParsedType,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   generate,
 } from '@es-joy/escodegen';
@@ -19,9 +20,6 @@ import {
 import {
   Linter,
 } from 'eslint';
-import {
-  parse as espree,
-} from 'espree';
 import {
   parseImportsExports,
 } from 'parse-imports-exports';
@@ -83,7 +81,7 @@ const getFileComments = (sourceCode, mode) => {
             jsdocTypePrattParserArgs: {
               // Pass it for parity, but probably not needed
               //   with the typedefs and import statements below
-              computedPropertyParser: espree,
+              computedPropertyParser,
             },
           },
         );
@@ -362,10 +360,10 @@ export default iterateJsdoc(({
     try {
       parsedType = mode === 'permissive' ?
         tryParseType(/** @type {string} */ (potentialType), undefined, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         }) :
         parseType(/** @type {string} */ (potentialType), mode, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         });
     } catch {
       return;
