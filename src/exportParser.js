@@ -517,10 +517,16 @@ const isExportOfNames = (node) => {
       );
     }
 
-    case /** @type {string} */ ('TSExportAssignment'):
-      return /** @type {import('@typescript-eslint/types').TSESTree.TSExportAssignment} */ (
+    case /** @type {string} */ ('TSExportAssignment'): {
+      // `export = foo` or `export = {foo, bar}`
+      const {
+        expression,
+      } = /** @type {import('@typescript-eslint/types').TSESTree.TSExportAssignment} */ (
         /** @type {unknown} */ (node)
-      ).expression.type === 'Identifier';
+      );
+      return expression.type === 'Identifier' ||
+        expression.type === 'ObjectExpression';
+    }
 
     default:
       return false;
