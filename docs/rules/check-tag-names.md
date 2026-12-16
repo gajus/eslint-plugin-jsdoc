@@ -775,6 +775,7 @@ function quux (foo) {}
  * @alpha
  * @beta
  * @decorator
+ * @defaultValue
  * @eventProperty
  * @experimental
  * @packageDocumentation
@@ -1050,6 +1051,15 @@ function quux () {}
 The following patterns are not considered problems:
 
 ````ts
+interface ClientOptions {
+  /**
+   * The timeout in ms.
+   * @defaultValue 1000
+   */
+  timeout?: number;
+}
+// Settings: {"jsdoc":{"mode":"typescript"}}
+
 /** @default 0 */
 let a;
 // "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
@@ -1297,6 +1307,7 @@ function quux (foo) {}
  * @alpha
  * @beta
  * @decorator
+ * @defaultValue
  * @eventProperty
  * @experimental
  * @packageDocumentation

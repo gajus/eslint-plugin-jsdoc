@@ -7,6 +7,45 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param m The message.
+         */
+        const echo = (m: string): string => m;
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @returns declaration.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        /**
+         * @param id The id.
+         */
+        const save = async (id: string): Promise<void> => db.save(id);
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @returns declaration.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          forceReturnsWithAsync: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          * Does it.
          * @param val The value.
          */
@@ -2386,6 +2425,39 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @param m The message.
+         */
+        const log = (m: string): void => console.log(m);
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        /**
+         * @param id The id.
+         */
+        const save = async (id: string): Promise<void> => db.save(id);
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        /**
+         * @param m The message.
+         */
+        const fail = (m: string): never => panic(m);
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
     {
       code: `
         export interface Shape {
