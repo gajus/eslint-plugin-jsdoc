@@ -14,11 +14,9 @@ import {
   tryParse as tryParseType,
 } from '@es-joy/jsdoccomment';
 import {
-  parse as espree,
-} from 'espree';
-import {
   parseImportsExports,
 } from 'parse-imports-exports';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 const extraTypes = [
   'null', 'undefined', 'void', 'string', 'boolean', 'object',
@@ -357,10 +355,10 @@ export default iterateJsdoc(({
         return {
           parsedType: mode === 'permissive' ?
             tryParseType(/** @type {string} */ (potentialType), undefined, {
-              computedPropertyParser: espree,
+              computedPropertyParser,
             }) :
             parseType(/** @type {string} */ (potentialType), mode, {
-              computedPropertyParser: espree,
+              computedPropertyParser,
             }),
           tag,
         };

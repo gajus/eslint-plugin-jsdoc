@@ -13,9 +13,6 @@ import {
   stringify,
   tryParse,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
 
 /**
  * @typedef {number} Integer
@@ -1024,7 +1021,7 @@ const mayBeUndefinedTypeTag = (tag, mode) => {
         mode,
       ],
       {
-        computedPropertyParser: espree,
+        computedPropertyParser,
       },
     );
   } catch {
@@ -2471,3 +2468,4 @@ export {
   hasReturnValue,
   hasValueOrExecutorHasNonEmptyResolveValue,
 } from './utils/hasReturnValue.js';
+import computedPropertyParser from './utils/computedPropertyParser.js';

@@ -11,9 +11,7 @@ import {
   traverse,
   tryParse,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
+import computedPropertyParser from './utils/computedPropertyParser.js';
 
 /**
  * Adjusts the parent type node `meta` for generic matches (or type node
@@ -406,10 +404,10 @@ export const buildRejectOrPreferRuleDefinition = ({
         try {
           typeAst = mode === 'permissive' ?
             tryParse(jsdocTag.type, undefined, {
-              computedPropertyParser: espree,
+              computedPropertyParser,
             }) :
             parse(jsdocTag.type, mode, {
-              computedPropertyParser: espree,
+              computedPropertyParser,
             });
         } catch {
           continue;

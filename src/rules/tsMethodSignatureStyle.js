@@ -6,9 +6,7 @@ import {
   parse as parseType,
   traverse,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 export default iterateJsdoc(({
   context,
@@ -32,7 +30,7 @@ export default iterateJsdoc(({
         /** @type {string} */ (potentialType),
         'typescript',
         {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         },
       );
     } catch {

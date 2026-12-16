@@ -6,9 +6,6 @@ import {
 } from '@es-joy/jsdoccomment';
 import * as resolve from '@es-joy/resolve.exports';
 import {
-  parse as espree,
-} from 'espree';
-import {
   existsSync,
   readFileSync,
 } from 'node:fs';
@@ -21,6 +18,7 @@ import {
 import {
   parseImportsExports,
 } from 'parse-imports-exports';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 /**
  * @typedef {'dependencies'|'devDependencies'|'peerDependencies'} DependencyField
@@ -262,10 +260,10 @@ export default iterateJsdoc(({
     try {
       typeAst = mode === 'permissive' ?
         tryParse(tag.type, undefined, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         }) :
         parse(tag.type, mode, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         });
     } catch {
       continue;

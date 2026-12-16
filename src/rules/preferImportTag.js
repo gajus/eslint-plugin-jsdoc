@@ -20,13 +20,11 @@ import {
   Linter,
 } from 'eslint';
 import {
-  parse as espree,
-} from 'espree';
-import {
   parseImportsExports,
 } from 'parse-imports-exports';
 import semver from 'semver';
 import toValidIdentifier from 'to-valid-identifier';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 // Scope definitions that give a name a type meaning (or, for an import, any
 //   meaning), as the type-only names of `@import` have
@@ -71,7 +69,7 @@ export default iterateJsdoc(({
           jsdocTypePrattParserArgs: {
             // Pass it for parity, but probably not needed
             //   with the typedefs and import statements below
-            computedPropertyParser: espree,
+            computedPropertyParser,
           },
         },
       );
@@ -314,10 +312,10 @@ export default iterateJsdoc(({
     try {
       parsedType = mode === 'permissive' ?
         tryParseType(/** @type {string} */ (potentialType), undefined, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         }) :
         parseType(/** @type {string} */ (potentialType), mode, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         });
     } catch {
       return;

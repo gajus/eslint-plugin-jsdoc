@@ -3,9 +3,7 @@ import iterateJsdoc from '../iterateJsdoc.js';
 import {
   tryParse as tryParseType,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 /**
  * Whether the type is `void` or `undefined`, a union of these, or a `Promise`
@@ -64,7 +62,7 @@ export default iterateJsdoc(({
     let parsedType;
     try {
       parsedType = tryParseType(jsdocTag.type, undefined, {
-        computedPropertyParser: espree,
+        computedPropertyParser,
       });
     } catch {
       // No type, or one that does not parse

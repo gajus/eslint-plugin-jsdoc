@@ -12,9 +12,7 @@ import {
   traverse,
   tryParse as tryParseType,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 const digitRegex = (/^(\d+(\.\d*)?|\.\d+)([eE][\-+]?\d+)?$/v);
 
@@ -90,10 +88,10 @@ export default iterateJsdoc(({
     try {
       parsedType = mode === 'permissive' ?
         tryParseType(/** @type {string} */ (potentialType), undefined, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         }) :
         parseType(/** @type {string} */ (potentialType), mode, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         });
     } catch {
       return;
