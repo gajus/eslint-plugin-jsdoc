@@ -418,6 +418,14 @@ const createRecommendedTsDocRuleset = (warnOrError, flatName) => {
 
   return {
     ...ruleset,
+    // TSDoc names the type parameter tag `@typeParam`, not `@template`
+    settings: {
+      jsdoc: {
+        tagNamePreference: {
+          template: 'typeParam',
+        },
+      },
+    },
     rules: {
       ...ruleset.rules,
       /* eslint-disable @stylistic/indent -- Extra indent to avoid use by auto-rule-editing */

@@ -13,6 +13,9 @@ import {
   expect,
 } from 'chai';
 import {
+  Linter,
+} from 'eslint';
+import {
   defineConfig,
 } from 'eslint/config';
 import {
@@ -871,5 +874,29 @@ describe('runRuleTests', () => {
         ruleName: 'require-description',
       });
     }).to.throw('Rule, `require-description`, missing line numbers in errors: 1');
+  });
+});
+
+describe('`flat/recommended-tsdoc`', () => {
+  it('keeps the TSDoc `@typeParam` tag', () => {
+    const messages = new Linter().verify(`
+/**
+ * Wraps a value.
+ * @typeParam T - The type of the value.
+ * @param value - The value.
+ * @returns The box.
+ */
+export function box<T>(value: T): {value: T} {
+  return {value};
+}
+`, [
+      configs['flat/recommended-tsdoc'],
+      {
+        languageOptions: {
+          parser: typescriptEslintParser,
+        },
+      },
+    ], 'file.ts');
+    expect(messages).to.deep.equal([]);
   });
 });
