@@ -9,6 +9,39 @@ const startPunctuators = new Set([
   '(', '=', '[', '{',
 ]);
 
+/**
+ * A comment that applies to the line after it, such as
+ *   `// eslint-disable-next-line` or `// @ts-expect-error`
+ */
+const nextLineDirective = /^\s*(?:(?:eslint|oxlint)-disable-next-line|@ts-(?:expect-error|ignore)|(?:istanbul|c8|v8) ignore next|prettier-ignore|biome-ignore|deno-lint-ignore)(?:\s|$)/v;
+
+/**
+ * The directive comments on the lines right above the block apply to it, so
+ *   the lines are counted, and added, above them: removes them from the end
+ *   of `tokensBefore` and gives the first of them (or the block)
+ * @param {{loc?: import('eslint').AST.SourceLocation|null}} jsdocNode
+ * @param {(import('eslint').AST.Token|import('estree').Comment)[]} tokensBefore
+ * @returns {{loc?: import('eslint').AST.SourceLocation|null}}
+ */
+const skipDirectivesBefore = (jsdocNode, tokensBefore) => {
+  let blockStart = jsdocNode;
+  let tokenBefore = tokensBefore.at(-1);
+  while (
+    tokenBefore &&
+    (tokenBefore.type === 'Line' || tokenBefore.type === 'Block') &&
+    nextLineDirective.test(tokenBefore.value) &&
+    /** @type {number} */ (blockStart.loc?.start?.line) -
+    /** @type {number} */ (tokenBefore.loc?.end?.line) === 1 &&
+    tokensBefore.at(-2)?.loc?.end?.line !== tokenBefore.loc?.start?.line
+  ) {
+    blockStart = tokenBefore;
+    tokensBefore.pop();
+    tokenBefore = tokensBefore.at(-1);
+  }
+
+  return blockStart;
+};
+
 export default iterateJsdoc(({
   context,
   jsdocNode,
@@ -33,7 +66,9 @@ export default iterateJsdoc(({
   const tokensBefore = sourceCode.getTokensBefore(jsdocNode, {
     includeComments: true,
   });
+  const blockStart = skipDirectivesBefore(jsdocNode, tokensBefore);
   const tokenBefore = tokensBefore.at(-1);
+
   if (
     !tokenBefore || (
       tokenBefore.type === 'Punctuator' &&
@@ -46,9 +81,9 @@ export default iterateJsdoc(({
 
   if (tokenBefore.loc?.end?.line + lines >=
   /** @type {number} */
-      (jsdocNode.loc?.start?.line)
+      (blockStart.loc?.start?.line)
   ) {
-    const startLine = jsdocNode.loc?.start?.line;
+    const startLine = blockStart.loc?.start?.line;
     const sameLine = tokenBefore.loc?.end?.line === startLine;
 
     if (sameLine && ignoreSameLine) {

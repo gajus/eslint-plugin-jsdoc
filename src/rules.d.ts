@@ -477,6 +477,9 @@ export interface Rules {
            *
            * Defaults to `['@ts-', '@license', '@license-end', 'istanbul ', 'c8 ', 'v8 ', 'eslint', 'prettier-', 'global ', 'globals ', 'exported ']`.
            *
+           * A prefix ending in a space also matches a tab, a line break or the end of
+           * the comment (so `/* global` on its own line is allowed).
+           *
            * Supplying your own value overrides the defaults.
            */
           allowedPrefixes?: string[];
