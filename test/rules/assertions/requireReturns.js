@@ -2423,6 +2423,31 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * Example:
+         *
+         * \`\`\`
+         * quux(1);
+         */
+        function quux (foo) {
+          return foo;
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @returns declaration.',
+        },
+      ],
+      options: [
+        {
+          enableFixer: true,
+        },
+      ],
+      output: null,
+    },
   ],
   valid: [
     {

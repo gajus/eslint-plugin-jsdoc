@@ -266,6 +266,14 @@ function quux (foo) {}
  * @param foo */
 function quux (foo) {}
 // Message: Missing JSDoc @example declaration.
+
+/**
+ * @param foo
+ * ```
+ * quux(foo);
+ */
+function quux (foo) {}
+// Message: Missing JSDoc @example declaration.
 ````
 
 
