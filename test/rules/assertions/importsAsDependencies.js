@@ -176,6 +176,14 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @type {import('eslint/../../\u2028/..').ESLint}
+         */
+        let linter;
+      `,
+    },
+    {
+      code: `
+        /**
          * @import {Config} from '#lib/config.js'
          */
 
