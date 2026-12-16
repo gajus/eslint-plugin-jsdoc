@@ -2185,9 +2185,8 @@ const getSettings = (context) => {
   };
   /* eslint-enable perfectionist/sort-objects */
 
-  jsdocUtils.setTagStructure(settings.mode);
   try {
-    jsdocUtils.overrideTagStructure(settings.structuredTags);
+    jsdocUtils.setTagStructure(settings.mode, settings.structuredTags);
   } catch (error) {
     context.report({
       loc: {
