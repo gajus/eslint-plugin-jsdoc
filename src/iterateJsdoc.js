@@ -776,6 +776,7 @@ const getNodeComments = (sourceCode, settings) => {
         ]);
       }
 
+      /* c8 ignore next -- Guard: a node type without visitor keys */
       for (const key of visitorKeys[node.type] ?? []) {
         const value = /** @type {Record<string, unknown>} */ (
           /** @type {unknown} */ (node)
@@ -2748,6 +2749,7 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
         //   iterating all blocks, instead of each rule visiting every node
         //   and looking up its block
         Program () {
+          /* c8 ignore next 3 -- ESLint < 8.38 */
           if (nodeHandlers['*:not(Program)']) {
             return;
           }

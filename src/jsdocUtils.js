@@ -47,7 +47,7 @@ const tagStructureCache = new Map();
 /**
  * @param {ParserMode} mode
  * @param {import('./iterateJsdoc.js').StructuredTags|undefined} structuredTags
- * @param {(tagStruct: import('./getDefaultTagStructureForMode.js').TagStructure) => void} [onBuild]
+ * @param {(tagStruct: import('./getDefaultTagStructureForMode.js').TagStructure) => void} onBuild
  *   Gets the new table before the settings are applied (they may throw)
  * @returns {import('./getDefaultTagStructureForMode.js').TagStructure}
  */
@@ -69,8 +69,9 @@ const getCachedTagStructure = (mode, structuredTags, onBuild) => {
   }
 
   const tagStruct = getDefaultTagStructureForMode(mode);
-  onBuild?.(tagStruct);
+  onBuild(tagStruct);
   // A setting that throws is not cached, so it is reported every time
+  /* c8 ignore next -- Guard: the settings always give an object */
   overrideTagStructure(structuredTags ?? {}, tagStruct);
   if (plain) {
     entry.plain = tagStruct;
