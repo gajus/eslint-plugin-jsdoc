@@ -241,6 +241,32 @@ Defaults to `true`.
 The following patterns are considered problems:
 
 ````ts
+const a = 1; // @ts-ignore
+function quux () {}
+// Message: Missing JSDoc comment.
+
+// eslint-disable-next-line no-unused-vars
+function quux () {}
+// Message: Missing JSDoc comment.
+
+// @ts-expect-error -- Not typed yet
+export function quux () {}
+// Message: Missing JSDoc comment.
+
+/* c8 ignore next */
+// @ts-ignore
+function quux () {}
+// Message: Missing JSDoc comment.
+
+// A note
+function quux () {}
+// Message: Missing JSDoc comment.
+
+// eslint-disable-next-line no-unused-vars
+
+function quux () {}
+// Message: Missing JSDoc comment.
+
 export interface Shape {
   get area (): number;
 }
