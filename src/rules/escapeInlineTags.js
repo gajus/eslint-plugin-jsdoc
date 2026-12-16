@@ -375,14 +375,29 @@ export default iterateJsdoc(({
           // Only the text of the description lines changes, so the lines keep
           //   their indentation; the text may also be on the `/**` or `*/`
           //   line
-          for (const {
-            tokens,
-          } of jsdoc.source) {
-            if (tokens.tag) {
+          const descriptionLines = [];
+          for (const line of jsdoc.source) {
+            if (line.tokens.tag) {
               break;
             }
 
-            tokens.description = escapeInlineTag(tokens.description);
+            descriptionLines.push(line);
+          }
+
+          // Escaped as a whole, as the tags are, so that a fence or a code
+          //   span over several lines is seen as one
+          const escapedLines = escapeInlineTag(descriptionLines.map(({
+            tokens,
+          }) => {
+            return tokens.description;
+          }).join('\n')).split('\n');
+          for (const [
+            lineIdx,
+            {
+              tokens,
+            },
+          ] of descriptionLines.entries()) {
+            tokens.description = escapedLines[lineIdx];
           }
         } :
         null,
