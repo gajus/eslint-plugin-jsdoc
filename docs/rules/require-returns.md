@@ -147,6 +147,19 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @param m The message.
+ */
+const echo = (m: string): string => m;
+// Message: Missing JSDoc @returns declaration.
+
+/**
+ * @param id The id.
+ */
+const save = async (id: string): Promise<void> => db.save(id);
+// "jsdoc/require-returns": ["error"|"warn", {"forceReturnsWithAsync":true}]
+// Message: Missing JSDoc @returns declaration.
+
+/**
  * Does it.
  * @param val The value.
  */
@@ -957,6 +970,21 @@ function one () {
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @param m The message.
+ */
+const log = (m: string): void => console.log(m);
+
+/**
+ * @param id The id.
+ */
+const save = async (id: string): Promise<void> => db.save(id);
+
+/**
+ * @param m The message.
+ */
+const fail = (m: string): never => panic(m);
+
 export interface Shape {
   /** The area. */
   get area (): number;

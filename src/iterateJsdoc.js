@@ -2,6 +2,7 @@ import * as jsdocUtils from './jsdocUtils.js';
 import {
   commentHandler,
   getJSDocComment,
+  getReducedASTNode,
   parseComment,
 } from '@es-joy/jsdoccomment';
 import {
@@ -2413,6 +2414,49 @@ const defaultFunctionTypes = new Set([
 ]);
 
 /**
+ * Whether a `contexts` selector matches the node a block documents, or one of
+ *   the nodes holding it up to the one the block is attached to (such as the
+ *   `MethodDefinition` or export of a function), as when each selector is
+ *   visited on its own. The ancestry is passed for `A > B` and `A B`.
+ * @param {Node} node
+ * @param {string} selector
+ * @param {import('eslint').SourceCode} sourceCode
+ * @returns {boolean}
+ */
+const matchesContext = (node, selector, sourceCode) => {
+  const parsedSelector = esquery.parse(selector);
+  const attachedNode = getReducedASTNode(node, sourceCode);
+  /** @type {Node|null} */
+  let current = node;
+  while (current) {
+    /** @type {Node[]} */
+    const ancestry = [];
+    for (let ancestor = current.parent; ancestor; ancestor = ancestor.parent) {
+      ancestry.push(ancestor);
+    }
+
+    if (esquery.matches(
+      /** @type {import('estree').Node} */ (current),
+      parsedSelector,
+      /** @type {import('estree').Node[]} */ (ancestry),
+      {
+        visitorKeys: sourceCode.visitorKeys,
+      },
+    )) {
+      return true;
+    }
+
+    if (current === attachedNode) {
+      break;
+    }
+
+    current = current.parent;
+  }
+
+  return false;
+};
+
+/**
  * Create an eslint rule that iterates over all JSDocs, regardless of whether
  * they are attached to a function-like node.
  * @param {JsdocVisitor} iterator
@@ -2542,13 +2586,10 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
         lastIndex = idx;
 
         // An entry for another kind of node does not apply to this block
-        if (ctxtContext !== 'any' && (!node || !esquery.matches(
+        if (ctxtContext !== 'any' && (!node || !matchesContext(
           /** @type {Node} */ (node),
-          esquery.parse(/** @type {string} */ (ctxtContext)),
-          undefined,
-          {
-            visitorKeys: sourceCode.visitorKeys,
-          },
+          /** @type {string} */ (ctxtContext),
+          sourceCode,
         ))) {
           return true;
         }
