@@ -741,7 +741,7 @@ export default {
             (commentBefore.type !== 'Line' && commentBefore.type !== 'Block') ||
             !nextLineDirective.test(commentBefore.value) ||
             /** @type {import('eslint').AST.SourceLocation} */ (target.loc).start.line -
-              /** @type {import('eslint').AST.SourceLocation} */ (commentBefore.loc).end.line !== 1 ||
+            /** @type {import('eslint').AST.SourceLocation} */ (commentBefore.loc).end.line !== 1 ||
             sourceCode.getTokenBefore(commentBefore, {
               includeComments: true,
             })?.loc.end.line === /** @type {import('eslint').AST.SourceLocation} */ (
