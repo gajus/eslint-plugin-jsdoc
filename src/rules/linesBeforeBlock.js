@@ -1,4 +1,7 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import {
+  usesCrlf,
+} from '../jsdocUtils.js';
 
 /**
  * Punctuators that begin a logical group should not require a line before it skipped. Specifically
@@ -85,7 +88,7 @@ export default iterateJsdoc(({
         }
       }
 
-      const lineBreak = sourceCode.text.includes('\r\n') ? '\r\n' : '\n';
+      const lineBreak = usesCrlf(sourceCode) ? '\r\n' : '\n';
 
       return fixer.insertTextAfter(
         /** @type {import('eslint').AST.Token} */

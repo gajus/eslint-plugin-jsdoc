@@ -1921,6 +1921,51 @@ const getTagsByType = (context, mode, tags) => {
 };
 
 /**
+ * Whether a file uses CRLF line breaks, found once per file: rules ask for
+ *   every block, and searching the whole text each time takes quadratic time
+ *   in the size of the file.
+ * @type {WeakMap<object, boolean>}
+ */
+const crlfByFile = new WeakMap();
+
+/**
+ * @param {import('eslint').SourceCode|{text: string}} sourceCode
+ * @returns {boolean}
+ */
+const usesCrlf = (sourceCode) => {
+  let crlf = crlfByFile.get(sourceCode);
+  if (crlf === undefined) {
+    crlf = sourceCode.text.includes('\r\n');
+    crlfByFile.set(sourceCode, crlf);
+  }
+
+  return crlf;
+};
+
+/**
+ * The position of the line break (its `\r` when `withCr` and it is `\r\n`)
+ *   right before `start` when only spaces and tabs are between them, else
+ *   -1. Same as `text.slice(0, start).search(/\r?\n[ \t]*$/v)` (or without
+ *   `\r?`), without copying the text before `start`.
+ * @param {string} text
+ * @param {number} start
+ * @param {boolean} withCr
+ * @returns {number}
+ */
+const getLineBreakBefore = (text, start, withCr) => {
+  let pos = start;
+  while (pos > 0 && (text[pos - 1] === ' ' || text[pos - 1] === '\t')) {
+    pos--;
+  }
+
+  if (text[pos - 1] !== '\n') {
+    return -1;
+  }
+
+  return withCr && text[pos - 2] === '\r' ? pos - 2 : pos - 1;
+};
+
+/**
  * @param {import('eslint').SourceCode|{
  *   text: string
  * }} sourceCode
@@ -2421,6 +2466,7 @@ export {
   getDocumentNamepathDefiningTags,
   getFunctionParameterNames,
   getIndent,
+  getLineBreakBefore,
   getInlineTags,
   getJSDocCommentBlocks,
   getJsdocTagsDeep,
@@ -2463,6 +2509,7 @@ export {
   tagMissingRequiredTypeOrNamepath,
   tagMustHaveNamePosition,
   tagMustHaveTypePosition,
+  usesCrlf,
 };
 export {
   hasReturnValue,

@@ -841,9 +841,9 @@ const getUtils = (
 
         if (!replacement) {
           const text = sourceCode.getText();
-          const lastLineBreakPos = text.slice(
-            0, jsdocNode.range[0],
-          ).search(/\r?\n[ \t]*$/v);
+          const lastLineBreakPos = jsdocUtils.getLineBreakBefore(
+            text, jsdocNode.range[0], true,
+          );
           const textAfter = text.slice(jsdocNode.range[1]);
           // The whole line goes only if the block is alone on it; code after
           //   the block (`/** @type {number} */ let x = 5`) keeps its line
@@ -1259,7 +1259,7 @@ const getUtils = (
   };
 
   // `comment-parser` keeps the `\r` of a CRLF line break in `lineEnd`
-  const newLineEnd = sourceCode.text.includes('\r\n') ? '\r' : '';
+  const newLineEnd = jsdocUtils.usesCrlf(sourceCode) ? '\r' : '';
   utils.newLineEnd = newLineEnd;
 
   // From last to first, as printed on a line

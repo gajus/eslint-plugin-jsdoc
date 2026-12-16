@@ -10,6 +10,7 @@ import {
   getIndent,
   hasReturnValue,
   isConstructor,
+  usesCrlf,
 } from '../jsdocUtils.js';
 import {
   getDecorator,
@@ -748,7 +749,7 @@ export default {
             return ctxt === node.type;
           })) || {};
         // Use the line break of the source for the generated block
-        const lineBreak = sourceCode.text.includes('\r\n') ? '\r\n' : '\n';
+        const lineBreak = usesCrlf(sourceCode) ? '\r\n' : '\n';
         const insertion = (inlineCommentBlock ?
           `/** ${fixerMessage}` :
           `/**${lineBreak}${indent}*${fixerMessage}${lineBreak}${indent}`) +
