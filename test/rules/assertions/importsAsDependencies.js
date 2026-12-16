@@ -184,6 +184,14 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @type {import('/abs/path/to/module.js').Thing}
+         */
+        let thing;
+      `,
+    },
+    {
+      code: `
+        /**
          * @import {Config} from '#lib/config.js'
          */
 
