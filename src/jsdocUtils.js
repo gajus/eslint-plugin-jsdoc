@@ -4,6 +4,7 @@ import {
   jsdocTags,
   typeScriptTags,
 } from './tagNames.js';
+import computedPropertyParser from './utils/computedPropertyParser.js';
 import WarnSettings from './WarnSettings.js';
 import {
   generate,
@@ -13,9 +14,6 @@ import {
   stringify,
   tryParse,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
 
 /**
  * @typedef {number} Integer
@@ -1024,7 +1022,7 @@ const mayBeUndefinedTypeTag = (tag, mode) => {
         mode,
       ],
       {
-        computedPropertyParser: espree,
+        computedPropertyParser,
       },
     );
   } catch {

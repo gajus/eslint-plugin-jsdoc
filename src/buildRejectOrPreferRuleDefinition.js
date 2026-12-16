@@ -2,6 +2,7 @@ import iterateJsdoc from './iterateJsdoc.js';
 import {
   setArrayBrackets,
 } from './jsdocUtils.js';
+import computedPropertyParser from './utils/computedPropertyParser.js';
 import {
   generate,
 } from '@es-joy/escodegen';
@@ -11,9 +12,6 @@ import {
   traverse,
   tryParse,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
 
 /**
  * Adjusts the parent type node `meta` for generic matches (or type node
@@ -406,10 +404,10 @@ export const buildRejectOrPreferRuleDefinition = ({
         try {
           typeAst = mode === 'permissive' ?
             tryParse(jsdocTag.type, undefined, {
-              computedPropertyParser: espree,
+              computedPropertyParser,
             }) :
             parse(jsdocTag.type, mode, {
-              computedPropertyParser: espree,
+              computedPropertyParser,
             });
         } catch {
           continue;

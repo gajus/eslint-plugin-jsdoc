@@ -7,15 +7,13 @@ import {
   getJSDocCommentBlocks,
   isDocumentNamepathDefiningTag,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   getJSDocComment,
   parse as parseType,
   traverse,
   tryParse as tryParseType,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
 import {
   parseImportsExports,
 } from 'parse-imports-exports';
@@ -357,10 +355,10 @@ export default iterateJsdoc(({
         return {
           parsedType: mode === 'permissive' ?
             tryParseType(/** @type {string} */ (potentialType), undefined, {
-              computedPropertyParser: espree,
+              computedPropertyParser,
             }) :
             parseType(/** @type {string} */ (potentialType), mode, {
-              computedPropertyParser: espree,
+              computedPropertyParser,
             }),
           tag,
         };

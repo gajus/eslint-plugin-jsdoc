@@ -1,13 +1,11 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   parse,
   traverse,
   tryParse,
 } from '@es-joy/jsdoccomment';
 import * as resolve from '@es-joy/resolve.exports';
-import {
-  parse as espree,
-} from 'espree';
 import {
   existsSync,
   readFileSync,
@@ -263,10 +261,10 @@ export default iterateJsdoc(({
     try {
       typeAst = mode === 'permissive' ?
         tryParse(tag.type, undefined, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         }) :
         parse(tag.type, mode, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         });
     } catch {
       continue;
