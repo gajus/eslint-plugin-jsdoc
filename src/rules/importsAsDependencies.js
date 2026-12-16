@@ -196,7 +196,9 @@ export default iterateJsdoc(({
       /^(@[^\/]+\/[^\/]+|[^\/]+).*$/v, '$1',
     );
 
-    if ((/^[.\/]/v).test(mod)) {
+    // A relative or absolute path, or a subpath import of the package
+    //   itself (`#lib/x.js`, from its `imports` field)
+    if ((/^[.\/#]/v).test(mod)) {
       return;
     }
 
