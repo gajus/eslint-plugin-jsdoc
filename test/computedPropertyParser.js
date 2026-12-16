@@ -34,8 +34,8 @@ describe('computedPropertyParser', () => {
       '{[a[0]]: f, [b]: g}',
       '{[(a)]: h}',
       '{[/]/.source]: i}',
-      // A template literal (`${a}`) holding a `]`
-      '{[`$' + '{a}]`]: j}',
+      // eslint-disable-next-line no-template-curly-in-string -- A template literal in a type
+      '{[`${a}]`]: j}',
       '{[a] : k}',
       '{[]: l}',
       '{[a: m}',
