@@ -813,17 +813,20 @@ const getUtils = (
   ruleConfig,
   indent,
 ) => {
-  const ancestors = /** @type {import('eslint').Rule.Node[]} */ (node ?
-    (sc.getAncestors ?
-      (
-        sc.getAncestors(node)
-      /* c8 ignore next 5 */
-      ) :
-      (
-        // @ts-expect-error ESLint 8
-        context.getAncestors()
-      )) :
-    []);
+  // Found when needed: most rules never use them
+  const getAncestors = () => {
+    return /** @type {import('eslint').Rule.Node[]} */ (node ?
+      (sc.getAncestors ?
+        (
+          sc.getAncestors(node)
+        /* c8 ignore next 5 */
+        ) :
+        (
+          // @ts-expect-error ESLint 8
+          context.getAncestors()
+        )) :
+      []);
+  };
 
   /* c8 ignore next -- Fallback to deprecated method */
   const {
@@ -1995,7 +1998,7 @@ const getUtils = (
   /** @type {GetClassNode} */
   utils.getClassNode = () => {
     return [
-      ...ancestors, node,
+      ...getAncestors(), node,
     ].toReversed().find((parent) => {
       return parent && [
         'ClassDeclaration', 'ClassExpression',
@@ -2721,11 +2724,34 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
         ], /** @type {StateObject} */ (state));
       };
 
+      // ESLint before 8.38 finds the scope and ancestors from where the
+      //   traversal is, so each node is then visited where it is reached
+      /* c8 ignore next 13 -- ESLint < 8.38 */
+      const nodeHandlers = typeof sourceCode.getScope === 'function' &&
+        typeof sourceCode.getAncestors === 'function' ?
+        {} :
+        {
+          /**
+           * @param {import('eslint').Rule.Node} node
+           * @returns {void}
+           */
+          '*:not(Program)' (node) {
+            visitNode(node, /** @type {import('estree').Comment|null} */ (
+              getJSDocComment(sourceCode, node, /** @type {Settings} */ (settings))
+            ));
+          },
+        };
+
       return {
+        ...nodeHandlers,
         // Every node with its block, from one walk shared by the rules
         //   iterating all blocks, instead of each rule visiting every node
         //   and looking up its block
         Program () {
+          if (nodeHandlers['*:not(Program)']) {
+            return;
+          }
+
           for (const [
             node,
             commentNode,
