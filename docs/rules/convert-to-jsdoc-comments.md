@@ -127,6 +127,11 @@ let x = 0,
   y = 0;
 // Message: Line comments should be JSDoc-style.
 
+// Adds two numbers.
+function add (a, b) {}
+const x = 1; // The x.
+// Message: Line comments should be JSDoc-style.
+
 const a = 1; // The a\r
 const b = 2;
 // Message: Line comments should be JSDoc-style.
