@@ -4,6 +4,7 @@ import iterateJsdoc, {
 import {
   rewireByParsedType,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   generate,
 } from '@es-joy/escodegen';
@@ -24,7 +25,6 @@ import {
 } from 'parse-imports-exports';
 import semver from 'semver';
 import toValidIdentifier from 'to-valid-identifier';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 // Scope definitions that give a name a type meaning (or, for an import, any
 //   meaning), as the type-only names of `@import` have

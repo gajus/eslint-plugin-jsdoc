@@ -1,4 +1,5 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   parse,
   traverse,
@@ -18,7 +19,6 @@ import {
 import {
   parseImportsExports,
 } from 'parse-imports-exports';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 /**
  * @typedef {'dependencies'|'devDependencies'|'peerDependencies'} DependencyField

@@ -2,11 +2,11 @@ import iterateJsdoc from '../iterateJsdoc.js';
 import {
   rewireByParsedType,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   parse as parseType,
   traverse,
 } from '@es-joy/jsdoccomment';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 /**
  * Names of types which a template literal turns into string types (e.g.,

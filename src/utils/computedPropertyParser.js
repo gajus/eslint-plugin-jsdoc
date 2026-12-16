@@ -32,7 +32,7 @@ const findKeyEnd = (text) => {
       return -1;
     }
 
-    if (char === '"' || char === "'") {
+    if (char === '"' || char === '\'') {
       idx++;
       while (idx < text.length && text[idx] !== char) {
         if (text[idx] === '\\') {

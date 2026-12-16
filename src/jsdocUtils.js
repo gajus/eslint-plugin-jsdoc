@@ -4,6 +4,7 @@ import {
   jsdocTags,
   typeScriptTags,
 } from './tagNames.js';
+import computedPropertyParser from './utils/computedPropertyParser.js';
 import WarnSettings from './WarnSettings.js';
 import {
   generate,
@@ -2468,4 +2469,3 @@ export {
   hasReturnValue,
   hasValueOrExecutorHasNonEmptyResolveValue,
 } from './utils/hasReturnValue.js';
-import computedPropertyParser from './utils/computedPropertyParser.js';

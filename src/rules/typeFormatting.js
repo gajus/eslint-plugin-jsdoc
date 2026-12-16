@@ -3,6 +3,7 @@ import {
   rewireByParsedType,
   setArrayBrackets,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   generate,
 } from '@es-joy/escodegen';
@@ -12,7 +13,6 @@ import {
   traverse,
   tryParse as tryParseType,
 } from '@es-joy/jsdoccomment';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 const digitRegex = (/^(\d+(\.\d*)?|\.\d+)([eE][\-+]?\d+)?$/v);
 

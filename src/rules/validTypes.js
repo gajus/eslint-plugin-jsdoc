@@ -1,4 +1,5 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   parse,
   parseName,
@@ -6,7 +7,6 @@ import {
   traverse,
   tryParse,
 } from '@es-joy/jsdoccomment';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 const inlineTags = new Set([
   // Typdoc

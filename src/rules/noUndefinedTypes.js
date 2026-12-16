@@ -7,6 +7,7 @@ import {
   getJSDocCommentBlocks,
   isDocumentNamepathDefiningTag,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   getJSDocComment,
   parse as parseType,
@@ -16,7 +17,6 @@ import {
 import {
   parseImportsExports,
 } from 'parse-imports-exports';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 const extraTypes = [
   'null', 'undefined', 'void', 'string', 'boolean', 'object',

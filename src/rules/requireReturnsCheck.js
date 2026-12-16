@@ -3,11 +3,11 @@ import {
   getDocumentNamepathDefiningTags,
   strictNativeTypes,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   traverse,
   tryParse as tryParseType,
 } from '@es-joy/jsdoccomment';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 /**
  * @type {Partial<Record<import('../jsdocUtils.js').ParserMode, import('jsdoc-type-pratt-parser').ParseMode[]>>}

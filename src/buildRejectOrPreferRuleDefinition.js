@@ -2,6 +2,7 @@ import iterateJsdoc from './iterateJsdoc.js';
 import {
   setArrayBrackets,
 } from './jsdocUtils.js';
+import computedPropertyParser from './utils/computedPropertyParser.js';
 import {
   generate,
 } from '@es-joy/escodegen';
@@ -11,7 +12,6 @@ import {
   traverse,
   tryParse,
 } from '@es-joy/jsdoccomment';
-import computedPropertyParser from './utils/computedPropertyParser.js';
 
 /**
  * Adjusts the parent type node `meta` for generic matches (or type node

@@ -1,9 +1,9 @@
 import exportParser from '../exportParser.js';
 import iterateJsdoc from '../iterateJsdoc.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   tryParse as tryParseType,
 } from '@es-joy/jsdoccomment';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 /**
  * Whether the type is `void` or `undefined`, a union of these, or a `Promise`

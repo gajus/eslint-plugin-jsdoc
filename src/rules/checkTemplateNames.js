@@ -5,13 +5,13 @@ import {
   getClosureTemplateTagDefaults,
   getTags,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   getJSDocComment,
   parse as parseType,
   traverse,
   tryParse as tryParseType,
 } from '@es-joy/jsdoccomment';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 export default iterateJsdoc(({
   jsdoc,

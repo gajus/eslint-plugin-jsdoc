@@ -2,11 +2,11 @@ import iterateJsdoc from '../iterateJsdoc.js';
 import {
   rewireByParsedType,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   parse as parseType,
   traverse,
 } from '@es-joy/jsdoccomment';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 
 export default iterateJsdoc(({
   context,
