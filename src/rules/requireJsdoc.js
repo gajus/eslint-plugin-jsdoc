@@ -31,6 +31,12 @@ import {
  *   import('@typescript-eslint/types').TSESTree.Node} ESLintOrTSNode
  */
 
+/**
+ * A comment that applies to the line after it, such as
+ *   `// eslint-disable-next-line` or `// @ts-expect-error`
+ */
+const nextLineDirective = /^\s*(?:(?:eslint|oxlint)-disable-next-line|@ts-(?:expect-error|ignore)|(?:istanbul|c8|v8) ignore next|prettier-ignore|biome-ignore|deno-lint-ignore)(?:\s|$)/v;
+
 /** @type {import('json-schema').JSONSchema4} */
 const OPTIONS_SCHEMA = {
   additionalProperties: false,
@@ -718,12 +724,42 @@ export default {
           baseNode = decorator;
         }
 
+        // The block goes above the directive comments on the lines right
+        //   before the code, which would otherwise no longer apply to it
+        /** @type {ESLintOrTSNode|import('@typescript-eslint/types').TSESTree.Decorator|import('eslint').AST.Token|import('estree').Comment} */
+        let target = baseNode;
+        for (;;) {
+          /** @type {import('eslint').AST.Token|import('estree').Comment|null} */
+          const commentBefore = sourceCode.getTokenBefore(
+            /** @type {import('eslint').Rule.Node} */ (target),
+            {
+              includeComments: true,
+            },
+          );
+          if (
+            !commentBefore ||
+            (commentBefore.type !== 'Line' && commentBefore.type !== 'Block') ||
+            !nextLineDirective.test(commentBefore.value) ||
+            /** @type {import('eslint').AST.SourceLocation} */ (target.loc).start.line -
+              /** @type {import('eslint').AST.SourceLocation} */ (commentBefore.loc).end.line !== 1 ||
+            sourceCode.getTokenBefore(commentBefore, {
+              includeComments: true,
+            })?.loc.end.line === /** @type {import('eslint').AST.SourceLocation} */ (
+              commentBefore.loc
+            ).start.line
+          ) {
+            break;
+          }
+
+          target = commentBefore;
+        }
+
         const indent = getIndent({
           text: sourceCode.getText(
-            /** @type {import('eslint').Rule.Node} */ (baseNode),
+            /** @type {import('eslint').Rule.Node} */ (target),
             /** @type {import('eslint').AST.SourceLocation} */
             (
-              /** @type {import('eslint').Rule.Node} */ (baseNode).loc
+              /** @type {import('eslint').Rule.Node} */ (target).loc
             ).start.column,
           ),
         });
@@ -756,7 +792,7 @@ export default {
 
         return fixer.insertTextBefore(
           /** @type {import('eslint').Rule.Node} */
-          (baseNode),
+          (target),
           insertion,
         );
       };
