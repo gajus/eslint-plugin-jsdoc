@@ -1706,6 +1706,25 @@ const obj = {
   valid: [
     {
       code: `
+        interface ClientOptions {
+          /**
+           * The timeout in ms.
+           * @defaultValue 1000
+           */
+          timeout?: number;
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
+    {
+      code: `
         /** @default 0 */
         let a;
       `,
