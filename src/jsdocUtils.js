@@ -1993,7 +1993,6 @@ const hasAccessorPair = (node) => {
   const {
     key,
     kind: sourceKind,
-    type,
   } =
     /**
      * @type {import('@typescript-eslint/types').TSESTree.MethodDefinition|
@@ -2007,16 +2006,21 @@ const hasAccessorPair = (node) => {
 
   const oppositeKind = sourceKind === 'get' ? 'set' : 'get';
 
-  const sibling = type === 'Property' ?
-    /** @type {import('@typescript-eslint/types').TSESTree.ObjectExpression} */ (
-      node.parent
-    ).properties :
-    /**
-     * @type {import('@typescript-eslint/types').TSESTree.ClassBody|
-     *   import('@typescript-eslint/types').TSESTree.TSInterfaceBody}
+  const parent = /**
+     * @type {import('@typescript-eslint/types').TSESTree.ObjectExpression|
+     *   import('@typescript-eslint/types').TSESTree.ClassBody|
+     *   import('@typescript-eslint/types').TSESTree.TSInterfaceBody|
+     *   import('@typescript-eslint/types').TSESTree.TSTypeLiteral}
      */ (
-      node.parent
-    ).body;
+    /** @type {unknown} */ (node.parent)
+  );
+  const sibling = parent.type === 'ObjectExpression' ?
+    parent.properties :
+    // A type literal (`type T = {get x(): number}`) keeps its signatures
+    //   in `members`
+    parent.type === 'TSTypeLiteral' ?
+      parent.members :
+      parent.body;
 
   return (
     sibling.some((child) => {
