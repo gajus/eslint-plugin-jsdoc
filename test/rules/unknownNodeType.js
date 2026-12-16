@@ -12,10 +12,13 @@ import * as espree from 'espree';
 //   gives no visitor keys for (ESLint then uses the keys of the node itself)
 describe('a node type without visitor keys', () => {
   it('still checks the blocks under it', () => {
-    const {
-      ExportNamedDeclaration: _dropped,
-      ...visitorKeys
-    } = espree.VisitorKeys;
+    const visitorKeys = Object.fromEntries(
+      Object.entries(espree.VisitorKeys).filter(([
+        type,
+      ]) => {
+        return type !== 'ExportNamedDeclaration';
+      }),
+    );
     const messages = new Linter().verify(
       'export const x = {\n  /** The value. */\n  value: 1,\n};\n',
       {
