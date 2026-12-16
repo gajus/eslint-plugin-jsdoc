@@ -387,6 +387,53 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param foo The foo.
+         * @returns The value.
+         * @example
+         * quux();
+         * @deprecated
+         */
+        function quux (foo) {}
+      `,
+      options: [
+        {
+          match: [
+            {
+              allowName: '/^[a-z]+$/v',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @custom Some text.
+         */
+        function quux () {}
+      `,
+      options: [
+        {
+          match: [
+            {
+              allowName: '/^[a-z]+$/v',
+            },
+          ],
+        },
+      ],
+      settings: {
+        jsdoc: {
+          structuredTags: {
+            custom: {
+              name: false,
+            },
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
          * @param opt_a
          * @param opt_b
          */
