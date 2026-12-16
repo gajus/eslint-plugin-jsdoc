@@ -31,7 +31,7 @@ const skipDirectivesBefore = (jsdocNode, tokensBefore) => {
     (tokenBefore.type === 'Line' || tokenBefore.type === 'Block') &&
     nextLineDirective.test(tokenBefore.value) &&
     /** @type {number} */ (blockStart.loc?.start?.line) -
-      /** @type {number} */ (tokenBefore.loc?.end?.line) === 1 &&
+    /** @type {number} */ (tokenBefore.loc?.end?.line) === 1 &&
     tokensBefore.at(-2)?.loc?.end?.line !== tokenBefore.loc?.start?.line
   ) {
     blockStart = tokenBefore;
