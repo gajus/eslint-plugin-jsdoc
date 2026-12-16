@@ -124,6 +124,9 @@ let x = 0,
   y = 0;
 // Message: Line comments should be JSDoc-style.
 
+export const a = 1; // The a
+// Message: Line comments should be JSDoc-style.
+
 const a = 1; // The a\r
 const b = 2;
 // Message: Line comments should be JSDoc-style.
