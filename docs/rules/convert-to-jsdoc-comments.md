@@ -127,6 +127,9 @@ let x = 0,
   y = 0;
 // Message: Line comments should be JSDoc-style.
 
+export const a = 1; // The a
+// Message: Line comments should be JSDoc-style.
+
 // Adds two numbers.
 function add (a, b) {}
 const x = 1; // The x.
