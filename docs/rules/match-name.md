@@ -229,6 +229,23 @@ The following patterns are not considered problems:
 
 ````ts
 /**
+ * @param foo The foo.
+ * @returns The value.
+ * @example
+ * quux();
+ * @deprecated
+ */
+function quux (foo) {}
+// "jsdoc/match-name": ["error"|"warn", {"match":[{"allowName":"/^[a-z]+$/v"}]}]
+
+/**
+ * @custom Some text.
+ */
+function quux () {}
+// Settings: {"jsdoc":{"structuredTags":{"custom":{"name":false}}}}
+// "jsdoc/match-name": ["error"|"warn", {"match":[{"allowName":"/^[a-z]+$/v"}]}]
+
+/**
  * @param opt_a
  * @param opt_b
  */
