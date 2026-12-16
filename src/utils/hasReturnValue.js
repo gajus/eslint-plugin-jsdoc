@@ -90,7 +90,7 @@ const hasReturnValue = (node, throwOnNullReturn, promFilter) => {
 
       // An expression body with a declared return type (`(): void => f()`)
       //   returns what the type says
-      if ('expression' in node && node.expression && node.returnType) {
+      if ('expression' in node && node.expression && 'returnType' in node && node.returnType) {
         return hasDeclaredReturnValue(
           /** @type {import('@typescript-eslint/types').TSESTree.TSDeclareFunction} */ (
             /** @type {unknown} */ (node)
