@@ -459,7 +459,7 @@ export const getJsdocProcessorPlugin = (options = {}) => {
           // A reference is tried only where a run of characters without a
           //   space or `;` starts (the text before its `&` is kept), as trying
           //   from each `&` of a long run reads the run again each time
-          src.replaceAll(/(?<=\*)\\(?=\\*\/)/gv, '').replaceAll(/(?<![^\s;])(?<pre>[^\s;&]*)&(?<code>[^\s;]+);/gv, (_, pre, code) => {
+          src.replaceAll(/(?<=\*)\\(?=\\*\/)/gv, '').replaceAll(/(?<![^\s;])(?<pre>[^\s;\&]*)&(?<code>[^\s;]+);/gv, (_, pre, code) => {
             // Dec
             if ((/^#\d+$/v).test(code)) {
               return pre + decodeCodePoint(Number.parseInt(code.slice(1), 10));
@@ -1238,16 +1238,17 @@ export const getJsdocProcessorPlugin = (options = {}) => {
                 end,
                 /* c8 ignore next -- Unsupporting processors only? */
               ] = comment.range ?? [];
-              for (let idx = scannedTo; idx < start; idx++) {
+              const commentStart = /** @type {number} */ (start);
+              for (let idx = scannedTo; idx < commentStart; idx++) {
                 if (text[idx] === '\n') {
                   lineCount++;
                   lastLineBreak = idx;
                 }
               }
 
-              scannedTo = Math.max(scannedTo, start);
+              scannedTo = Math.max(scannedTo, commentStart);
               const lines = lineCount;
-              const cols = start - lastLineBreak - 1;
+              const cols = commentStart - lastLineBreak - 1;
 
               // const lines = [...textToStart.matchAll(/\n/gv)].length
               // const lastLinePos = textToStart.lastIndexOf('\n');

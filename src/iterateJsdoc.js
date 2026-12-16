@@ -718,19 +718,6 @@ const getBasicUtils = (context, {
  */
 
 /**
- * @param {Node|null} node
- * @param {JsdocBlockWithInline} jsdoc
- * @param {import('eslint').AST.Token} jsdocNode
- * @param {Settings} settings
- * @param {Report} report
- * @param {import('eslint').Rule.RuleContext} context
- * @param {import('eslint').SourceCode} sc
- * @param {boolean|undefined} iteratingAll
- * @param {RuleConfig} ruleConfig
- * @param {string} indent
- * @returns {Utils}
- */
-/**
  * Each node of a file (in the order ESLint visits them, without `Program`)
  *   with its JSDoc block, for each `minLines`/`maxLines`: found once per file
  *   for all the rules iterating all blocks.
@@ -802,6 +789,19 @@ const getNodeComments = (sourceCode, settings) => {
   return nodeComments;
 };
 
+/**
+ * @param {Node|null} node
+ * @param {JsdocBlockWithInline} jsdoc
+ * @param {import('eslint').AST.Token} jsdocNode
+ * @param {Settings} settings
+ * @param {Report} report
+ * @param {import('eslint').Rule.RuleContext} context
+ * @param {import('eslint').SourceCode} sc
+ * @param {boolean|undefined} iteratingAll
+ * @param {RuleConfig} ruleConfig
+ * @param {string} indent
+ * @returns {Utils}
+ */
 const getUtils = (
   node,
   jsdoc,

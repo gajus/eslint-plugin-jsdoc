@@ -849,7 +849,7 @@ const collectFoundNodes = function (root, into) {
     visited.add(blk);
     if ('type' in blk && (blk.type === 'object' || blk.type === 'MethodDefinition' ||
       blk.type === 'PropertyDefinition')) {
-      into.add(blk.value);
+      into.add(/** @type {{value?: unknown}} */ (blk).value);
     }
 
     const props = ('props' in blk && blk.props) || ('body' in blk && blk.body);
@@ -944,6 +944,12 @@ const parseRecursive = function (node, globalVars, opts) {
  */
 const parseCache = new WeakMap();
 
+/**
+ * @param {import('eslint').Rule.Node} ast
+ * @param {import('eslint').Rule.Node} node
+ * @param {import('./rules/requireJsdoc.js').RequireJsdocOpts} opt
+ * @returns {CreatedNode}
+ */
 const parse = function (ast, node, opt) {
   if (opt && !opt.ancestorsOnly) {
     const key = JSON.stringify(opt);
@@ -957,7 +963,7 @@ const parse = function (ast, node, opt) {
       byOpts.set(key, parseUncached(ast, node, opt));
     }
 
-    return byOpts.get(key);
+    return /** @type {CreatedNode} */ (byOpts.get(key));
   }
 
   return parseUncached(ast, node, opt);
