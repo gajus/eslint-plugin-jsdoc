@@ -176,6 +176,18 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @import {Config} from '#lib/config.js'
+         */
+
+        /**
+         * @type {import('#lib/config.js').Config}
+         */
+        let config;
+      `,
+    },
+    {
+      code: `
+        /**
          * @type {typeof import('globals').browser}
          */
       `,
