@@ -416,12 +416,21 @@ export default {
         ], inlineCommentBlock) +
             `*/${lineBreak.repeat((lines || 1) - 1)}${lines ? `${lineBreak}${indent.slice(1)}` : ' '}`;
 
+        const declaration = /** @type {import('eslint').Rule.Node} */ (
+          node.type === 'VariableDeclarator' ? node.parent : node
+        );
+        // The block goes before `export`, not between it and the declaration
+        const target = declaration.parent?.type === 'ExportNamedDeclaration' ||
+          declaration.parent?.type === 'ExportDefaultDeclaration' ?
+          declaration.parent :
+          declaration;
+
         return [
           fixer.remove(
           /** @type {import('eslint').AST.Token} */
             (commentToAdd),
           ), fixer.insertTextBefore(
-            node.type === 'VariableDeclarator' ? node.parent : node,
+            target,
             insertion,
           ),
         ];

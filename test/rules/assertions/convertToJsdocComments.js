@@ -27,6 +27,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
     },
     {
+      code: 'export const a = 1; // The a\n',
+      errors: [
+        {
+          line: 1,
+          message: 'Line comments should be JSDoc-style.',
+        },
+      ],
+      output: '/**\n * The a\n */\nexport const a = 1; \n',
+    },
+    {
       code: 'const a = 1; // The a\r\nconst b = 2;\r\n',
       errors: [
         {
