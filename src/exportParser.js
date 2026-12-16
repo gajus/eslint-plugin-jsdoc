@@ -740,55 +740,6 @@ const mapVariables = function (node, globals, opt, isExport) {
   return true;
 };
 
-/**
- *
- * @param {import('eslint').Rule.Node} node
- * @param {CreatedNode|ValueObject|string|undefined|
- *   import('eslint').Rule.Node|import('@typescript-eslint/types').TSESTree.Node} block
- * @param {(CreatedNode|ValueObject|string|
- *   import('eslint').Rule.Node|import('@typescript-eslint/types').TSESTree.Node)[]} [cache]
- * @returns {boolean}
- */
-const findNode = function (node, block, cache) {
-  let blockCache = cache || [];
-  if (!block || blockCache.includes(block)) {
-    return false;
-  }
-
-  blockCache = blockCache.slice();
-  blockCache.push(block);
-
-  if (
-    typeof block === 'object' &&
-    'type' in block &&
-    (block.type === 'object' || block.type === 'MethodDefinition' ||
-      block.type === 'PropertyDefinition') &&
-    block.value === node
-  ) {
-    return true;
-  }
-
-  if (typeof block !== 'object') {
-    return false;
-  }
-
-  const props = ('props' in block && block.props) || ('body' in block && block.body);
-  for (const propval of Object.values(props || {})) {
-    if (Array.isArray(propval)) {
-      /* c8 ignore next 5 */
-      if (propval.some((val) => {
-        return findNode(node, val, blockCache);
-      })) {
-        return true;
-      }
-    } else if (findNode(node, propval, blockCache)) {
-      return true;
-    }
-  }
-
-  return false;
-};
-
 const exportTypes = new Set([
   'ExportDefaultDeclaration', 'ExportNamedDeclaration',
 ]);
@@ -876,39 +827,46 @@ const isExportByAncestor = function (nde) {
 };
 
 /**
- *
- * @param {CreatedNode} block
- * @param {import('eslint').Rule.Node} node
- * @param {CreatedNode[]} [cache] Currently unused
- * @returns {boolean}
+ * Adds to `into` the value of every object, method or property definition
+ *   reachable from `root` through `props` or `body` (each block walked once,
+ *   with an explicit stack, so long or shared chains are linear and cannot
+ *   overflow the call stack)
+ * @param {unknown} root
+ * @param {Set<unknown>} into
+ * @returns {void}
  */
-const findExportedNode = function (block, node, cache) {
-  /* c8 ignore next 3 */
-  if (block === null) {
-    return false;
-  }
-
-  const blockCache = cache || [];
-  const {
-    props,
-  } = block;
-  for (const propval of Object.values(props)) {
-    const pval = /** @type {CreatedNode} */ (propval);
-    blockCache.push(pval);
-    if (pval.exported && (
-      node === pval.value || findNode(node, pval.value) ||
-      // Object literals, e.g., `export const obj = {method () {}}`
-      findNode(node, pval)
-    )) {
-      return true;
+const collectFoundNodes = function (root, into) {
+  const visited = new Set();
+  const stack = [
+    root,
+  ];
+  while (stack.length) {
+    const blk = stack.pop();
+    if (!blk || visited.has(blk) || typeof blk !== 'object') {
+      continue;
     }
 
-    // No need to check `propval` for exported nodes as ESM
-    //  exports are only global
-  }
+    visited.add(blk);
+    if ('type' in blk && (blk.type === 'object' || blk.type === 'MethodDefinition' ||
+      blk.type === 'PropertyDefinition')) {
+      into.add(blk.value);
+    }
 
-  return false;
+    const props = ('props' in blk && blk.props) || ('body' in blk && blk.body);
+    for (const propval of Object.values(props || {})) {
+      if (Array.isArray(propval)) {
+        for (const val of propval) {
+          stack.push(val);
+        }
+      } else {
+        stack.push(propval);
+      }
+    }
+  }
 };
+
+/** @type {WeakMap<object, {esm: Set<unknown>, moduleExports: Set<unknown>, window: Set<unknown>}>} */
+const foundNodesCache = new WeakMap();
 
 /**
  *
@@ -918,18 +876,45 @@ const findExportedNode = function (block, node, cache) {
  * @returns {boolean}
  */
 const isNodeExported = function (node, globals, opt) {
-  const moduleExports = globals.props.module?.props?.exports;
+  let found = foundNodesCache.get(globals);
+  if (!found) {
+    found = {
+      esm: new Set(),
+      moduleExports: new Set(),
+      window: new Set(),
+    };
+    const moduleExports = globals.props.module?.props?.exports;
+    if (moduleExports) {
+      collectFoundNodes(moduleExports, found.moduleExports);
+    }
+
+    if (globals.props.window) {
+      collectFoundNodes(globals.props.window, found.window);
+    }
+
+    for (const propval of Object.values(globals.props)) {
+      const pval = /** @type {CreatedNode} */ (propval);
+      if (pval.exported) {
+        found.esm.add(pval.value);
+        collectFoundNodes(pval.value, found.esm);
+        collectFoundNodes(pval, found.esm);
+      }
+    }
+
+    foundNodesCache.set(globals, found);
+  }
+
   if (
-    opt.initModuleExports && moduleExports && findNode(node, moduleExports)
+    opt.initModuleExports && globals.props.module?.props?.exports && found.moduleExports.has(node)
   ) {
     return true;
   }
 
-  if (opt.initWindow && globals.props.window && findNode(node, globals.props.window)) {
+  if (opt.initWindow && globals.props.window && found.window.has(node)) {
     return true;
   }
 
-  if (opt.esm && findExportedNode(globals, node)) {
+  if (opt.esm && found.esm.has(node)) {
     return true;
   }
 
@@ -953,13 +938,39 @@ const parseRecursive = function (node, globalVars, opts) {
 };
 
 /**
+ * The symbol tables of each AST (for each set of options), as they do not
+ *   depend on the node asked about unless `ancestorsOnly` is set
+ * @type {WeakMap<object, Map<string, CreatedNode>>}
+ */
+const parseCache = new WeakMap();
+
+const parse = function (ast, node, opt) {
+  if (opt && !opt.ancestorsOnly) {
+    const key = JSON.stringify(opt);
+    let byOpts = parseCache.get(ast);
+    if (!byOpts) {
+      byOpts = new Map();
+      parseCache.set(ast, byOpts);
+    }
+
+    if (!byOpts.has(key)) {
+      byOpts.set(key, parseUncached(ast, node, opt));
+    }
+
+    return byOpts.get(key);
+  }
+
+  return parseUncached(ast, node, opt);
+};
+
+/**
  *
  * @param {import('eslint').Rule.Node} ast
  * @param {import('eslint').Rule.Node} node
  * @param {import('./rules/requireJsdoc.js').RequireJsdocOpts} opt
  * @returns {CreatedNode}
  */
-const parse = function (ast, node, opt) {
+const parseUncached = function (ast, node, opt) {
   /* c8 ignore next 6 */
   const opts = opt || {
     ancestorsOnly: false,
