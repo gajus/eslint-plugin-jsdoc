@@ -109,13 +109,29 @@ const hasOwnTypes = (mod, modulePkg, entry) => {
   }
 
   const dir = join(process.cwd(), 'node_modules', mod);
-  const mainDeclaration = modulePkg.main?.replace(
-    /\.([cm]?)js$/v, '.d.$1ts',
-  );
+  const {
+    main,
+  } = modulePkg;
+  /** @type {string[]} */
+  let mainDeclarations = [];
+  if (main) {
+    const mainPath = main.replace(/\/$/v, '');
+    // A `main` may leave out the extension (`lib/index`) or name a folder
+    //   (`lib`), as Node and TypeScript allow
+    mainDeclarations = (/\.[cm]?js$/v).test(mainPath) ?
+      [
+        mainPath.replace(/\.([cm]?)js$/v, '.d.$1ts'),
+      ] :
+      [
+        mainPath, `${mainPath}.d.ts`, `${mainPath}/index.d.ts`,
+      ];
+  }
 
   // Only a declaration file (not a `.ts` source file given as `main`)
-  return Boolean(mainDeclaration && (/\.d\.[cm]?ts$/v).test(mainDeclaration) &&
-    existsSync(join(dir, mainDeclaration))) ||
+  return mainDeclarations.some((mainDeclaration) => {
+    return (/\.d\.[cm]?ts$/v).test(mainDeclaration) &&
+      existsSync(join(dir, mainDeclaration));
+  }) ||
     existsSync(join(dir, 'index.d.ts'));
 };
 
