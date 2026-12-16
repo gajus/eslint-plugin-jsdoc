@@ -78,7 +78,7 @@ const computedPropertyParser = (text) => {
   if (
     length === lastText.length - 1 && keyEnd !== -1 &&
     text[0] === lastText[0] && text[length - 1] === lastText[length - 1] &&
-    text[length >> 1] === lastText[length >> 1]
+    text[Math.floor(length / 2)] === lastText[Math.floor(length / 2)]
   ) {
     lastText = text;
     if (length > keyEnd || length < keyStart) {
