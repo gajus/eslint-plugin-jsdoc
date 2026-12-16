@@ -33,10 +33,11 @@ export default iterateJsdoc(({
     return;
   }
 
-  const tokensBefore = sourceCode.getTokensBefore(jsdocNode, {
+  // Only the token right before the block: `getTokensBefore` would build a
+  //   list of every token from the start of the file, for every block
+  const tokenBefore = sourceCode.getTokenBefore(jsdocNode, {
     includeComments: true,
   });
-  const tokenBefore = tokensBefore.at(-1);
   if (
     !tokenBefore || (
       tokenBefore.type === 'Punctuator' &&
@@ -78,7 +79,9 @@ export default iterateJsdoc(({
           let startColumn;
           while (tokenPrior && tokenPrior?.loc?.start?.line === startLine) {
             startColumn = tokenPrior.loc?.start?.column;
-            tokenPrior = tokensBefore.pop();
+            tokenPrior = sourceCode.getTokenBefore(tokenPrior, {
+              includeComments: true,
+            }) ?? undefined;
           }
 
           indent = ' '.repeat(
