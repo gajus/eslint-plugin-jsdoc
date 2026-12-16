@@ -27,6 +27,36 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
     },
     {
+      code: '// The default page size.\nconst PAGE_SIZE = 20;\n',
+      errors: [
+        {
+          line: 1,
+          message: 'Line comments should be JSDoc-style.',
+        },
+      ],
+      output: '/**\n * The default page size.\n */\nconst PAGE_SIZE = 20;\n',
+    },
+    {
+      code: '// The default page size.\nexport const PAGE_SIZE = 20;\n',
+      errors: [
+        {
+          line: 1,
+          message: 'Line comments should be JSDoc-style.',
+        },
+      ],
+      output: '/**\n * The default page size.\n */\nexport const PAGE_SIZE = 20;\n',
+    },
+    {
+      code: '// Adds them.\nconst add = (a, b) => a + b;\n',
+      errors: [
+        {
+          line: 1,
+          message: 'Line comments should be JSDoc-style.',
+        },
+      ],
+      output: '/**\n * Adds them.\n */\nconst add = (a, b) => a + b;\n',
+    },
+    {
       code: 'export const a = 1; // The a\n',
       errors: [
         {
