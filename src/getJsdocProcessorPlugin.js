@@ -236,6 +236,24 @@ export const getJsdocProcessorPlugin = (options = {}) => {
     sourceType = 'module',
   } = options;
 
+  // Text that one of the checked tags needs (a superset, as `@default`
+  //   also covers `@defaultvalue`, `@arg` covers `@argument` and `@prop`
+  //   covers `@property`)
+  const checkedTagMarkers = [
+    ...checkExamples ? [
+      '@example',
+    ] : [],
+    ...checkDefaults ? [
+      '@default',
+    ] : [],
+    ...checkParams ? [
+      '@param', '@arg',
+    ] : [],
+    ...checkProperties ? [
+      '@prop',
+    ] : [],
+  ];
+
   /** @type {RegExp} */
   let exampleCodeRegExp;
   /** @type {RegExp} */
@@ -1156,6 +1174,16 @@ export const getJsdocProcessorPlugin = (options = {}) => {
               text,
             };
 
+            // Without any tag to check, there is nothing to extract, so the
+            //   file is not parsed for its comments
+            if (!checkedTagMarkers.some((marker) => {
+              return text.includes(marker);
+            })) {
+              return [
+                text,
+              ];
+            }
+
             // May be running a second time so catch and ignore
             try {
               host.comments = parseComments(text);
@@ -1167,6 +1195,11 @@ export const getJsdocProcessorPlugin = (options = {}) => {
 
             /** @type {[number, number][]} */
             const commentLineCols = [];
+            // The line and column of each comment, counted on from the
+            //   previous comment instead of from the start of the file
+            let scannedTo = 0;
+            let lineCount = 0;
+            let lastLineBreak = -1;
             /** @type {CommentInfo[]} */
             const comments = [];
             const jsdocComments = host.comments.filter((comment) => {
@@ -1177,12 +1210,16 @@ export const getJsdocProcessorPlugin = (options = {}) => {
                 end,
                 /* c8 ignore next -- Unsupporting processors only? */
               ] = comment.range ?? [];
-              const textToStart = text.slice(0, start);
+              for (let idx = scannedTo; idx < start; idx++) {
+                if (text[idx] === '\n') {
+                  lineCount++;
+                  lastLineBreak = idx;
+                }
+              }
 
-              const [
-                lines,
-                cols,
-              ] = getLinesCols(textToStart);
+              scannedTo = Math.max(scannedTo, start);
+              const lines = lineCount;
+              const cols = start - lastLineBreak - 1;
 
               // const lines = [...textToStart.matchAll(/\n/gv)].length
               // const lastLinePos = textToStart.lastIndexOf('\n');

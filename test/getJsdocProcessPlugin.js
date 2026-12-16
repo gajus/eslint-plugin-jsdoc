@@ -1311,6 +1311,65 @@ describe('`getJsdocProcessorPlugin`', () => {
     ]);
   });
 
+  it('returns only the text, with `checkExamples: false` and a checked `@default`', () => {
+    const options = {
+      checkDefaults: true,
+      checkExamples: false,
+    };
+    const filename = 'something.js';
+    const text = `
+    /**
+     * @default
+     * @example
+     * doSth('a');
+     */
+    function doSth () {}
+    `;
+    check({
+      filename,
+      options,
+      result: [
+        text,
+      ],
+      text,
+    });
+  });
+
+  it('returns only the text when no checked tag is in the file', () => {
+    const filename = 'something.js';
+    const text = `
+    /**
+     * Does something.
+     */
+    function doSth () {}
+    `;
+    check({
+      filename,
+      result: [
+        text,
+      ],
+      text,
+    });
+  });
+
+  it('returns only the text when the file does not parse', () => {
+    const filename = 'something.js';
+    const text = `
+    /**
+     * @example
+     * doSth('a');
+     */
+    function doSth ( {}
+    `;
+    check({
+      filename,
+      result: [
+        text,
+      ],
+      text,
+    });
+  });
+
   it('returns text and files, with `checkExamples: false`', () => {
     const options = {
       checkExamples: false,
