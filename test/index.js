@@ -892,6 +892,9 @@ export function box<T>(value: T): {value: T} {
 `, [
       configs['flat/recommended-tsdoc'],
       {
+        files: [
+          '**/*.ts',
+        ],
         languageOptions: {
           parser: typescriptEslintParser,
         },
