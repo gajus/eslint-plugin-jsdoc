@@ -241,6 +241,38 @@ Defaults to `true`.
 The following patterns are considered problems:
 
 ````ts
+const a = 1; // @ts-ignore
+function quux () {}
+// Message: Missing JSDoc comment.
+
+// eslint-disable-next-line no-unused-vars
+function quux () {}
+// Message: Missing JSDoc comment.
+
+// @ts-expect-error -- Not typed yet
+export function quux () {}
+// Message: Missing JSDoc comment.
+
+/* c8 ignore next */
+// @ts-ignore
+function quux () {}
+// Message: Missing JSDoc comment.
+
+// A note
+function quux () {}
+// Message: Missing JSDoc comment.
+
+// eslint-disable-next-line no-unused-vars
+
+function quux () {}
+// Message: Missing JSDoc comment.
+
+export type Shape = {
+  get area (): number;
+};
+// "jsdoc/require-jsdoc": ["error"|"warn", {"checkGetters":"no-setter","checkSetters":false,"contexts":["TSMethodSignature"]}]
+// Message: Missing JSDoc comment.
+
 export interface Shape {
   get area (): number;
 }
@@ -1352,6 +1384,12 @@ export class Quux {
 The following patterns are not considered problems:
 
 ````ts
+export type Shape = {
+  get area (): number;
+  set area (value: number);
+};
+// "jsdoc/require-jsdoc": ["error"|"warn", {"checkGetters":"no-setter","checkSetters":"no-getter","contexts":["TSMethodSignature"]}]
+
 export interface Shape {
   get area (): number;
   set area (value: number);

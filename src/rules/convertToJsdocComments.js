@@ -20,6 +20,26 @@ const defaultAllowedPrefixes = [
   'global ', 'globals ', 'exported ',
 ];
 
+/**
+ * Whether a comment's text starts with an allowed prefix. A prefix ending in
+ *   a space (`'global '`) also matches any other whitespace or the end of the
+ *   comment, as ESLint reads `/* global\n  $ *\/` and `/*global*\/` as
+ *   directives too.
+ * @param {string} text
+ * @param {string} prefix
+ * @returns {boolean}
+ */
+const startsWithPrefix = (text, prefix) => {
+  if (!prefix.endsWith(' ')) {
+    return text.startsWith(prefix);
+  }
+
+  const word = prefix.trimEnd();
+  return text.startsWith(word) && (
+    text.length === word.length || (/\s/v).test(text[word.length])
+  );
+};
+
 // TypeScript reads `/// <reference ... />` (and the AMD directives) only as
 //   `///` line comments, so converting one would silently drop the directive.
 const tripleSlashDirective = /^\/\s*<(?:reference|amd-module|amd-dependency)\s/v;
@@ -263,7 +283,7 @@ export default {
           tripleSlashDirective.test(prev.value) ||
           /** @type {string[]} */
           (allowedPrefixes).some((prefix) => {
-            return prev.value.trimStart().startsWith(prefix);
+            return startsWithPrefix(prev.value.trimStart(), prefix);
           })
         ) {
           break;
@@ -367,7 +387,7 @@ export default {
         isLaterDeclarator(node) && isAfterCodeOnItsLine(comment) ||
         /** @type {string[]} */
         (allowedPrefixes).some((prefix) => {
-          return comment.value.trimStart().startsWith(prefix);
+          return startsWithPrefix(comment.value.trimStart(), prefix);
         })
       ) {
         return;
@@ -423,7 +443,7 @@ export default {
         comment.value.startsWith('*') ||
         /** @type {string[]} */
         (allowedPrefixes).some((prefix) => {
-          return comment.value.trimStart().startsWith(prefix);
+          return startsWithPrefix(comment.value.trimStart(), prefix);
         })
       ) {
         return;
@@ -436,12 +456,21 @@ export default {
         ], inlineCommentBlock) +
             `*/${lineBreak.repeat((lines || 1) - 1)}${lines ? `${lineBreak}${indent.slice(1)}` : ' '}`;
 
+        const declaration = /** @type {import('eslint').Rule.Node} */ (
+          node.type === 'VariableDeclarator' ? node.parent : node
+        );
+        // The block goes before `export`, not between it and the declaration
+        const target = declaration.parent?.type === 'ExportNamedDeclaration' ||
+          declaration.parent?.type === 'ExportDefaultDeclaration' ?
+          declaration.parent :
+          declaration;
+
         return [
           fixer.remove(
           /** @type {import('eslint').AST.Token} */
             (commentToAdd),
           ), fixer.insertTextBefore(
-            node.type === 'VariableDeclarator' ? node.parent : node,
+            target,
             insertion,
           ),
         ];
@@ -469,6 +498,8 @@ export default {
       ...getContextObject(
         contextsBeforeAndAfter,
         (_info, _handler, node) => {
+          // Whether this node (not an earlier one) has a comment before it
+          reportingNonJsdoc = false;
           checkNonJsdoc({}, null, node);
           if (!reportingNonJsdoc) {
             checkNonJsdocAfter(node, contextsBeforeAndAfter);
@@ -503,6 +534,9 @@ export default {
             description: `An array of prefixes to allow at the beginning of a comment.
 
 Defaults to \`['@ts-', '@license', '@license-end', 'istanbul ', 'c8 ', 'v8 ', 'eslint', 'prettier-', 'global ', 'globals ', 'exported ']\`.
+
+A prefix ending in a space also matches a tab, a line break or the end of
+the comment (so \`/* global\` on its own line is allowed).
 
 Supplying your own value overrides the defaults.`,
             items: {

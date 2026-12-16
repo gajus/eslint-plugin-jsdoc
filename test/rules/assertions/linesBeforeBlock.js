@@ -5,6 +5,58 @@ import {
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
+      code: `
+        const a = 1;
+        // eslint-disable-next-line no-unused-vars
+        /**
+         * Adds.
+         */
+        function add (x) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Required 1 line(s) before JSDoc block',
+        },
+      ],
+      output: `
+        const a = 1;
+
+        // eslint-disable-next-line no-unused-vars
+        /**
+         * Adds.
+         */
+        function add (x) {}
+      `,
+    },
+    {
+      code: `
+        const a = 1;
+        // @ts-ignore
+        /* c8 ignore next */
+        /**
+         * Adds.
+         */
+        function add (x) {}
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Required 1 line(s) before JSDoc block',
+        },
+      ],
+      output: `
+        const a = 1;
+
+        // @ts-ignore
+        /* c8 ignore next */
+        /**
+         * Adds.
+         */
+        function add (x) {}
+      `,
+    },
+    {
       code: 'const a = 1;\r\n/**\r\n * Desc.\r\n */\r\nfunction quux () {}\r\n',
       errors: [
         {
@@ -496,6 +548,17 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+        const a = 1;
+
+        // eslint-disable-next-line no-unused-vars
+        /**
+         * Adds.
+         */
+        function add (x) {}
+      `,
+    },
     {
       code: '/**\n *\n */',
     },
