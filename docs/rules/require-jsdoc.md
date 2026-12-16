@@ -241,6 +241,16 @@ Defaults to `true`.
 The following patterns are considered problems:
 
 ````ts
+export = {load, save};
+
+function load () {}
+
+function save () {}
+
+function other () {}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc comment.
+
 export interface Shape {
   get area (): number;
 }
