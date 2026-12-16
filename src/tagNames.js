@@ -138,6 +138,7 @@ const tsdocTags = {
   alpha: [],
   beta: [],
   decorator: [],
+  defaultValue: [],
   eventProperty: [],
   experimental: [],
   packageDocumentation: [],

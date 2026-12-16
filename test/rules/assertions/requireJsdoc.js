@@ -126,6 +126,39 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+      export type Shape = {
+        get area (): number;
+      };
+    `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          checkGetters: 'no-setter',
+          checkSetters: false,
+          contexts: [
+            'TSMethodSignature',
+          ],
+        },
+      ],
+      output: `
+      export type Shape = {
+        /**
+         *
+         */
+        get area (): number;
+      };
+    `,
+    },
+    {
+      code: `
       export interface Shape {
         get area (): number;
       }
@@ -5380,6 +5413,26 @@ function quux (foo) {
     },
   ],
   valid: [
+    {
+      code: `
+      export type Shape = {
+        get area (): number;
+        set area (value: number);
+      };
+    `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          checkGetters: 'no-setter',
+          checkSetters: 'no-getter',
+          contexts: [
+            'TSMethodSignature',
+          ],
+        },
+      ],
+    },
     {
       code: `
       export interface Shape {

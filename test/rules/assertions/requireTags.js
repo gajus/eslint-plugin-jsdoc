@@ -1,6 +1,26 @@
 export default {
   invalid: [
     {
+      code: '/**\n * Desc.\n */\nfunction quux () {}\n',
+      errors: [
+        {
+          line: 1,
+          message: 'Missing required tag "since"',
+        },
+        {
+          line: 1,
+          message: 'Missing required tag "version"',
+        },
+      ],
+      options: [
+        {
+          tags: [
+            'since', 'version',
+          ],
+        },
+      ],
+    },
+    {
       code: `
         /**
          *
