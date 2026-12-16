@@ -2468,10 +2468,34 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
       if (additiveCommentContexts) {
         for (const [
           idx,
-          {
+          ctxt,
+        ] of /** @type {(ContextObject|string)[]} */ (contexts).entries()) {
+          const {
             comment,
-          },
-        ] of /** @type {ContextObject[]} */ (contexts).entries()) {
+            context: ctxtContext,
+          } = typeof ctxt === 'string' ?
+            {
+              comment: undefined,
+              context: ctxt,
+            } :
+            ctxt;
+
+          // An entry for another kind of node does not apply to this block
+          //   (the rules matching by a `match` option check this themselves)
+          if (
+            !ruleConfig.matchContext && ctxtContext !== 'any' &&
+            (!node || !esquery.matches(
+              /** @type {Node} */ (node),
+              esquery.parse(/** @type {string} */ (ctxtContext)),
+              undefined,
+              {
+                visitorKeys: sourceCode.visitorKeys,
+              },
+            ))
+          ) {
+            continue;
+          }
+
           if (comment && handler(comment, jsdoc) === false) {
             continue;
           }
@@ -2814,10 +2838,11 @@ export default function iterateJsdoc (iterator, ruleConfig) {
           return iterateAllJsdocs(
             iterator,
             ruleConfig,
-            hasObjectAny || ruleConfig.matchContext ?
+            hasObjectAny || ruleConfig.matchContext || ruleConfig.contextSelected ?
               /** @type {ContextObject[]} */ (contexts) :
               null,
-            ruleConfig.matchContext,
+            // Each matching entry is reported, as without an `any` entry
+            ruleConfig.matchContext || ruleConfig.contextSelected,
           ).create(context);
         }
       }
