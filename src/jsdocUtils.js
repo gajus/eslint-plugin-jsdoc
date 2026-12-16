@@ -34,66 +34,6 @@ import {
 let tagStructure;
 
 /**
- * The tag structures built, for each mode and `structuredTags` setting: they
- *   are read-only once built, and rules would otherwise rebuild the same
- *   table for every rule and file.
- * @type {Map<ParserMode, {
- *   byStructuredTags: WeakMap<object, import('./getDefaultTagStructureForMode.js').TagStructure>,
- *   plain?: import('./getDefaultTagStructureForMode.js').TagStructure
- * }>}
- */
-const tagStructureCache = new Map();
-
-/**
- * @param {ParserMode} mode
- * @param {import('./iterateJsdoc.js').StructuredTags|undefined} structuredTags
- * @param {(tagStruct: import('./getDefaultTagStructureForMode.js').TagStructure) => void} onBuild
- *   Gets the new table before the settings are applied (they may throw)
- * @returns {import('./getDefaultTagStructureForMode.js').TagStructure}
- */
-const getCachedTagStructure = (mode, structuredTags, onBuild) => {
-  let entry = tagStructureCache.get(mode);
-  if (!entry) {
-    entry = {
-      byStructuredTags: new WeakMap(),
-    };
-    tagStructureCache.set(mode, entry);
-  }
-
-  const plain = !structuredTags || !Object.keys(structuredTags).length;
-  const cached = plain ?
-    entry.plain :
-    entry.byStructuredTags.get(/** @type {object} */ (structuredTags));
-  if (cached) {
-    return cached;
-  }
-
-  const tagStruct = getDefaultTagStructureForMode(mode);
-  onBuild(tagStruct);
-  // A setting that throws is not cached, so it is reported every time
-  /* c8 ignore next -- Guard: the settings always give an object */
-  overrideTagStructure(structuredTags ?? {}, tagStruct);
-  if (plain) {
-    entry.plain = tagStruct;
-  } else {
-    entry.byStructuredTags.set(/** @type {object} */ (structuredTags), tagStruct);
-  }
-
-  return tagStruct;
-};
-
-/**
- * @param {ParserMode} mode
- * @param {import('./iterateJsdoc.js').StructuredTags} [structuredTags]
- * @returns {void}
- */
-const setTagStructure = (mode, structuredTags) => {
-  tagStructure = getCachedTagStructure(mode, structuredTags, (tagStruct) => {
-    tagStructure = tagStruct;
-  });
-};
-
-/**
  * @typedef {undefined|string|{
  *   name: Integer,
  *   restElement: boolean
@@ -1155,6 +1095,66 @@ const overrideTagStructure = (structuredTags, tagMap = tagStructure) => {
 
     tagStruct.set('typeOrNameRequired', typeOrNameRequired);
   }
+};
+
+/**
+ * The tag structures built, for each mode and `structuredTags` setting: they
+ *   are read-only once built, and rules would otherwise rebuild the same
+ *   table for every rule and file.
+ * @type {Map<ParserMode, {
+ *   byStructuredTags: WeakMap<object, import('./getDefaultTagStructureForMode.js').TagStructure>,
+ *   plain?: import('./getDefaultTagStructureForMode.js').TagStructure
+ * }>}
+ */
+const tagStructureCache = new Map();
+
+/**
+ * @param {ParserMode} mode
+ * @param {import('./iterateJsdoc.js').StructuredTags|undefined} structuredTags
+ * @param {(tagStruct: import('./getDefaultTagStructureForMode.js').TagStructure) => void} onBuild
+ *   Gets the new table before the settings are applied (they may throw)
+ * @returns {import('./getDefaultTagStructureForMode.js').TagStructure}
+ */
+const getCachedTagStructure = (mode, structuredTags, onBuild) => {
+  let entry = tagStructureCache.get(mode);
+  if (!entry) {
+    entry = {
+      byStructuredTags: new WeakMap(),
+    };
+    tagStructureCache.set(mode, entry);
+  }
+
+  const plain = !structuredTags || !Object.keys(structuredTags).length;
+  const cached = plain ?
+    entry.plain :
+    entry.byStructuredTags.get(/** @type {object} */ (structuredTags));
+  if (cached) {
+    return cached;
+  }
+
+  const tagStruct = getDefaultTagStructureForMode(mode);
+  onBuild(tagStruct);
+  // A setting that throws is not cached, so it is reported every time
+  /* c8 ignore next -- Guard: the settings always give an object */
+  overrideTagStructure(structuredTags ?? {}, tagStruct);
+  if (plain) {
+    entry.plain = tagStruct;
+  } else {
+    entry.byStructuredTags.set(/** @type {object} */ (structuredTags), tagStruct);
+  }
+
+  return tagStruct;
+};
+
+/**
+ * @param {ParserMode} mode
+ * @param {import('./iterateJsdoc.js').StructuredTags} [structuredTags]
+ * @returns {void}
+ */
+const setTagStructure = (mode, structuredTags) => {
+  tagStructure = getCachedTagStructure(mode, structuredTags, (tagStruct) => {
+    tagStructure = tagStruct;
+  });
 };
 
 /**
@@ -2518,10 +2518,10 @@ export {
   getDocumentNamepathDefiningTags,
   getFunctionParameterNames,
   getIndent,
-  getLineBreakBefore,
   getInlineTags,
   getJSDocCommentBlocks,
   getJsdocTagsDeep,
+  getLineBreakBefore,
   getPreferredTagName,
   getPreferredTagNameSimple,
   getRegexFromString,

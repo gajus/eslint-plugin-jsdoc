@@ -938,38 +938,6 @@ const parseRecursive = function (node, globalVars, opts) {
 };
 
 /**
- * The symbol tables of each AST (for each set of options), as they do not
- *   depend on the node asked about unless `ancestorsOnly` is set
- * @type {WeakMap<object, Map<string, CreatedNode>>}
- */
-const parseCache = new WeakMap();
-
-/**
- * @param {import('eslint').Rule.Node} ast
- * @param {import('eslint').Rule.Node} node
- * @param {import('./rules/requireJsdoc.js').RequireJsdocOpts} opt
- * @returns {CreatedNode}
- */
-const parse = function (ast, node, opt) {
-  if (opt && !opt.ancestorsOnly) {
-    const key = JSON.stringify(opt);
-    let byOpts = parseCache.get(ast);
-    if (!byOpts) {
-      byOpts = new Map();
-      parseCache.set(ast, byOpts);
-    }
-
-    if (!byOpts.has(key)) {
-      byOpts.set(key, parseUncached(ast, node, opt));
-    }
-
-    return /** @type {CreatedNode} */ (byOpts.get(key));
-  }
-
-  return parseUncached(ast, node, opt);
-};
-
-/**
  *
  * @param {import('eslint').Rule.Node} ast
  * @param {import('eslint').Rule.Node} node
@@ -1008,6 +976,38 @@ const parseUncached = function (ast, node, opt) {
     globalVars,
     props: {},
   };
+};
+
+/**
+ * The symbol tables of each AST (for each set of options), as they do not
+ *   depend on the node asked about unless `ancestorsOnly` is set
+ * @type {WeakMap<object, Map<string, CreatedNode>>}
+ */
+const parseCache = new WeakMap();
+
+/**
+ * @param {import('eslint').Rule.Node} ast
+ * @param {import('eslint').Rule.Node} node
+ * @param {import('./rules/requireJsdoc.js').RequireJsdocOpts} opt
+ * @returns {CreatedNode}
+ */
+const parse = function (ast, node, opt) {
+  if (opt && !opt.ancestorsOnly) {
+    const key = JSON.stringify(opt);
+    let byOpts = parseCache.get(ast);
+    if (!byOpts) {
+      byOpts = new Map();
+      parseCache.set(ast, byOpts);
+    }
+
+    if (!byOpts.has(key)) {
+      byOpts.set(key, parseUncached(ast, node, opt));
+    }
+
+    return /** @type {CreatedNode} */ (byOpts.get(key));
+  }
+
+  return parseUncached(ast, node, opt);
 };
 
 const accessibilityNodes = new Set([

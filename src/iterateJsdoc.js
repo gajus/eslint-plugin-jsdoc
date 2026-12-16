@@ -764,10 +764,10 @@ const getNodeComments = (sourceCode, settings) => {
       }
 
       /* c8 ignore next -- Guard: a node type without visitor keys */
-      for (const key of visitorKeys[node.type] ?? []) {
+      for (const visitorKey of visitorKeys[node.type] ?? []) {
         const value = /** @type {Record<string, unknown>} */ (
           /** @type {unknown} */ (node)
-        )[key];
+        )[visitorKey];
         const children = Array.isArray(value) ? value : [
           value,
         ];
