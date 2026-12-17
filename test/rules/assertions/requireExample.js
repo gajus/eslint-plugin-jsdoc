@@ -483,6 +483,23 @@ function quux () {
         function quux (foo) {}
       `,
     },
+    {
+      code: `
+        /**
+         * @param foo
+         * \`\`\`
+         * quux(foo);
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @example declaration.',
+        },
+      ],
+      output: null,
+    },
   ],
   valid: [
     {

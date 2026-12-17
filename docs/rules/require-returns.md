@@ -959,6 +959,18 @@ function one () {
   return 1;
 }
 // Message: Found more than one @returns declaration.
+
+/**
+ * Example:
+ *
+ * ```
+ * quux(1);
+ */
+function quux (foo) {
+  return foo;
+}
+// "jsdoc/require-returns": ["error"|"warn", {"enableFixer":true}]
+// Message: Missing JSDoc @returns declaration.
 ````
 
 

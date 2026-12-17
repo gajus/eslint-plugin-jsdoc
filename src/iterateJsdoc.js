@@ -580,6 +580,33 @@ const {
 } = util;
 
 /**
+ * Whether a line of the block has a tag after an unclosed Markdown fence.
+ *   Like `comment-parser`, a line with an odd number of fences (three
+ *   backticks) opens or closes one, and the lines in a fence are text, not
+ *   tags.
+ * @param {import('comment-parser').Line[]} source
+ * @returns {boolean}
+ */
+const hasTagInFence = (source) => {
+  let inFence = false;
+  for (const {
+    tokens,
+  } of source) {
+    if (inFence && tokens.tag) {
+      return true;
+    }
+
+    const content = tokens.tag + tokens.postTag + tokens.type +
+      tokens.postType + tokens.name + tokens.postName + tokens.description;
+    if (content.split('```').length % 2 === 0) {
+      inFence = !inFence;
+    }
+  }
+
+  return false;
+};
+
+/**
  * Should use ESLint rule's typing.
  * @typedef {import('eslint').Rule.RuleMetaData} EslintRuleMeta
  */
@@ -991,10 +1018,10 @@ const getUtils = (
    *   reports (as `require-param` does, so each report fixes every missing
    *   tag) makes the same change for each, so the text is built only once
    *   (as otherwise k reports each build a block of k tags, which takes cubic
-   *   time and memory).
+   *   time and memory). It is `null` when the handler gives no fix.
    * @type {WeakMap<
    *   (fixer: import('eslint').Rule.RuleFixer) => import('eslint').Rule.Fix|void,
-   *   string
+   *   string|null
    * >}
    */
   const replacementByHandler = new WeakMap();
@@ -1012,7 +1039,17 @@ const getUtils = (
         let replacement = replacementByHandler.get(fixHandler);
         if (replacement === undefined) {
           replacement = utils.stringify(jsdoc, specRewire);
+          // A tag added after an unclosed fence is text when the block is
+          //   parsed again, so it would be reported, and added, on each pass
+          if (hasTagInFence(jsdoc.source)) {
+            replacement = null;
+          }
+
           replacementByHandler.set(fixHandler, replacement);
+        }
+
+        if (replacement === null) {
+          return null;
         }
 
         if (!replacement) {

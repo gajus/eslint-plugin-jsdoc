@@ -3755,6 +3755,53 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux ({a}) {}
       `,
     },
+    {
+      code: `
+        /**
+         * Example:
+         *
+         * \`\`\`
+         * quux();
+         */
+        function quux (foo, bar) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "foo" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "bar" declaration.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        /**
+         * @example
+         * \`\`\`js
+         * quux();
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "foo" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * @param foo
+         * @example
+         * \`\`\`js
+         * quux();
+         */
+        function quux (foo) {}
+      `,
+    },
   ],
   valid: [
     {
