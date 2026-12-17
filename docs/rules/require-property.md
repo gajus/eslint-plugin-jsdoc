@@ -91,6 +91,13 @@ function foo( abc ) {
  * foo();
  */
 // Message: Missing JSDoc @property.
+
+/**
+ * @typedef {object} SomeName
+ * ```
+ * foo();
+ */
+// Message: Missing JSDoc @property.
 ````
 
 

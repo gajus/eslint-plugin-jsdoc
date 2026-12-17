@@ -575,5 +575,49 @@ export default /** @type {import('../index.js').TestCases} */ ({
         sourceType: 'module',
       },
     },
+    {
+      code: `
+        /**
+         * Returns a function that saves data.
+         * @returns {() => Promise<void>} The save function.
+         */
+        export function createSaver() {
+          /**
+           * Saves data.
+           * @rejects {Error} When saving fails.
+           */
+          async function save() {
+            await Promise.resolve();
+            throw new Error('failed');
+          }
+
+          return save;
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * Returns a function that saves data.
+         * @returns {() => Promise<void>} The save function.
+         */
+        export function createSaver() {
+          /**
+           * Saves data.
+           * @rejects {Error} When saving fails.
+           */
+          async function save() {
+            try {
+              await Promise.resolve();
+              throw new Error('failed');
+            } finally {
+              console.log('done');
+            }
+          }
+
+          return save;
+        }
+      `,
+    },
   ],
 });
