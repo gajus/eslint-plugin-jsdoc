@@ -42,6 +42,33 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * @type {string}
+       */
+      let quux;
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'A tag is restricted.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            {
+              // The block has no \`@see\`, but the selector after the comma
+              //   still matches it
+              comment: 'JsdocBlock:has(JsdocTag[tag=see]), JsdocBlock:has(JsdocTag[tag=type])',
+              context: 'any',
+              message: 'A tag is restricted.',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+      /**
        *
        */
       function quux () {

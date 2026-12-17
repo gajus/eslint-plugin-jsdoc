@@ -6,13 +6,11 @@ import {
   getDocumentNamepathDefiningTags,
   getJSDocCommentBlocks,
   isDocumentNamepathDefiningTag,
+  parseTypeIfValid,
 } from '../jsdocUtils.js';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   getJSDocComment,
-  parse as parseType,
   traverse,
-  tryParse as tryParseType,
 } from '@es-joy/jsdoccomment';
 import {
   parseImportsExports,
@@ -348,23 +346,18 @@ export default iterateJsdoc(({
    */
   const tagToParsedType = (propertyName) => {
     return (tag) => {
-      try {
-        const potentialType = tag[
-          /** @type {"type"|"name"|"namepathOrURL"} */ (propertyName)
-        ];
-        return {
-          parsedType: mode === 'permissive' ?
-            tryParseType(/** @type {string} */ (potentialType), undefined, {
-              computedPropertyParser,
-            }) :
-            parseType(/** @type {string} */ (potentialType), mode, {
-              computedPropertyParser,
-            }),
+      const potentialType = tag[
+        /** @type {"type"|"name"|"namepathOrURL"} */ (propertyName)
+      ];
+      const parsedType = parseTypeIfValid(
+        /** @type {string} */ (potentialType), mode,
+      );
+      return parsedType ?
+        {
+          parsedType,
           tag,
-        };
-      } catch {
-        return undefined;
-      }
+        } :
+        undefined;
     };
   };
 
