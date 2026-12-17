@@ -1,5 +1,9 @@
 import iterateJsdoc from '../iterateJsdoc.js';
 import {
+  getLineBreakBefore,
+  usesCrlf,
+} from '../jsdocUtils.js';
+import {
   stringify as stringifyComment,
 } from 'comment-parser';
 
@@ -419,7 +423,7 @@ export default iterateJsdoc(({
    */
   const removeJsdocFix = (fixer) => {
     const text = sourceCode.text;
-    const lastLineBreakPos = text.slice(0, jsdocNode.range[0]).search(/\n[ \t]*$/v);
+    const lastLineBreakPos = getLineBreakBefore(text, jsdocNode.range[0], false);
     if (lastLineBreakPos > -1) {
       return fixer.removeRange([
         lastLineBreakPos, jsdocNode.range[1],
@@ -553,7 +557,7 @@ export default iterateJsdoc(({
     return (fixer) => {
       /** @type {import('eslint').Rule.Fix[]} */
       const fixes = [];
-      const lineBreak = sourceCode.text.includes('\r\n') ? '\r\n' : '\n';
+      const lineBreak = usesCrlf(sourceCode) ? '\r\n' : '\n';
       const commentText = sourceCode.getText(jsdocNode);
       const commentLines = commentText.split(/\r?\n/v);
       /** @type {Set<number>} */

@@ -6,10 +6,13 @@ const middleAsterisksNoBlockWS = /^\*+/v;
 const fenceRegex = /^(?:`{3,}|~{3,})/v;
 
 const endAsterisksSingleLineBlockWS = /\*((?:\*|(?: |\t))*)\*$/v;
-const endAsterisksMultipleLineBlockWS = /((?:\*|(?: |\t))*)\*$/v;
+// Tried only where a run of `*`, spaces and tabs starts (the leftmost match is
+//   always the start of the last run), as trying from each character of a long
+//   run reads the run again each time
+const endAsterisksMultipleLineBlockWS = /(?<![* \t])((?:\*|(?: |\t))*)\*$/v;
 
 const endAsterisksSingleLineNoBlockWS = /\*(\**)\*$/v;
-const endAsterisksMultipleLineNoBlockWS = /(\**)\*$/v;
+const endAsterisksMultipleLineNoBlockWS = /(?<!\*)(\**)\*$/v;
 
 export default iterateJsdoc(({
   context,

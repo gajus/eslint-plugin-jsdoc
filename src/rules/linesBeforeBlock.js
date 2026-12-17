@@ -1,4 +1,7 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import {
+  usesCrlf,
+} from '../jsdocUtils.js';
 
 /**
  * Punctuators that begin a logical group should not require a line before it skipped. Specifically
@@ -17,29 +20,45 @@ const nextLineDirective = /^\s*(?:(?:eslint|oxlint)-disable-next-line|@ts-(?:exp
 
 /**
  * The directive comments on the lines right above the block apply to it, so
- *   the lines are counted, and added, above them: removes them from the end
- *   of `tokensBefore` and gives the first of them (or the block)
- * @param {{loc?: import('eslint').AST.SourceLocation|null}} jsdocNode
- * @param {(import('eslint').AST.Token|import('estree').Comment)[]} tokensBefore
- * @returns {{loc?: import('eslint').AST.SourceLocation|null}}
+ *   the lines are counted, and added, above them: the first of them (or the
+ *   block), and the token before it
+ * @param {import('eslint').SourceCode} sourceCode
+ * @param {import('eslint').AST.Token|import('estree').Comment} jsdocNode
+ * @returns {{
+ *   blockStart: import('eslint').AST.Token|import('estree').Comment,
+ *   tokenBefore: import('eslint').AST.Token|import('estree').Comment|null
+ * }}
  */
-const skipDirectivesBefore = (jsdocNode, tokensBefore) => {
+const skipDirectivesBefore = (sourceCode, jsdocNode) => {
   let blockStart = jsdocNode;
-  let tokenBefore = tokensBefore.at(-1);
+  // One token at a time: `getTokensBefore` would build a list of every token
+  //   from the start of the file, for every block
+  let tokenBefore = sourceCode.getTokenBefore(jsdocNode, {
+    includeComments: true,
+  });
   while (
     tokenBefore &&
     (tokenBefore.type === 'Line' || tokenBefore.type === 'Block') &&
     nextLineDirective.test(tokenBefore.value) &&
     /** @type {number} */ (blockStart.loc?.start?.line) -
-    /** @type {number} */ (tokenBefore.loc?.end?.line) === 1 &&
-    tokensBefore.at(-2)?.loc?.end?.line !== tokenBefore.loc?.start?.line
+    /** @type {number} */ (tokenBefore.loc?.end?.line) === 1
   ) {
+    const prior = sourceCode.getTokenBefore(tokenBefore, {
+      includeComments: true,
+    });
+    // A directive after code on its line is for that code
+    if (prior?.loc?.end?.line === tokenBefore.loc?.start?.line) {
+      break;
+    }
+
     blockStart = tokenBefore;
-    tokensBefore.pop();
-    tokenBefore = tokensBefore.at(-1);
+    tokenBefore = prior;
   }
 
-  return blockStart;
+  return {
+    blockStart,
+    tokenBefore,
+  };
 };
 
 export default iterateJsdoc(({
@@ -63,12 +82,13 @@ export default iterateJsdoc(({
     return;
   }
 
-  const tokensBefore = sourceCode.getTokensBefore(jsdocNode, {
-    includeComments: true,
-  });
-  const blockStart = skipDirectivesBefore(jsdocNode, tokensBefore);
-  const tokenBefore = tokensBefore.at(-1);
-
+  const {
+    blockStart,
+    tokenBefore,
+  } = skipDirectivesBefore(
+    sourceCode,
+    /** @type {import('estree').Comment} */ (/** @type {unknown} */ (jsdocNode)),
+  );
   if (
     !tokenBefore || (
       tokenBefore.type === 'Punctuator' &&
@@ -110,7 +130,9 @@ export default iterateJsdoc(({
           let startColumn;
           while (tokenPrior && tokenPrior?.loc?.start?.line === startLine) {
             startColumn = tokenPrior.loc?.start?.column;
-            tokenPrior = tokensBefore.pop();
+            tokenPrior = sourceCode.getTokenBefore(tokenPrior, {
+              includeComments: true,
+            }) ?? undefined;
           }
 
           indent = ' '.repeat(
@@ -120,7 +142,7 @@ export default iterateJsdoc(({
         }
       }
 
-      const lineBreak = sourceCode.text.includes('\r\n') ? '\r\n' : '\n';
+      const lineBreak = usesCrlf(sourceCode) ? '\r\n' : '\n';
 
       return fixer.insertTextAfter(
         /** @type {import('eslint').AST.Token} */

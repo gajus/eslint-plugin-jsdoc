@@ -62,6 +62,13 @@ The minimum number of lines to require. Defaults to 1.
 The following patterns are considered problems:
 
 ````ts
+const a = 1; // @ts-ignore
+/**
+ * Adds.
+ */
+function add (x) {}
+// Message: Required 1 line(s) before JSDoc block
+
 const a = 1;
 // eslint-disable-next-line no-unused-vars
 /**

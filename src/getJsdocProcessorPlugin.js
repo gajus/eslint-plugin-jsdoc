@@ -91,6 +91,31 @@ const getLinesCols = (text) => {
   ];
 };
 
+/**
+ * The language of an example fenced as a whole (`` ```js ... ``` ``): the same
+ *   as `/^\s*```(?<language>\S+)([\s\S]*)```\s*$/v` gives, found in linear
+ *   time (that pattern backtracks over a long run of backticks).
+ * @param {string} source
+ * @returns {string|null}
+ */
+const getFenceLanguage = (source) => {
+  const open = (/^\s*```/v).exec(source);
+  if (!open) {
+    return null;
+  }
+
+  const start = open[0].length;
+  const run = (/^\S+/v).exec(source.slice(start))?.[0];
+  const trimmed = source.trimEnd();
+  if (!run || !trimmed.endsWith('```')) {
+    return null;
+  }
+
+  // The language ends before the closing fence
+  const length = Math.min(run.length, trimmed.length - 3 - start);
+  return length < 1 ? null : source.slice(start, start + length);
+};
+
 const hostLineBreak = /[\n\r\u2028\u2029]/v;
 
 // A line opening or closing a Markdown code block
@@ -235,6 +260,24 @@ export const getJsdocProcessorPlugin = (options = {}) => {
     rejectExampleCodeRegex = null,
     sourceType = 'module',
   } = options;
+
+  // Text that one of the checked tags needs (a superset, as `@default`
+  //   also covers `@defaultvalue`, `@arg` covers `@argument` and `@prop`
+  //   covers `@property`)
+  const checkedTagMarkers = [
+    ...checkExamples ? [
+      '@example',
+    ] : [],
+    ...checkDefaults ? [
+      '@default',
+    ] : [],
+    ...checkParams ? [
+      '@param', '@arg',
+    ] : [],
+    ...checkProperties ? [
+      '@prop',
+    ] : [],
+  ];
 
   /** @type {RegExp} */
   let exampleCodeRegExp;
@@ -413,18 +456,21 @@ export const getJsdocProcessorPlugin = (options = {}) => {
 
         const virtualText =
           // See https://github.com/gajus/eslint-plugin-jsdoc/issues/710
-          src.replaceAll(/(?<=\*)\\(?=\\*\/)/gv, '').replaceAll(/&([^\s;]+);/gv, (_, code) => {
+          // A reference is tried only where a run of characters without a
+          //   space or `;` starts (the text before its `&` is kept), as trying
+          //   from each `&` of a long run reads the run again each time
+          src.replaceAll(/(?<=\*)\\(?=\\*\/)/gv, '').replaceAll(/(?<![^\s;])(?<pre>[^\s;\u{26}]*)&(?<code>[^\s;]+);/gv, (_, pre, code) => {
             // Dec
             if ((/^#\d+$/v).test(code)) {
-              return decodeCodePoint(Number.parseInt(code.slice(1), 10));
+              return pre + decodeCodePoint(Number.parseInt(code.slice(1), 10));
             }
 
             // Hex
             if ((/^#x\d+$/v).test(code)) {
-              return decodeCodePoint(Number.parseInt(code.slice(2), 16));
+              return pre + decodeCodePoint(Number.parseInt(code.slice(2), 16));
             }
 
-            return decode(_, {
+            return pre + decode(`&${code};`, {
               level: 'html5',
             });
           });
@@ -598,9 +644,9 @@ export const getJsdocProcessorPlugin = (options = {}) => {
 
       // If `allowedLanguagesToProcess` is falsy, all languages should be processed.
       if (allowedLanguagesToProcess) {
-        const matches = (/^\s*```(?<language>\S+)([\s\S]*)```\s*$/v).exec(source);
-        if (matches?.groups && !allowedLanguagesToProcess.includes(
-          matches.groups.language.toLowerCase(),
+        const language = getFenceLanguage(source);
+        if (language !== null && !allowedLanguagesToProcess.includes(
+          language.toLowerCase(),
         )) {
           return;
         }
@@ -1156,6 +1202,16 @@ export const getJsdocProcessorPlugin = (options = {}) => {
               text,
             };
 
+            // Without any tag to check, there is nothing to extract, so the
+            //   file is not parsed for its comments
+            if (!checkedTagMarkers.some((marker) => {
+              return text.includes(marker);
+            })) {
+              return [
+                text,
+              ];
+            }
+
             // May be running a second time so catch and ignore
             try {
               host.comments = parseComments(text);
@@ -1167,6 +1223,11 @@ export const getJsdocProcessorPlugin = (options = {}) => {
 
             /** @type {[number, number][]} */
             const commentLineCols = [];
+            // The line and column of each comment, counted on from the
+            //   previous comment instead of from the start of the file
+            let scannedTo = 0;
+            let lineCount = 0;
+            let lastLineBreak = -1;
             /** @type {CommentInfo[]} */
             const comments = [];
             const jsdocComments = host.comments.filter((comment) => {
@@ -1177,12 +1238,17 @@ export const getJsdocProcessorPlugin = (options = {}) => {
                 end,
                 /* c8 ignore next -- Unsupporting processors only? */
               ] = comment.range ?? [];
-              const textToStart = text.slice(0, start);
+              const commentStart = /** @type {number} */ (start);
+              for (let idx = scannedTo; idx < commentStart; idx++) {
+                if (text[idx] === '\n') {
+                  lineCount++;
+                  lastLineBreak = idx;
+                }
+              }
 
-              const [
-                lines,
-                cols,
-              ] = getLinesCols(textToStart);
+              scannedTo = Math.max(scannedTo, commentStart);
+              const lines = lineCount;
+              const cols = commentStart - lastLineBreak - 1;
 
               // const lines = [...textToStart.matchAll(/\n/gv)].length
               // const lastLinePos = textToStart.lastIndexOf('\n');

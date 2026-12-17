@@ -36,6 +36,12 @@ The following patterns are not considered problems:
 
 ````ts
 /**
+ * A block without the tag is not checked.
+ * @param {string} a The a.
+ */
+function quux (a) {}
+
+/**
  * @next {SomeType}
  */
 ````

@@ -5,6 +5,16 @@ import {
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
+      code: 'const a = 1; // @ts-ignore\n/**\n * Adds.\n */\nfunction add (x) {}\n',
+      errors: [
+        {
+          line: 2,
+          message: 'Required 1 line(s) before JSDoc block',
+        },
+      ],
+      output: 'const a = 1; // @ts-ignore\n\n/**\n * Adds.\n */\nfunction add (x) {}\n',
+    },
+    {
       code: `
         const a = 1;
         // eslint-disable-next-line no-unused-vars

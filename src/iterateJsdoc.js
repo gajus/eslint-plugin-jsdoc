@@ -746,6 +746,178 @@ const getBasicUtils = (context, {
  */
 
 /**
+ * For a `comment` selector of the form `JsdocBlock:has(JsdocTag[tag=name]...)`
+ *   or `JsdocBlock:has(JsdocTag[tag=/regex/]...)` (and no `,`), a test of the
+ *   tag names a block must have to match it; `null` for any other selector.
+ * @type {Map<string, ((tagName: string) => boolean)|null>}
+ */
+const requiredTagTests = new Map();
+
+/**
+ * @param {string} selector
+ * @returns {((tagName: string) => boolean)|null}
+ */
+const getRequiredTagTest = (selector) => {
+  let test = requiredTagTests.get(selector);
+  if (test === undefined) {
+    const match = selector.includes(',') ?
+      null :
+      (/^JsdocBlock:has\(JsdocTag\[tag=(?:(?<name>\w+)|\/(?<pattern>[^\/]+)\/)\]/v).exec(selector);
+    if (match?.groups?.name) {
+      const {
+        name,
+      } = match.groups;
+      test = (tagName) => {
+        return tagName === name;
+      };
+    } else if (match?.groups?.pattern) {
+      // As esquery builds it, without flags
+      // eslint-disable-next-line require-unicode-regexp -- Same as esquery
+      const regex = new RegExp(match.groups.pattern);
+      test = (tagName) => {
+        return regex.test(tagName);
+      };
+    } else {
+      test = null;
+    }
+
+    requiredTagTests.set(selector, test);
+  }
+
+  return test;
+};
+
+/**
+ * A `comment` selector which needs a tag the block does not have cannot
+ *   match, so the block is not converted and matched (which rules such as
+ *   `require-next-type` otherwise do for every block).
+ * @param {import('@es-joy/jsdoccomment').CommentHandler} handler
+ * @returns {import('@es-joy/jsdoccomment').CommentHandler}
+ */
+const skipBlocksWithoutRequiredTag = (handler) => {
+  return (commentSelector, jsdoc) => {
+    const test = getRequiredTagTest(commentSelector);
+    if (test && !jsdoc.tags.some(({
+      tag,
+    }) => {
+      return test(tag);
+    })) {
+      return false;
+    }
+
+    return handler(commentSelector, jsdoc);
+  };
+};
+
+/**
+ * Each node of a file (in the order ESLint visits them, without `Program`)
+ *   with its JSDoc block, for each `minLines` and `maxLines`: found once per
+ *   file for all the rules iterating all blocks.
+ * @type {WeakMap<object, Map<number, Map<number, [
+ *   import('eslint').Rule.Node,
+ *   import('estree').Comment|null
+ * ][]>>>}
+ */
+const nodeCommentsCache = new WeakMap();
+
+/**
+ * The keys of a node whose type the parser gives no visitor keys for, as
+ *   ESLint finds them (`getKeys` of `eslint-visitor-keys`)
+ * @param {object} node
+ * @returns {string[]}
+ */
+const getFallbackKeys = (node) => {
+  return Object.keys(node).filter((key) => {
+    return key !== 'parent' && key !== 'leadingComments' &&
+      key !== 'trailingComments' && !key.startsWith('_');
+  });
+};
+
+/**
+ * @param {import('eslint').SourceCode} sourceCode
+ * @param {Settings} settings
+ * @returns {[import('eslint').Rule.Node, import('estree').Comment|null][]}
+ */
+const getNodeComments = (sourceCode, settings) => {
+  let byMinLines = nodeCommentsCache.get(sourceCode);
+  if (!byMinLines) {
+    byMinLines = new Map();
+    nodeCommentsCache.set(sourceCode, byMinLines);
+  }
+
+  let byMaxLines = byMinLines.get(settings.minLines);
+  if (!byMaxLines) {
+    byMaxLines = new Map();
+    byMinLines.set(settings.minLines, byMaxLines);
+  }
+
+  let nodeComments = byMaxLines.get(settings.maxLines);
+  if (!nodeComments) {
+    /** @type {[import('eslint').Rule.Node, import('estree').Comment|null][]} */
+    const list = [];
+    const {
+      visitorKeys,
+    } = sourceCode;
+    // As `getJSDocComment` recognizes a block (comments are in order)
+    const firstBlock = sourceCode.getAllComments().find((comment) => {
+      return comment.type === 'Block' && (/^\*\s/v).test(comment.value);
+    });
+    const firstBlockEnd = firstBlock ?
+      /** @type {[number, number]} */ (firstBlock.range)[1] :
+      Number.POSITIVE_INFINITY;
+
+    // A stack, not a recursion, so that a deep AST cannot overflow the call
+    //   stack; the children are pushed last first, so that they come out in
+    //   ESLint's order
+    /** @type {import('eslint').Rule.Node[]} */
+    const stack = [
+      /** @type {import('eslint').Rule.Node} */ (
+        /** @type {unknown} */ (sourceCode.ast)
+      ),
+    ];
+    while (stack.length) {
+      const node = /** @type {import('eslint').Rule.Node} */ (stack.pop());
+      if (node.type !== 'Program') {
+        list.push([
+          node,
+          // A block documents a node (or an ancestor) after it, so a node
+          //   starting before the first block ends has none
+          /** @type {[number, number]} */ (node.range)[0] < firstBlockEnd ?
+            null :
+            /** @type {import('estree').Comment|null} */ (
+              getJSDocComment(sourceCode, node, settings)
+            ),
+        ]);
+      }
+
+      /** @type {import('eslint').Rule.Node[]} */
+      const children = [];
+      for (const visitorKey of visitorKeys[node.type] ?? getFallbackKeys(node)) {
+        const value = /** @type {Record<string, unknown>} */ (
+          /** @type {unknown} */ (node)
+        )[visitorKey];
+        for (const child of Array.isArray(value) ? value : [
+          value,
+        ]) {
+          if (child && typeof child.type === 'string') {
+            children.push(child);
+          }
+        }
+      }
+
+      for (let idx = children.length - 1; idx >= 0; idx--) {
+        stack.push(children[idx]);
+      }
+    }
+
+    nodeComments = list;
+    byMaxLines.set(settings.maxLines, nodeComments);
+  }
+
+  return nodeComments;
+};
+
+/**
  * @param {Node|null} node
  * @param {JsdocBlockWithInline} jsdoc
  * @param {import('eslint').AST.Token} jsdocNode
@@ -770,17 +942,20 @@ const getUtils = (
   ruleConfig,
   indent,
 ) => {
-  const ancestors = /** @type {import('eslint').Rule.Node[]} */ (node ?
-    (sc.getAncestors ?
-      (
-        sc.getAncestors(node)
-      /* c8 ignore next 5 */
-      ) :
-      (
-        // @ts-expect-error ESLint 8
-        context.getAncestors()
-      )) :
-    []);
+  // Found when needed: most rules never use them
+  const getAncestors = () => {
+    return /** @type {import('eslint').Rule.Node[]} */ (node ?
+      (sc.getAncestors ?
+        (
+          sc.getAncestors(node)
+        /* c8 ignore next 5 */
+        ) :
+        (
+          // @ts-expect-error ESLint 8
+          context.getAncestors()
+        )) :
+      []);
+  };
 
   /* c8 ignore next -- Fallback to deprecated method */
   const {
@@ -879,9 +1054,9 @@ const getUtils = (
 
         if (!replacement) {
           const text = sourceCode.getText();
-          const lastLineBreakPos = text.slice(
-            0, jsdocNode.range[0],
-          ).search(/\r?\n[ \t]*$/v);
+          const lastLineBreakPos = jsdocUtils.getLineBreakBefore(
+            text, jsdocNode.range[0], true,
+          );
           const textAfter = text.slice(jsdocNode.range[1]);
           // The whole line goes only if the block is alone on it; code after
           //   the block (`/** @type {number} */ let x = 5`) keeps its line
@@ -1297,7 +1472,7 @@ const getUtils = (
   };
 
   // `comment-parser` keeps the `\r` of a CRLF line break in `lineEnd`
-  const newLineEnd = sourceCode.text.includes('\r\n') ? '\r' : '';
+  const newLineEnd = jsdocUtils.usesCrlf(sourceCode) ? '\r' : '';
   utils.newLineEnd = newLineEnd;
 
   // From last to first, as printed on a line
@@ -1962,7 +2137,7 @@ const getUtils = (
   /** @type {GetClassNode} */
   utils.getClassNode = () => {
     return [
-      ...ancestors, node,
+      ...getAncestors(), node,
     ].toReversed().find((parent) => {
       return parent && [
         'ClassDeclaration', 'ClassExpression',
@@ -2152,9 +2327,8 @@ const getSettings = (context) => {
   };
   /* eslint-enable perfectionist/sort-objects */
 
-  jsdocUtils.setTagStructure(settings.mode);
   try {
-    jsdocUtils.overrideTagStructure(settings.structuredTags);
+    jsdocUtils.setTagStructure(settings.mode, settings.structuredTags);
   } catch (error) {
     context.report({
       loc: {
@@ -2692,10 +2866,10 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
       }
 
       if (contexts) {
-        handler = commentHandler({
+        handler = skipBlocksWithoutRequiredTag(commentHandler({
           ...settings,
           mode: settings.mode === 'permissive' ? 'typescript' : settings.mode,
-        });
+        }));
       }
 
       const trackedJsdocs = new Set();
@@ -2705,56 +2879,89 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
       const heldJsdocs = new Map();
       const state = {};
 
-      return {
-        /**
-         * @param {import('eslint').Rule.Node} node
-         * @returns {void}
-         */
-        '*:not(Program)' (node) {
-          const commentNode = getJSDocComment(
-            sourceCode, node, /** @type {Settings} */ (settings),
-          );
-
-          // Check the block with the function it documents, as the default
-          //   contexts do, not with the node holding it
-          if (heldJsdocs.has(commentNode) && defaultFunctionTypes.has(node.type)) {
-            heldJsdocs.delete(commentNode);
-            callIterator(context, node, [
-              /** @type {import('estree').Comment} */
-              (commentNode),
-            ], /** @type {StateObject} */ (state));
-            return;
-          }
-
-          if (!ruleConfig.noTracking && trackedJsdocs.has(commentNode)) {
-            return;
-          }
-
-          if (!commentNode) {
-            if (ruleConfig.nonComment) {
-              const ste = /** @type {StateObject} */ (state);
-              ruleConfig.nonComment({
-                node,
-                state: ste,
-              });
-            }
-
-            return;
-          }
-
-          trackedJsdocs.add(commentNode);
-          if (
-            ruleConfig.contextDefaults && !ruleConfig.noTracking &&
-            !defaultFunctionTypes.has(node.type)
-          ) {
-            heldJsdocs.set(commentNode, node);
-            return;
-          }
-
+      /**
+       * @param {import('eslint').Rule.Node} node
+       * @param {import('estree').Comment|null} commentNode
+       * @returns {void}
+       */
+      const visitNode = (node, commentNode) => {
+        // Check the block with the function it documents, as the default
+        //   contexts do, not with the node holding it
+        if (heldJsdocs.has(commentNode) && defaultFunctionTypes.has(node.type)) {
+          heldJsdocs.delete(commentNode);
           callIterator(context, node, [
             /** @type {import('estree').Comment} */
             (commentNode),
           ], /** @type {StateObject} */ (state));
+          return;
+        }
+
+        if (!ruleConfig.noTracking && trackedJsdocs.has(commentNode)) {
+          return;
+        }
+
+        if (!commentNode) {
+          if (ruleConfig.nonComment) {
+            const ste = /** @type {StateObject} */ (state);
+            ruleConfig.nonComment({
+              node,
+              state: ste,
+            });
+          }
+
+          return;
+        }
+
+        trackedJsdocs.add(commentNode);
+        if (
+          ruleConfig.contextDefaults && !ruleConfig.noTracking &&
+          !defaultFunctionTypes.has(node.type)
+        ) {
+          heldJsdocs.set(commentNode, node);
+          return;
+        }
+
+        callIterator(context, node, [
+          /** @type {import('estree').Comment} */
+          (commentNode),
+        ], /** @type {StateObject} */ (state));
+      };
+
+      // ESLint before 8.38 finds the scope and ancestors from where the
+      //   traversal is, so each node is then visited where it is reached
+      /* c8 ignore next 13 -- ESLint < 8.38 */
+      const nodeHandlers = typeof sourceCode.getScope === 'function' &&
+        typeof sourceCode.getAncestors === 'function' ?
+        {} :
+        {
+          /**
+           * @param {import('eslint').Rule.Node} node
+           * @returns {void}
+           */
+          '*:not(Program)' (node) {
+            visitNode(node, /** @type {import('estree').Comment|null} */ (
+              getJSDocComment(sourceCode, node, /** @type {Settings} */ (settings))
+            ));
+          },
+        };
+
+      return {
+        ...nodeHandlers,
+        // Every node with its block, from one walk shared by the rules
+        //   iterating all blocks, instead of each rule visiting every node
+        //   and looking up its block
+        Program () {
+          /* c8 ignore next 3 -- ESLint < 8.38 */
+          if (nodeHandlers['*:not(Program)']) {
+            return;
+          }
+
+          for (const [
+            node,
+            commentNode,
+          ] of getNodeComments(sourceCode, /** @type {Settings} */ (settings))) {
+            visitNode(node, commentNode);
+          }
         },
         'Program:exit' () {
           for (const [
