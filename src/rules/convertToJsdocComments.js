@@ -5,6 +5,7 @@ import {
   enforcedContexts,
   getContextObject,
   getIndent,
+  usesCrlf,
 } from '../jsdocUtils.js';
 import {
   getDecorator,
@@ -107,7 +108,7 @@ export default {
      */
     const reportedComments = new Set();
 
-    const lineBreak = sourceCode.text.includes('\r\n') ? '\r\n' : '\n';
+    const lineBreak = usesCrlf(sourceCode) ? '\r\n' : '\n';
 
     /**
      * @param {string} messageId
