@@ -344,12 +344,12 @@ export default iterateJsdoc(({
           /** @type {boolean[]} */
           const nextTagFirst = [];
           let tagBeforeEnd = false;
-          for (let idx = source.length - 1; idx >= 0; idx--) {
-            nextTagFirst[idx] = tagBeforeEnd;
+          for (let lineIdx = source.length - 1; lineIdx >= 0; lineIdx--) {
+            nextTagFirst[lineIdx] = tagBeforeEnd;
             const {
               end,
               tag: tg,
-            } = source[idx].tokens;
+            } = source[lineIdx].tokens;
             if (end) {
               tagBeforeEnd = false;
             } else if (tg) {
@@ -360,7 +360,7 @@ export default iterateJsdoc(({
           /** @type {Map<string, number>} */
           const lastLineOfTag = new Map();
           for (const [
-            idx,
+            lineIdx,
             {
               tokens: {
                 tag: tg,
@@ -368,7 +368,7 @@ export default iterateJsdoc(({
             },
           ] of source.entries()) {
             if (tg) {
-              lastLineOfTag.set(tg, idx);
+              lastLineOfTag.set(tg, lineIdx);
             }
           }
 
@@ -422,10 +422,10 @@ export default iterateJsdoc(({
             // In place, as the list was changed before
             let kept = 0;
             for (const [
-              idx,
+              lineIdx,
               src,
             ] of source.entries()) {
-              if (!removed.has(idx)) {
+              if (!removed.has(lineIdx)) {
                 src.number = kept;
                 source[kept++] = src;
               }

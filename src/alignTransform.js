@@ -257,6 +257,7 @@ const calculateListExtraIndent = (index, tagStartIndex, source) => {
   // The first continuation line is the baseline
   const firstContinuation = getLineInfo(source).nextContinuations[tagStartIndex];
   const firstContinuationIndent = firstContinuation === -1 ?
+    /* c8 ignore next -- Guard: a list marker is on a continuation line */
     null :
     source[firstContinuation].tokens.postDelimiter.length;
 
