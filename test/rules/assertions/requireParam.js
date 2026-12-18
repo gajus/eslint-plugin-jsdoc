@@ -6,6 +6,16 @@ import {
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
+      code: '/** */\nfunction quux (foo) {}\n',
+      errors: [
+        {
+          line: 1,
+          message: 'Missing JSDoc @param "foo" declaration.',
+        },
+      ],
+      output: '/**\n * @param foo\n */\nfunction quux (foo) {}\n',
+    },
+    {
       code: `
         /**
          * Renders the button.

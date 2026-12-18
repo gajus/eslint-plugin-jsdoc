@@ -1782,23 +1782,29 @@ const getUtils = (
     utils.emptyTokens(tokens);
     tokens.lineEnd = newLineEnd;
 
-    utils.addLine(1, {
-      delimiter: '*',
+    // An empty block (`/** */`) has no text to move to its own line, which
+    //   would be left as an empty ` * ` line
+    const hasText = Boolean(description || tag || name || type);
+    if (hasText) {
+      utils.addLine(1, {
+        delimiter: '*',
 
-      // If a description were present, it may have whitespace attached
-      //   due to being at the end of the single line
-      description: description.trimEnd(),
-      lineEnd: newLineEnd,
-      name,
-      postDelimiter,
-      postName,
-      postTag,
-      postType,
-      start: indent + ' ',
-      tag,
-      type,
-    });
-    utils.addLine(2, {
+        // If a description were present, it may have whitespace attached
+        //   due to being at the end of the single line
+        description: description.trimEnd(),
+        lineEnd: newLineEnd,
+        name,
+        postDelimiter,
+        postName,
+        postTag,
+        postType,
+        start: indent + ' ',
+        tag,
+        type,
+      });
+    }
+
+    utils.addLine(hasText ? 2 : 1, {
       end: '*/',
       lineEnd,
       start: indent + ' ',
