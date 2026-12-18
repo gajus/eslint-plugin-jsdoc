@@ -854,7 +854,7 @@ const collectFoundNodes = function (root, into) {
 
     visited.add(blk);
     if ('type' in blk && (blk.type === 'object' || blk.type === 'MethodDefinition' ||
-      blk.type === 'PropertyDefinition')) {
+      blk.type === 'PropertyDefinition' || blk.type === 'AccessorProperty')) {
       into.add(/** @type {{value?: unknown}} */ (blk).value);
     }
 
