@@ -203,6 +203,21 @@ export default {
          */
       `,
     },
+    // A linked image is not a plain link, so it is not rewritten.
+    {
+      code: `
+        /**
+         * @see [![logo](https://x.test/logo.png)](https://x.test) The site.
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@see link cannot be safely normalized.',
+        },
+      ],
+      output: null,
+    },
     // A blank label has no intended text the fixer can preserve.
     {
       code: `
