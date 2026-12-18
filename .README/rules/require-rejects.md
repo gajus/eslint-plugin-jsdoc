@@ -9,8 +9,8 @@ rejections.
 
 |||
 |---|---|
-|Context|everywhere|
-|Tags|``|
+|Context|`ArrowFunctionExpression`, `FunctionDeclaration`, `FunctionExpression`; others when `contexts` option enabled|
+|Tags|`rejects`|
 |Recommended|false|
 |Settings||
 |Options|`contexts`, `exemptedBy`|
