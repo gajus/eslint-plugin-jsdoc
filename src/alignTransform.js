@@ -60,6 +60,74 @@ const zeroWidth = {
 };
 
 /**
+ * For each line of a block: the index of the line of its tag (the nearest
+ *   line at or before it with a tag, or the first line), whether a line of
+ *   that tag up to it starts with a list marker, and the index of the next
+ *   line after it with a description and no tag (-1 when none). Found once
+ *   per block, as searching from each line takes quadratic time in the
+ *   lines of a tag.
+ * @type {WeakMap<import('comment-parser').Line[], {
+ *   tagStarts: import('./iterateJsdoc.js').Integer[],
+ *   listMarkers: boolean[],
+ *   nextContinuations: import('./iterateJsdoc.js').Integer[]
+ * }>}
+ */
+const lineInfoCache = new WeakMap();
+
+/**
+ * @param {import('comment-parser').Line[]} source
+ * @returns {{
+ *   tagStarts: import('./iterateJsdoc.js').Integer[],
+ *   listMarkers: boolean[],
+ *   nextContinuations: import('./iterateJsdoc.js').Integer[]
+ * }}
+ */
+const getLineInfo = (source) => {
+  let info = lineInfoCache.get(source);
+  if (!info) {
+    /** @type {import('./iterateJsdoc.js').Integer[]} */
+    const tagStarts = [];
+    /** @type {boolean[]} */
+    const listMarkers = [];
+    for (const [
+      idx,
+      {
+        tokens: {
+          description,
+          tag,
+        },
+      },
+    ] of source.entries()) {
+      const tagStart = idx > 0 && tag === '' ? tagStarts[idx - 1] : idx;
+      tagStarts.push(tagStart);
+      listMarkers.push(
+        (tagStart !== idx && listMarkers[idx - 1]) ||
+        Boolean(description && startsWithListMarker(description, tagStart === idx)),
+      );
+    }
+
+    /** @type {import('./iterateJsdoc.js').Integer[]} */
+    const nextContinuations = [];
+    let next = -1;
+    for (let idx = source.length - 1; idx >= 0; idx--) {
+      nextContinuations[idx] = next;
+      if (source[idx].tokens.description && !source[idx].tokens.tag) {
+        next = idx;
+      }
+    }
+
+    info = {
+      listMarkers,
+      nextContinuations,
+      tagStarts,
+    };
+    lineInfoCache.set(source, info);
+  }
+
+  return info;
+};
+
+/**
  * @param {string[]} tags
  * @param {import('./iterateJsdoc.js').Integer} index
  * @param {import('comment-parser').Line[]} source
@@ -81,19 +149,10 @@ const shouldAlign = (tags, index, source) => {
     return false;
   }
 
-  for (let iterator = index; iterator >= 0; iterator--) {
-    const previousTag = source[iterator].tokens.tag.replace('@', '');
+  // The tag the line belongs to, if any
+  const previousTag = source[getLineInfo(source).tagStarts[index]].tokens.tag.replace('@', '');
 
-    if (previousTag !== '') {
-      if (tags.includes(previousTag)) {
-        return true;
-      }
-
-      return false;
-    }
-  }
-
-  return true;
+  return previousTag === '' || tags.includes(previousTag);
 };
 
 /**
@@ -176,23 +235,14 @@ const space = (len) => {
  * @returns {{hasListMarker: boolean, tagStartIndex: import('./iterateJsdoc.js').Integer}}
  */
 const checkForListMarkers = (index, source) => {
-  let hasListMarker = false;
-  let tagStartIndex = index;
-  while (tagStartIndex > 0 && source[tagStartIndex].tokens.tag === '') {
-    tagStartIndex--;
-  }
-
-  for (let idx = tagStartIndex; idx <= index; idx++) {
-    const isFirstLine = (idx === tagStartIndex);
-    if (source[idx]?.tokens?.description && startsWithListMarker(source[idx].tokens.description, isFirstLine)) {
-      hasListMarker = true;
-      break;
-    }
-  }
+  const {
+    listMarkers,
+    tagStarts,
+  } = getLineInfo(source);
 
   return {
-    hasListMarker,
-    tagStartIndex,
+    hasListMarker: listMarkers[index],
+    tagStartIndex: tagStarts[index],
   };
 };
 
@@ -204,14 +254,12 @@ const checkForListMarkers = (index, source) => {
  * @returns {string} - Extra indentation spaces
  */
 const calculateListExtraIndent = (index, tagStartIndex, source) => {
-  // Find the first continuation line to use as baseline
-  let firstContinuationIndent = null;
-  for (let idx = tagStartIndex + 1; idx < source.length; idx++) {
-    if (source[idx].tokens.description && !source[idx].tokens.tag) {
-      firstContinuationIndent = source[idx].tokens.postDelimiter.length;
-      break;
-    }
-  }
+  // The first continuation line is the baseline
+  const firstContinuation = getLineInfo(source).nextContinuations[tagStartIndex];
+  /* c8 ignore next 4 -- Guard: a list marker is on a continuation line */
+  const firstContinuationIndent = firstContinuation === -1 ?
+    null :
+    source[firstContinuation].tokens.postDelimiter.length;
 
   // Calculate the extra indentation of current line relative to the first continuation line
   const currentOriginalIndent = source[index].tokens.postDelimiter.length;
@@ -442,6 +490,8 @@ const alignTransform = ({
     source,
     ...fields
   }) => {
+    // Found again for each run, in case the lines changed since the last one
+    lineInfoCache.delete(source);
     width = source.reduce(getWidth(tags), {
       ...zeroWidth,
     });
