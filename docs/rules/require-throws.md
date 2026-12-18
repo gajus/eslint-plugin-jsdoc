@@ -94,6 +94,17 @@ otherwise noted):
 The following patterns are considered problems:
 
 ````ts
+export class Foo {
+  /**
+   *
+   */
+  accessor handle = () => {
+    throw new Error('err')
+  }
+}
+// "jsdoc/require-throws": ["error"|"warn", {"publicOnly":true}]
+// Message: Missing JSDoc @throws declaration.
+
 /**
  * @throws {never}
  */

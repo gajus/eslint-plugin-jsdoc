@@ -548,6 +548,10 @@ Defaults to `false`.
 The following patterns are considered problems:
 
 ````ts
+/** */
+function quux (foo) {}
+// Message: Missing JSDoc @param "foo" declaration.
+
 /**
  * Renders the button.
  * @param props The props.
