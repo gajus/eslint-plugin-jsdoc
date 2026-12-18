@@ -334,23 +334,65 @@ export default iterateJsdoc(({
       const ct = countTagEmptyLines(tag);
       if (ct && (!Object.hasOwn(tagExceptions, tag.tag) || tagExceptions[tag.tag] < ct)) {
         const fixer = () => {
+          const {
+            source,
+          } = jsdoc;
+          // Whether a later line has a tag before any `*/` line (`nextTagFirst`),
+          //   and the last line of each tag name, found once (removing blank
+          //   lines changes neither), as searching from each blank line takes
+          //   quadratic time
+          /** @type {boolean[]} */
+          const nextTagFirst = [];
+          let tagBeforeEnd = false;
+          for (let lineIdx = source.length - 1; lineIdx >= 0; lineIdx--) {
+            nextTagFirst[lineIdx] = tagBeforeEnd;
+            const {
+              end,
+              tag: tg,
+            } = source[lineIdx].tokens;
+            if (end) {
+              tagBeforeEnd = false;
+            } else if (tg) {
+              tagBeforeEnd = true;
+            }
+          }
+
+          /** @type {Map<string, number>} */
+          const lastLineOfTag = new Map();
+          for (const [
+            lineIdx,
+            {
+              tokens: {
+                tag: tg,
+              },
+            },
+          ] of source.entries()) {
+            if (tg) {
+              lastLineOfTag.set(tg, lineIdx);
+            }
+          }
+
+          const lastTagNamesOfGroup = new Set(lastTagsOfGroup.map((lastTagOfGroup) => {
+            return '@' + lastTagOfGroup.tag;
+          }));
+
           let foundFirstTag = false;
 
           /** @type {string|undefined} */
           let currentTag;
 
-          for (const [
-            currIdx,
-            {
-              tokens: {
-                description,
-                end,
-                name,
-                tag: tg,
-                type,
-              },
-            },
-          ] of jsdoc.source.entries()) {
+          /** @type {Set<number>} */
+          const removed = new Set();
+          // The line after a removed one is not visited, as when removing it
+          //   from the list being iterated
+          for (let currIdx = 0; currIdx < source.length; currIdx++) {
+            const {
+              description,
+              end,
+              name,
+              tag: tg,
+              type,
+            } = source[currIdx].tokens;
             if (tg) {
               foundFirstTag = true;
               currentTag = tg;
@@ -361,57 +403,35 @@ export default iterateJsdoc(({
             }
 
             if (currentTag && !tg && !type && !name && !description && !end) {
-              let nextIdx = currIdx;
-
-              let ignore = true;
               // Even if a tag of the same name as the last tags in a group,
-              //  could still be an earlier tag in that group
-
-              // eslint-disable-next-line no-loop-func -- Safe
-              if (lastTagsOfGroup.some((lastTagOfGroup) => {
-                return currentTag === '@' + lastTagOfGroup.tag;
-              })) {
-                while (true) {
-                  const nextTokens = jsdoc.source[++nextIdx]?.tokens;
-                  if (!nextTokens) {
-                    break;
-                  }
-
-                  if (!nextTokens.tag) {
-                    continue;
-                  }
-
-                  // Followed by the same tag name, so not actually last in group,
-                  //   and of interest
-                  if (nextTokens.tag === currentTag) {
-                    ignore = false;
-                  }
-                }
-              } else {
-                while (true) {
-                  const nextTokens = jsdoc.source[++nextIdx]?.tokens;
-                  if (!nextTokens || nextTokens.end) {
-                    break;
-                  }
-
-                  // Not the very last tag, so don't ignore
-                  if (nextTokens.tag) {
-                    ignore = false;
-                    break;
-                  }
-                }
-              }
+              //  could still be an earlier tag in that group (if followed by
+              //  the same tag name, so not actually last in group); else not
+              //  the very last tag
+              const ignore = lastTagNamesOfGroup.has(currentTag) ?
+                /** @type {number} */ (lastLineOfTag.get(currentTag)) <= currIdx :
+                !nextTagFirst[currIdx];
 
               if (!ignore) {
-                jsdoc.source.splice(currIdx, 1);
-                for (const [
-                  srcIdx,
-                  src,
-                ] of jsdoc.source.entries()) {
-                  src.number = srcIdx;
-                }
+                removed.add(currIdx);
+                currIdx++;
               }
             }
+          }
+
+          if (removed.size) {
+            // In place, as the list was changed before
+            let kept = 0;
+            for (const [
+              lineIdx,
+              src,
+            ] of source.entries()) {
+              if (!removed.has(lineIdx)) {
+                src.number = kept;
+                source[kept++] = src;
+              }
+            }
+
+            source.length = kept;
           }
         };
 

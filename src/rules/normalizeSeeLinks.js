@@ -1,7 +1,8 @@
 import iterateJsdoc from '../iterateJsdoc.js';
 
-// Not a Markdown image (`![alt](url)`), which is left as it is
-const markdownLinkRegex = /(?<![\\!])\[((?:[^\\`\]\r\n]|\\[^\r\n])+)\]\(([^`\(\)\s]+)\)/gv;
+// Not a Markdown image (`![alt](url)`), which is left as it is; a label holds
+//   no `[`, as a linked image (`[![alt](img)](url)`) is not a plain link
+const markdownLinkRegex = /(?<![\\!])\[((?:[^\\`\[\]\r\n]|\\[^\r\n])+)\]\(([^`\(\)\s]+)\)/gv;
 const prefixLinkRegex = /(?<!\\)\[((?:[^\\\]\r\n]|\\[^\r\n])+)\]\{@link\s+([^\}\s\|]+)\}/gv;
 const pipeLinkRegex = /\{@link\s+([^\}\s\|]+)\s*\|\s*((?:[^\\\}\r\n]|\\[^\r\n])+)\}/gv;
 
