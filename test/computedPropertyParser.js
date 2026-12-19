@@ -40,6 +40,9 @@ describe('computedPropertyParser', () => {
       '{[]: l}',
       '{[a: m}',
       '{[a)]: n}',
+      // The text of the second key is one shorter than the first key, and
+      //   has the same first, middle and last characters
+      '{[Symbol.iterator]: X, [Sy]: Xyi} | Go',
     ]) {
       expect(getResult(type, computedPropertyParser), type).to.deep.equal(
         getResult(type, espree),
