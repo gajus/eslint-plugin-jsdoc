@@ -3,6 +3,52 @@ export default {
     {
       code: `
         /**
+         * @param {[string,number]} pair
+         *   Continued description.
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'There was an error with type formatting',
+        },
+      ],
+      options: [
+        {
+          ignoreMultilineTuples: true,
+        },
+      ],
+      output: `
+        /**
+         * @param {[string, number]} pair
+         *   Continued description.
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @typedef {[
+         *   [A, B],
+         *   [C, D],
+         * ]} Pairs
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'There was an error with type formatting',
+        },
+      ],
+      output: `
+        /**
+         * @typedef {[[A, B], [C, D]]} Pairs
+         */
+      `,
+    },
+    {
+      code: `
+        /**
          * @type {{"it's": string}}
          */
       `,
@@ -1678,6 +1724,36 @@ export default {
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @typedef {[
+         *   [A, B],
+         *   [C, D],
+         * ]} Pairs
+         */
+      `,
+      options: [
+        {
+          ignoreMultilineTuples: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {[
+         *   x: number,
+         *   y: number,
+         * ]} point
+         */
+      `,
+      options: [
+        {
+          ignoreMultilineTuples: true,
+        },
+      ],
+    },
     {
       code: `
         /**
