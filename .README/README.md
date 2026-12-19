@@ -472,3 +472,6 @@ non-default-recommended fixer).
 |recommended|fixable|rule|description|
 |-|-|-|-|
 {"gitdown": "rules-table"}
+
+<sub>Sponsored by</sub><br>
+<a href="https://neon.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://neon.com/brand/neon-logo-dark-color.svg"><img height="24" alt="Neon" src="https://neon.com/brand/neon-logo-light-color.svg" /></picture></a>
