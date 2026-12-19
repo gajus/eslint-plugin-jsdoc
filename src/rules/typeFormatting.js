@@ -53,6 +53,7 @@ export default iterateJsdoc(({
     functionOrClassTypeParameterSpacing = ' ',
     genericAndTupleElementSpacing = ' ',
     genericDot = false,
+    ignoreMultilineTuples = false,
     keyValuePostColonSpacing = ' ',
     keyValuePostKeySpacing = '',
     keyValuePostOptionalSpacing = '',
@@ -94,6 +95,10 @@ export default iterateJsdoc(({
           computedPropertyParser,
         });
     } catch {
+      return;
+    }
+
+    if (ignoreMultilineTuples && parsedType.type === 'JsdocTypeTuple' && potentialType.includes('\n')) {
       return;
     }
 
@@ -591,6 +596,10 @@ export default iterateJsdoc(({
           },
           genericDot: {
             description: 'Boolean value of whether to use a dot before the angled brackets of a generic (e.g., `SomeType.<AnotherType>`). Defaults to `false`.',
+            type: 'boolean',
+          },
+          ignoreMultilineTuples: {
+            description: 'Leave the entire type unchanged when it is a tuple spanning multiple lines. Single-line tuples and tuples inside other types are still formatted. Defaults to `false`.',
             type: 'boolean',
           },
           keyValuePostColonSpacing: {
