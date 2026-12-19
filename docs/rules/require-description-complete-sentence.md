@@ -102,6 +102,27 @@ is `xyz`).
 The following patterns are considered problems:
 
 ````ts
+/**\r
+ * Formats.\r
+ * @param {{\r
+ *   x: number,\r
+ *   y: number,\r
+ * }} point The point.\r
+ * @returns {string} text\r
+ */\r
+function format (point) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"newlineBeforeCapsAssumesBadSentenceEnd":true}]
+// Message: Sentences should start with an uppercase character.
+
+/**\r
+ * Loads the data.\r
+ * @param {string} url The address.\r
+ *\r
+ * Must be absolute\r
+ */\r
+function load (url) {}
+// Message: Sentences must end with a period.
+
 /**
  * Supported values:
  */
@@ -538,6 +559,14 @@ function quux () {}
 The following patterns are not considered problems:
 
 ````ts
+/**\r
+ * Loads the data.\r
+ * @param {string} url The address.\r
+ * Must be absolute.\r
+ */\r
+function load (url) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"newlineBeforeCapsAssumesBadSentenceEnd":true}]
+
 /**
  * @param foo - Foo.
  */
