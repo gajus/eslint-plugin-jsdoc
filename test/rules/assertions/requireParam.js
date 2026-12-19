@@ -6,6 +6,145 @@ import {
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
+      code: `
+        /**
+         * Connects to the server.
+         * @param {object} options The connection options, passed on
+         *   to the socket as they are.
+         * @param {Function} done Called when connected.
+         */
+        function connect ({host, port, tls}, done) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "options.host" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "options.port" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "options.tls" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * Connects to the server.
+         * @param {object} options The connection options, passed on
+         *   to the socket as they are.
+         * @param options.host
+         * @param options.port
+         * @param options.tls
+         * @param {Function} done Called when connected.
+         */
+        function connect ({host, port, tls}, done) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {string} first The first value, which has a
+         *   wrapped description.
+         * @param {number} last The last value.
+         */
+        function plain (first, second, third, last) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "second" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "third" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * @param {string} first The first value, which has a
+         *   wrapped description.
+         * @param second
+         * @param third
+         * @param {number} last The last value.
+         */
+        function plain (first, second, third, last) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {{
+         *   x: number,
+         *   y: number
+         * }} pt The point.
+         * @param {string} label The label.
+         */
+        function draw (pt, color, width, label) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "color" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "width" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * @param {{
+         *   x: number,
+         *   y: number
+         * }} pt The point.
+         * @param color
+         * @param width
+         * @param {string} label The label.
+         */
+        function draw (pt, color, width, label) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @since 1.0.0
+         * @param {string} first The first value.
+         */
+        function withOtherTag (first, second, {third}, fourth) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "second" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0" declaration for the destructured parameter `{third}`.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0.third" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "fourth" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * @since 1.0.0
+         * @param {string} first The first value.
+         * @param second
+         * @param root0
+         * @param root0.third
+         * @param fourth
+         */
+        function withOtherTag (first, second, {third}, fourth) {}
+      `,
+    },
+    {
       code: '/** */\nfunction quux (foo) {}\n',
       errors: [
         {
