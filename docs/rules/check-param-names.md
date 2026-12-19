@@ -233,6 +233,40 @@ are present and can therefore be documented. Defaults to `false`.
 The following patterns are considered problems:
 
 ````ts
+export abstract class Repository<T> {
+  /**
+   * Finds an entity.
+   * @param identifier The id.
+   */
+  abstract findById(id: string): Promise<T>;
+}
+// Settings: {"jsdoc":{"contexts":["TSEmptyBodyFunctionExpression"]}}
+// Message: Expected @param names to be "id". Got "identifier".
+
+export class Store {
+  /**
+   * Gets an entity.
+   * @param identifier The id.
+   */
+  get(id: string): string;
+  get(id: number): string;
+  get(id: string | number): string {
+    return String(id);
+  }
+}
+// Settings: {"jsdoc":{"contexts":["TSEmptyBodyFunctionExpression"]}}
+// Message: Expected @param names to be "id". Got "identifier".
+
+declare class Client {
+  /**
+   * Fetches an entity.
+   * @param identifier The id.
+   */
+  fetch(id: string): Promise<string>;
+}
+// Settings: {"jsdoc":{"contexts":["TSEmptyBodyFunctionExpression"]}}
+// Message: Expected @param names to be "id". Got "identifier".
+
 /**
  * @param opts The options.
  * @param a The a.

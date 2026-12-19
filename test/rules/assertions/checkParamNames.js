@@ -7,6 +7,137 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        export abstract class Repository<T> {
+          /**
+           * Finds an entity.
+           * @param identifier The id.
+           */
+          abstract findById(id: string): Promise<T>;
+        }
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Expected @param names to be "id". Got "identifier".',
+          suggestions: [
+            {
+              desc: 'Rename @param "identifier" to "id".',
+              output: `
+        export abstract class Repository<T> {
+          /**
+           * Finds an entity.
+           * @param id The id.
+           */
+          abstract findById(id: string): Promise<T>;
+        }
+      `,
+            },
+          ],
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      settings: {
+        jsdoc: {
+          contexts: [
+            'TSEmptyBodyFunctionExpression',
+          ],
+        },
+      },
+    },
+    {
+      code: `
+        export class Store {
+          /**
+           * Gets an entity.
+           * @param identifier The id.
+           */
+          get(id: string): string;
+          get(id: number): string;
+          get(id: string | number): string {
+            return String(id);
+          }
+        }
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Expected @param names to be "id". Got "identifier".',
+          suggestions: [
+            {
+              desc: 'Rename @param "identifier" to "id".',
+              output: `
+        export class Store {
+          /**
+           * Gets an entity.
+           * @param id The id.
+           */
+          get(id: string): string;
+          get(id: number): string;
+          get(id: string | number): string {
+            return String(id);
+          }
+        }
+      `,
+            },
+          ],
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      settings: {
+        jsdoc: {
+          contexts: [
+            'TSEmptyBodyFunctionExpression',
+          ],
+        },
+      },
+    },
+    {
+      code: `
+        declare class Client {
+          /**
+           * Fetches an entity.
+           * @param identifier The id.
+           */
+          fetch(id: string): Promise<string>;
+        }
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Expected @param names to be "id". Got "identifier".',
+          suggestions: [
+            {
+              desc: 'Rename @param "identifier" to "id".',
+              output: `
+        declare class Client {
+          /**
+           * Fetches an entity.
+           * @param id The id.
+           */
+          fetch(id: string): Promise<string>;
+        }
+      `,
+            },
+          ],
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      settings: {
+        jsdoc: {
+          contexts: [
+            'TSEmptyBodyFunctionExpression',
+          ],
+        },
+      },
+    },
+    {
+      code: `
         /**
          * @param opts The options.
          * @param a The a.
