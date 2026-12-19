@@ -472,3 +472,5 @@ non-default-recommended fixer).
 |recommended|fixable|rule|description|
 |-|-|-|-|
 {"gitdown": "rules-table"}
+
+<sub>Sponsored by [Neon](https://neon.com).</sub>
