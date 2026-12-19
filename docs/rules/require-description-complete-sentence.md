@@ -103,6 +103,24 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * Loads the data.
+ * @param {string} url The address of
+ *   the server. it must be absolute.
+ */
+function load (url) {}
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * Loads the data.
+ * @param {string} url The address.
+ *
+ * must be absolute.
+ * @returns {void}
+ */
+function load (url) {}
+// Message: Sentences should start with an uppercase character.
+
+/**
  * Supported values:
  */
 function quux () {}
