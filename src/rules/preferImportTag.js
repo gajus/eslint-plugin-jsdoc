@@ -4,6 +4,7 @@ import iterateJsdoc, {
 import {
   rewireByParsedType,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   generate,
 } from '@es-joy/escodegen';
@@ -20,9 +21,6 @@ import {
   Linter,
 } from 'eslint';
 import {
-  parse as espree,
-} from 'espree';
-import {
   parseImportsExports,
 } from 'parse-imports-exports';
 import semver from 'semver';
@@ -38,6 +36,91 @@ const typeDefinitionTypes = new Set([
   'TSModuleName',
   'Type',
 ]);
+
+/**
+ * The converted comments, `@typedef` tags and `@import` tags of a file, for
+ *   each mode: the same for every block, so they are built once per file (as
+ *   building them for every block takes quadratic time in the number of
+ *   blocks).
+ * @type {WeakMap<object, Map<string, {
+ *   comments: import('@es-joy/jsdoccomment').JsdocBlock[],
+ *   imports: import('@es-joy/jsdoccomment').JsdocTag[],
+ *   typedefs: import('@es-joy/jsdoccomment').JsdocTag[],
+ * }>>}
+ */
+const fileCommentsCache = new WeakMap();
+
+/**
+ * @param {import('eslint').SourceCode} sourceCode
+ * @param {import('jsdoc-type-pratt-parser').ParseMode|'permissive'} mode
+ * @returns {{
+ *   comments: import('@es-joy/jsdoccomment').JsdocBlock[],
+ *   imports: import('@es-joy/jsdoccomment').JsdocTag[],
+ *   typedefs: import('@es-joy/jsdoccomment').JsdocTag[],
+ * }}
+ */
+const getFileComments = (sourceCode, mode) => {
+  let byMode = fileCommentsCache.get(sourceCode);
+  if (!byMode) {
+    byMode = new Map();
+    fileCommentsCache.set(sourceCode, byMode);
+  }
+
+  let fileComments = byMode.get(mode);
+  if (!fileComments) {
+    const allComments = sourceCode.getAllComments();
+    const comments = allComments
+      .filter((comment) => {
+        return (/^\*[^*]/v).test(comment.value);
+      })
+      .map((commentNode) => {
+        return commentParserToESTree(
+          parseComment(commentNode, ''),
+          mode === 'permissive' ? 'typescript' : mode,
+          {
+            jsdocTypePrattParserArgs: {
+              // Pass it for parity, but probably not needed
+              //   with the typedefs and import statements below
+              computedPropertyParser,
+            },
+          },
+        );
+      });
+
+    // Only `@typedef` names are type aliases; names of `@param`,
+    //   `@property`, `@const`, etc. are not types
+    const typedefs = comments
+      .flatMap((doc) => {
+        return doc.tags.filter(({
+          tag,
+        }) => {
+          return tag === 'typedef';
+        });
+      });
+
+    const imports = comments
+      .flatMap((doc) => {
+        return doc.tags.filter(({
+          tag,
+        }) => {
+          return tag === 'import';
+        });
+      }).map((tag) => {
+        // Causes problems with stringification otherwise
+        tag.delimiter = '';
+        return tag;
+      });
+
+    fileComments = {
+      comments,
+      imports,
+      typedefs,
+    };
+    byMode.set(mode, fileComments);
+  }
+
+  return fileComments;
+};
 
 export default iterateJsdoc(({
   context,
@@ -58,48 +141,11 @@ export default iterateJsdoc(({
     outputType = 'namespaced-import',
   } = context.options[0] || {};
 
-  const allComments = sourceCode.getAllComments();
-  const comments = allComments
-    .filter((comment) => {
-      return (/^\*[^*]/v).test(comment.value);
-    })
-    .map((commentNode) => {
-      return commentParserToESTree(
-        parseComment(commentNode, ''),
-        mode === 'permissive' ? 'typescript' : mode,
-        {
-          jsdocTypePrattParserArgs: {
-            // Pass it for parity, but probably not needed
-            //   with the typedefs and import statements below
-            computedPropertyParser: espree,
-          },
-        },
-      );
-    });
-
-  // Only `@typedef` names are type aliases; names of `@param`,
-  //   `@property`, `@const`, etc. are not types
-  const typedefs = comments
-    .flatMap((doc) => {
-      return doc.tags.filter(({
-        tag,
-      }) => {
-        return tag === 'typedef';
-      });
-    });
-
-  const imports = comments
-    .flatMap((doc) => {
-      return doc.tags.filter(({
-        tag,
-      }) => {
-        return tag === 'import';
-      });
-    }).map((tag) => {
-      // Causes problems with stringification otherwise
-      tag.delimiter = '';
-      return tag;
-    });
+  const {
+    comments,
+    imports,
+    typedefs,
+  } = getFileComments(sourceCode, mode);
 
   /** @type {Set<string>|undefined} */
   let takenNames;
@@ -314,10 +360,10 @@ export default iterateJsdoc(({
     try {
       parsedType = mode === 'permissive' ?
         tryParseType(/** @type {string} */ (potentialType), undefined, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         }) :
         parseType(/** @type {string} */ (potentialType), mode, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         });
     } catch {
       return;

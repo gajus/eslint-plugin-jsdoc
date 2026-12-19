@@ -548,6 +548,10 @@ Defaults to `false`.
 The following patterns are considered problems:
 
 ````ts
+/** */
+function quux (foo) {}
+// Message: Missing JSDoc @param "foo" declaration.
+
 /**
  * Renders the button.
  * @param props The props.
@@ -1561,6 +1565,23 @@ function quux ({a}) {}
  */
 function quux ({a}) {}
 // Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{a}`.
+
+/**
+ * Example:
+ *
+ * ```
+ * quux();
+ */
+function quux (foo, bar) {}
+// Message: Missing JSDoc @param "foo" declaration.
+
+/**
+ * @example
+ * ```js
+ * quux();
+ */
+function quux (foo) {}
+// Message: Missing JSDoc @param "foo" declaration.
 ````
 
 

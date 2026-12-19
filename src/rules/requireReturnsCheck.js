@@ -3,13 +3,11 @@ import {
   getDocumentNamepathDefiningTags,
   strictNativeTypes,
 } from '../jsdocUtils.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   traverse,
   tryParse as tryParseType,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
 
 /**
  * @type {Partial<Record<import('../jsdocUtils.js').ParserMode, import('jsdoc-type-pratt-parser').ParseMode[]>>}
@@ -156,7 +154,7 @@ export default iterateJsdoc(({
     let parsedType;
     try {
       parsedType = tryParseType(returnType, parseTypeModes[parseMode], {
-        computedPropertyParser: espree,
+        computedPropertyParser,
       });
     } catch {
       return false;

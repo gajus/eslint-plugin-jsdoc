@@ -477,6 +477,9 @@ export interface Rules {
            *
            * Defaults to `['@ts-', '@license', '@license-end', 'istanbul ', 'c8 ', 'v8 ', 'eslint', 'prettier-', 'global ', 'globals ', 'exported ']`.
            *
+           * A prefix ending in a space also matches a tab, a line break or the end of
+           * the comment (so `/* global` on its own line is allowed).
+           *
            * Supplying your own value overrides the defaults.
            */
           allowedPrefixes?: string[];
@@ -2412,9 +2415,12 @@ export interface Rules {
           /**
            * Array of tags (e.g., `['type']`) whose presence on the
            * document block avoids the need for a `@rejects`. Defaults to an array
-           * with `abstract`, `virtual`, and `type`. If you set this array, it will overwrite the default,
-           * so be sure to add back those tags if you wish their presence to cause
+           * with `inheritdoc`. If you set this array, it will overwrite the default,
+           * so be sure to add back `inheritdoc` if you wish its presence to cause
            * exemption of the rule.
+           *
+           * A block with `@abstract`, `@virtual` or `@type` is always exempt,
+           * whatever this option holds. Getters and setters are not checked.
            */
           exemptedBy?: string[];
         }

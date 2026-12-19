@@ -20,10 +20,8 @@ const hasRejectValue = (node, innerFunction, isAsync) => {
       // For inner functions in async contexts, check if they throw
       // (they could be called and cause rejection)
       if (innerFunction) {
-        // Check inner functions for throws - if called from async context, throws become rejections
-        const innerIsAsync = node.async;
-        // Pass isAsync=true if the inner function is async OR if we're already in an async context
-        return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.body), false, innerIsAsync || isAsync);
+        // Preserve the enclosing function's async context when checking nested functions.
+        return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.body), false, isAsync);
       }
 
       // This is the top-level function we're checking
@@ -232,9 +230,12 @@ Overrides the default contexts (\`ArrowFunctionExpression\`, \`FunctionDeclarati
           exemptedBy: {
             description: `Array of tags (e.g., \`['type']\`) whose presence on the
 document block avoids the need for a \`@rejects\`. Defaults to an array
-with \`abstract\`, \`virtual\`, and \`type\`. If you set this array, it will overwrite the default,
-so be sure to add back those tags if you wish their presence to cause
-exemption of the rule.`,
+with \`inheritdoc\`. If you set this array, it will overwrite the default,
+so be sure to add back \`inheritdoc\` if you wish its presence to cause
+exemption of the rule.
+
+A block with \`@abstract\`, \`@virtual\` or \`@type\` is always exempt,
+whatever this option holds. Getters and setters are not checked.`,
             items: {
               type: 'string',
             },

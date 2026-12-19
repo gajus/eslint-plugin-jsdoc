@@ -3,6 +3,65 @@ export default {
     {
       code: `
         /**
+         * Use the @Component decorator.
+         * \`\`\`ts
+         * @Component({selector: 'app'})
+         * \`\`\`
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@Component}, \\@Component, or `@Component`?',
+        },
+      ],
+      options: [
+        {
+          enableFixer: true,
+        },
+      ],
+      output: `
+        /**
+         * Use the \\@Component decorator.
+         * \`\`\`ts
+         * @Component({selector: 'app'})
+         * \`\`\`
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Use @thing, not \`a
+         * @thing\` span.
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@thing}, \\@thing, or `@thing`?',
+        },
+      ],
+      options: [
+        {
+          enableFixer: true,
+          fixType: 'backticks',
+        },
+      ],
+      output: `
+        /**
+         * Use \`@thing\`, not \`a
+         * @thing\` span.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
          * @remarks
          * \`\`\`ts
          * @Component({selector: 'app'})

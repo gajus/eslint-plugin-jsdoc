@@ -62,6 +62,30 @@ The minimum number of lines to require. Defaults to 1.
 The following patterns are considered problems:
 
 ````ts
+const a = 1; // @ts-ignore
+/**
+ * Adds.
+ */
+function add (x) {}
+// Message: Required 1 line(s) before JSDoc block
+
+const a = 1;
+// eslint-disable-next-line no-unused-vars
+/**
+ * Adds.
+ */
+function add (x) {}
+// Message: Required 1 line(s) before JSDoc block
+
+const a = 1;
+// @ts-ignore
+/* c8 ignore next */
+/**
+ * Adds.
+ */
+function add (x) {}
+// Message: Required 1 line(s) before JSDoc block
+
 const a = 1;\r
 /**\r
  * Desc.\r
@@ -216,6 +240,14 @@ export type RequestParams = {
 The following patterns are not considered problems:
 
 ````ts
+const a = 1;
+
+// eslint-disable-next-line no-unused-vars
+/**
+ * Adds.
+ */
+function add (x) {}
+
 /**
 *
 */

@@ -1,4 +1,5 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   parse,
   parseName,
@@ -6,9 +7,6 @@ import {
   traverse,
   tryParse,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
 
 const inlineTags = new Set([
   // Typdoc
@@ -223,12 +221,12 @@ export default iterateJsdoc(({
         if (mode === 'permissive') {
           parsedTypes = tryParse(type, undefined, {
             classContext: true,
-            computedPropertyParser: espree,
+            computedPropertyParser,
           });
         } else {
           parsedTypes = parse(type, mode, {
             classContext: true,
-            computedPropertyParser: espree,
+            computedPropertyParser,
           });
         }
       } catch {

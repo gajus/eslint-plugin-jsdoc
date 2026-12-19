@@ -107,6 +107,11 @@ The following patterns are considered problems:
 // Message: Expected @see link to use the prefix form.
 
 /**
+ * @see [![logo](https://x.test/logo.png)](https://x.test) The site.
+ */
+// Message: @see link cannot be safely normalized.
+
+/**
  * @see [ ](https://example.com)
  */
 // Message: @see link cannot be safely normalized.

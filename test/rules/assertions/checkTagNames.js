@@ -894,6 +894,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
         'alpha',
         'beta',
         'decorator',
+        'defaultValue',
         'eventProperty',
         'experimental',
         'packageDocumentation',
@@ -1704,6 +1705,25 @@ const obj = {
     },
   ],
   valid: [
+    {
+      code: `
+        interface ClientOptions {
+          /**
+           * The timeout in ms.
+           * @defaultValue 1000
+           */
+          timeout?: number;
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
     {
       code: `
         /** @default 0 */

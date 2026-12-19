@@ -1,5 +1,35 @@
+import {
+  parser as typescriptEslintParser,
+} from 'typescript-eslint';
+
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
+    {
+      code: `
+          export class Foo {
+            /**
+             *
+             */
+            accessor handle = () => {
+              throw new Error('err')
+            }
+          }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          publicOnly: true,
+        },
+      ],
+    },
     {
       code: `
           /**

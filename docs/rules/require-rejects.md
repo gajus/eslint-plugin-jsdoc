@@ -30,15 +30,18 @@ Overrides the default contexts (`ArrowFunctionExpression`, `FunctionDeclaration`
 
 Array of tags (e.g., `['type']`) whose presence on the
 document block avoids the need for a `@rejects`. Defaults to an array
-with `abstract`, `virtual`, and `type`. If you set this array, it will overwrite the default,
-so be sure to add back those tags if you wish their presence to cause
+with `inheritdoc`. If you set this array, it will overwrite the default,
+so be sure to add back `inheritdoc` if you wish its presence to cause
 exemption of the rule.
+
+A block with `@abstract`, `@virtual` or `@type` is always exempt,
+whatever this option holds. Getters and setters are not checked.
 
 
 |||
 |---|---|
-|Context|everywhere|
-|Tags|``|
+|Context|`ArrowFunctionExpression`, `FunctionDeclaration`, `FunctionExpression`; others when `contexts` option enabled|
+|Tags|`rejects`|
 |Recommended|false|
 |Settings||
 |Options|`contexts`, `exemptedBy`|
@@ -396,6 +399,44 @@ async function quux () {
 /** @param bar Something. */
 export function foo(bar: string): void {
   throw new Error(`some error: ${bar}`);
+}
+
+/**
+ * Returns a function that saves data.
+ * @returns {() => Promise<void>} The save function.
+ */
+export function createSaver() {
+  /**
+   * Saves data.
+   * @rejects {Error} When saving fails.
+   */
+  async function save() {
+    await Promise.resolve();
+    throw new Error('failed');
+  }
+
+  return save;
+}
+
+/**
+ * Returns a function that saves data.
+ * @returns {() => Promise<void>} The save function.
+ */
+export function createSaver() {
+  /**
+   * Saves data.
+   * @rejects {Error} When saving fails.
+   */
+  async function save() {
+    try {
+      await Promise.resolve();
+      throw new Error('failed');
+    } finally {
+      console.log('done');
+    }
+  }
+
+  return save;
 }
 ````
 

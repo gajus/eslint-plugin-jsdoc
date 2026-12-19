@@ -6,6 +6,67 @@ import {
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
+      code: '/**\n * @todo Later.\n * @fixme Now.\n */\nfunction quux () {}\n',
+      errors: [
+        {
+          line: 1,
+          message: 'No todo',
+        },
+        {
+          line: 1,
+          message: 'No fixme',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            {
+              comment: 'JsdocBlock:has(JsdocTag[tag=todo])',
+              context: 'any',
+              message: 'No todo',
+            },
+            {
+              comment: 'JsdocBlock:has(JsdocTag[tag=fixme])',
+              context: 'any',
+              message: 'No fixme',
+            },
+            {
+              comment: 'JsdocBlock:has(JsdocTag[tag=fixme])',
+              context: 'ClassDeclaration',
+              message: 'No fixme on a class',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+      /**
+       * @type {string}
+       */
+      let quux;
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'A tag is restricted.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            {
+              // The block has no \`@see\`, but the selector after the comma
+              //   still matches it
+              comment: 'JsdocBlock:has(JsdocTag[tag=see]), JsdocBlock:has(JsdocTag[tag=type])',
+              context: 'any',
+              message: 'A tag is restricted.',
+            },
+          ],
+        },
+      ],
+    },
+    {
       code: `
       /**
        *

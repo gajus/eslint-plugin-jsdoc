@@ -2,6 +2,7 @@ import * as jsdocUtils from './jsdocUtils.js';
 import {
   commentHandler,
   getJSDocComment,
+  getReducedASTNode,
   parseComment,
 } from '@es-joy/jsdoccomment';
 import {
@@ -579,6 +580,33 @@ const {
 } = util;
 
 /**
+ * Whether a line of the block has a tag after an unclosed Markdown fence.
+ *   Like `comment-parser`, a line with an odd number of fences (three
+ *   backticks) opens or closes one, and the lines in a fence are text, not
+ *   tags.
+ * @param {import('comment-parser').Line[]} source
+ * @returns {boolean}
+ */
+const hasTagInFence = (source) => {
+  let inFence = false;
+  for (const {
+    tokens,
+  } of source) {
+    if (inFence && tokens.tag) {
+      return true;
+    }
+
+    const content = tokens.tag + tokens.postTag + tokens.type +
+      tokens.postType + tokens.name + tokens.postName + tokens.description;
+    if (content.split('```').length % 2 === 0) {
+      inFence = !inFence;
+    }
+  }
+
+  return false;
+};
+
+/**
  * Should use ESLint rule's typing.
  * @typedef {import('eslint').Rule.RuleMetaData} EslintRuleMeta
  */
@@ -718,6 +746,178 @@ const getBasicUtils = (context, {
  */
 
 /**
+ * For a `comment` selector of the form `JsdocBlock:has(JsdocTag[tag=name]...)`
+ *   or `JsdocBlock:has(JsdocTag[tag=/regex/]...)` (and no `,`), a test of the
+ *   tag names a block must have to match it; `null` for any other selector.
+ * @type {Map<string, ((tagName: string) => boolean)|null>}
+ */
+const requiredTagTests = new Map();
+
+/**
+ * @param {string} selector
+ * @returns {((tagName: string) => boolean)|null}
+ */
+const getRequiredTagTest = (selector) => {
+  let test = requiredTagTests.get(selector);
+  if (test === undefined) {
+    const match = selector.includes(',') ?
+      null :
+      (/^JsdocBlock:has\(JsdocTag\[tag=(?:(?<name>\w+)|\/(?<pattern>[^\/]+)\/)\]/v).exec(selector);
+    if (match?.groups?.name) {
+      const {
+        name,
+      } = match.groups;
+      test = (tagName) => {
+        return tagName === name;
+      };
+    } else if (match?.groups?.pattern) {
+      // As esquery builds it, without flags
+      // eslint-disable-next-line require-unicode-regexp -- Same as esquery
+      const regex = new RegExp(match.groups.pattern);
+      test = (tagName) => {
+        return regex.test(tagName);
+      };
+    } else {
+      test = null;
+    }
+
+    requiredTagTests.set(selector, test);
+  }
+
+  return test;
+};
+
+/**
+ * A `comment` selector which needs a tag the block does not have cannot
+ *   match, so the block is not converted and matched (which rules such as
+ *   `require-next-type` otherwise do for every block).
+ * @param {import('@es-joy/jsdoccomment').CommentHandler} handler
+ * @returns {import('@es-joy/jsdoccomment').CommentHandler}
+ */
+const skipBlocksWithoutRequiredTag = (handler) => {
+  return (commentSelector, jsdoc) => {
+    const test = getRequiredTagTest(commentSelector);
+    if (test && !jsdoc.tags.some(({
+      tag,
+    }) => {
+      return test(tag);
+    })) {
+      return false;
+    }
+
+    return handler(commentSelector, jsdoc);
+  };
+};
+
+/**
+ * Each node of a file (in the order ESLint visits them, without `Program`)
+ *   with its JSDoc block, for each `minLines` and `maxLines`: found once per
+ *   file for all the rules iterating all blocks.
+ * @type {WeakMap<object, Map<number, Map<number, [
+ *   import('eslint').Rule.Node,
+ *   import('estree').Comment|null
+ * ][]>>>}
+ */
+const nodeCommentsCache = new WeakMap();
+
+/**
+ * The keys of a node whose type the parser gives no visitor keys for, as
+ *   ESLint finds them (`getKeys` of `eslint-visitor-keys`)
+ * @param {object} node
+ * @returns {string[]}
+ */
+const getFallbackKeys = (node) => {
+  return Object.keys(node).filter((key) => {
+    return key !== 'parent' && key !== 'leadingComments' &&
+      key !== 'trailingComments' && !key.startsWith('_');
+  });
+};
+
+/**
+ * @param {import('eslint').SourceCode} sourceCode
+ * @param {Settings} settings
+ * @returns {[import('eslint').Rule.Node, import('estree').Comment|null][]}
+ */
+const getNodeComments = (sourceCode, settings) => {
+  let byMinLines = nodeCommentsCache.get(sourceCode);
+  if (!byMinLines) {
+    byMinLines = new Map();
+    nodeCommentsCache.set(sourceCode, byMinLines);
+  }
+
+  let byMaxLines = byMinLines.get(settings.minLines);
+  if (!byMaxLines) {
+    byMaxLines = new Map();
+    byMinLines.set(settings.minLines, byMaxLines);
+  }
+
+  let nodeComments = byMaxLines.get(settings.maxLines);
+  if (!nodeComments) {
+    /** @type {[import('eslint').Rule.Node, import('estree').Comment|null][]} */
+    const list = [];
+    const {
+      visitorKeys,
+    } = sourceCode;
+    // As `getJSDocComment` recognizes a block (comments are in order)
+    const firstBlock = sourceCode.getAllComments().find((comment) => {
+      return comment.type === 'Block' && (/^\*\s/v).test(comment.value);
+    });
+    const firstBlockEnd = firstBlock ?
+      /** @type {[number, number]} */ (firstBlock.range)[1] :
+      Number.POSITIVE_INFINITY;
+
+    // A stack, not a recursion, so that a deep AST cannot overflow the call
+    //   stack; the children are pushed last first, so that they come out in
+    //   ESLint's order
+    /** @type {import('eslint').Rule.Node[]} */
+    const stack = [
+      /** @type {import('eslint').Rule.Node} */ (
+        /** @type {unknown} */ (sourceCode.ast)
+      ),
+    ];
+    while (stack.length) {
+      const node = /** @type {import('eslint').Rule.Node} */ (stack.pop());
+      if (node.type !== 'Program') {
+        list.push([
+          node,
+          // A block documents a node (or an ancestor) after it, so a node
+          //   starting before the first block ends has none
+          /** @type {[number, number]} */ (node.range)[0] < firstBlockEnd ?
+            null :
+            /** @type {import('estree').Comment|null} */ (
+              getJSDocComment(sourceCode, node, settings)
+            ),
+        ]);
+      }
+
+      /** @type {import('eslint').Rule.Node[]} */
+      const children = [];
+      for (const visitorKey of visitorKeys[node.type] ?? getFallbackKeys(node)) {
+        const value = /** @type {Record<string, unknown>} */ (
+          /** @type {unknown} */ (node)
+        )[visitorKey];
+        for (const child of Array.isArray(value) ? value : [
+          value,
+        ]) {
+          if (child && typeof child.type === 'string') {
+            children.push(child);
+          }
+        }
+      }
+
+      for (let idx = children.length - 1; idx >= 0; idx--) {
+        stack.push(children[idx]);
+      }
+    }
+
+    nodeComments = list;
+    byMaxLines.set(settings.maxLines, nodeComments);
+  }
+
+  return nodeComments;
+};
+
+/**
  * @param {Node|null} node
  * @param {JsdocBlockWithInline} jsdoc
  * @param {import('eslint').AST.Token} jsdocNode
@@ -742,17 +942,20 @@ const getUtils = (
   ruleConfig,
   indent,
 ) => {
-  const ancestors = /** @type {import('eslint').Rule.Node[]} */ (node ?
-    (sc.getAncestors ?
-      (
-        sc.getAncestors(node)
-      /* c8 ignore next 5 */
-      ) :
-      (
-        // @ts-expect-error ESLint 8
-        context.getAncestors()
-      )) :
-    []);
+  // Found when needed: most rules never use them
+  const getAncestors = () => {
+    return /** @type {import('eslint').Rule.Node[]} */ (node ?
+      (sc.getAncestors ?
+        (
+          sc.getAncestors(node)
+        /* c8 ignore next 5 */
+        ) :
+        (
+          // @ts-expect-error ESLint 8
+          context.getAncestors()
+        )) :
+      []);
+  };
 
   /* c8 ignore next -- Fallback to deprecated method */
   const {
@@ -815,10 +1018,10 @@ const getUtils = (
    *   reports (as `require-param` does, so each report fixes every missing
    *   tag) makes the same change for each, so the text is built only once
    *   (as otherwise k reports each build a block of k tags, which takes cubic
-   *   time and memory).
+   *   time and memory). It is `null` when the handler gives no fix.
    * @type {WeakMap<
    *   (fixer: import('eslint').Rule.RuleFixer) => import('eslint').Rule.Fix|void,
-   *   string
+   *   string|null
    * >}
    */
   const replacementByHandler = new WeakMap();
@@ -836,14 +1039,24 @@ const getUtils = (
         let replacement = replacementByHandler.get(fixHandler);
         if (replacement === undefined) {
           replacement = utils.stringify(jsdoc, specRewire);
+          // A tag added after an unclosed fence is text when the block is
+          //   parsed again, so it would be reported, and added, on each pass
+          if (hasTagInFence(jsdoc.source)) {
+            replacement = null;
+          }
+
           replacementByHandler.set(fixHandler, replacement);
+        }
+
+        if (replacement === null) {
+          return null;
         }
 
         if (!replacement) {
           const text = sourceCode.getText();
-          const lastLineBreakPos = text.slice(
-            0, jsdocNode.range[0],
-          ).search(/\r?\n[ \t]*$/v);
+          const lastLineBreakPos = jsdocUtils.getLineBreakBefore(
+            text, jsdocNode.range[0], true,
+          );
           const textAfter = text.slice(jsdocNode.range[1]);
           // The whole line goes only if the block is alone on it; code after
           //   the block (`/** @type {number} */ let x = 5`) keeps its line
@@ -1259,7 +1472,7 @@ const getUtils = (
   };
 
   // `comment-parser` keeps the `\r` of a CRLF line break in `lineEnd`
-  const newLineEnd = sourceCode.text.includes('\r\n') ? '\r' : '';
+  const newLineEnd = jsdocUtils.usesCrlf(sourceCode) ? '\r' : '';
   utils.newLineEnd = newLineEnd;
 
   // From last to first, as printed on a line
@@ -1569,23 +1782,29 @@ const getUtils = (
     utils.emptyTokens(tokens);
     tokens.lineEnd = newLineEnd;
 
-    utils.addLine(1, {
-      delimiter: '*',
+    // An empty block (`/** */`) has no text to move to its own line, which
+    //   would be left as an empty ` * ` line
+    const hasText = Boolean(description || tag || name || type);
+    if (hasText) {
+      utils.addLine(1, {
+        delimiter: '*',
 
-      // If a description were present, it may have whitespace attached
-      //   due to being at the end of the single line
-      description: description.trimEnd(),
-      lineEnd: newLineEnd,
-      name,
-      postDelimiter,
-      postName,
-      postTag,
-      postType,
-      start: indent + ' ',
-      tag,
-      type,
-    });
-    utils.addLine(2, {
+        // If a description were present, it may have whitespace attached
+        //   due to being at the end of the single line
+        description: description.trimEnd(),
+        lineEnd: newLineEnd,
+        name,
+        postDelimiter,
+        postName,
+        postTag,
+        postType,
+        start: indent + ' ',
+        tag,
+        type,
+      });
+    }
+
+    utils.addLine(hasText ? 2 : 1, {
       end: '*/',
       lineEnd,
       start: indent + ' ',
@@ -1924,7 +2143,7 @@ const getUtils = (
   /** @type {GetClassNode} */
   utils.getClassNode = () => {
     return [
-      ...ancestors, node,
+      ...getAncestors(), node,
     ].toReversed().find((parent) => {
       return parent && [
         'ClassDeclaration', 'ClassExpression',
@@ -2114,9 +2333,8 @@ const getSettings = (context) => {
   };
   /* eslint-enable perfectionist/sort-objects */
 
-  jsdocUtils.setTagStructure(settings.mode);
   try {
-    jsdocUtils.overrideTagStructure(settings.structuredTags);
+    jsdocUtils.setTagStructure(settings.mode, settings.structuredTags);
   } catch (error) {
     context.report({
       loc: {
@@ -2413,6 +2631,49 @@ const defaultFunctionTypes = new Set([
 ]);
 
 /**
+ * Whether a `contexts` selector matches the node a block documents, or one of
+ *   the nodes holding it up to the one the block is attached to (such as the
+ *   `MethodDefinition` or export of a function), as when each selector is
+ *   visited on its own. The ancestry is passed for `A > B` and `A B`.
+ * @param {Node} node
+ * @param {string} selector
+ * @param {import('eslint').SourceCode} sourceCode
+ * @returns {boolean}
+ */
+const matchesContext = (node, selector, sourceCode) => {
+  const parsedSelector = esquery.parse(selector);
+  const attachedNode = getReducedASTNode(node, sourceCode);
+  /** @type {Node|null} */
+  let current = node;
+  while (current) {
+    /** @type {Node[]} */
+    const ancestry = [];
+    for (let ancestor = current.parent; ancestor; ancestor = ancestor.parent) {
+      ancestry.push(ancestor);
+    }
+
+    if (esquery.matches(
+      /** @type {import('estree').Node} */ (current),
+      parsedSelector,
+      /** @type {import('estree').Node[]} */ (ancestry),
+      {
+        visitorKeys: sourceCode.visitorKeys,
+      },
+    )) {
+      return true;
+    }
+
+    if (current === attachedNode) {
+      break;
+    }
+
+    current = current.parent;
+  }
+
+  return false;
+};
+
+/**
  * Create an eslint rule that iterates over all JSDocs, regardless of whether
  * they are attached to a function-like node.
  * @param {JsdocVisitor} iterator
@@ -2468,10 +2729,34 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
       if (additiveCommentContexts) {
         for (const [
           idx,
-          {
+          ctxt,
+        ] of /** @type {(ContextObject|string)[]} */ (contexts).entries()) {
+          const {
             comment,
-          },
-        ] of /** @type {ContextObject[]} */ (contexts).entries()) {
+            context: ctxtContext,
+          } = typeof ctxt === 'string' ?
+            {
+              comment: undefined,
+              context: ctxt,
+            } :
+            ctxt;
+
+          // An entry for another kind of node does not apply to this block
+          //   (the rules matching by a `match` option check this themselves)
+          if (
+            !ruleConfig.matchContext && ctxtContext !== 'any' &&
+            (!node || !esquery.matches(
+              /** @type {Node} */ (node),
+              esquery.parse(/** @type {string} */ (ctxtContext)),
+              undefined,
+              {
+                visitorKeys: sourceCode.visitorKeys,
+              },
+            ))
+          ) {
+            continue;
+          }
+
           if (comment && handler(comment, jsdoc) === false) {
             continue;
           }
@@ -2518,13 +2803,10 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
         lastIndex = idx;
 
         // An entry for another kind of node does not apply to this block
-        if (ctxtContext !== 'any' && (!node || !esquery.matches(
+        if (ctxtContext !== 'any' && (!node || !matchesContext(
           /** @type {Node} */ (node),
-          esquery.parse(/** @type {string} */ (ctxtContext)),
-          undefined,
-          {
-            visitorKeys: sourceCode.visitorKeys,
-          },
+          /** @type {string} */ (ctxtContext),
+          sourceCode,
         ))) {
           return true;
         }
@@ -2590,10 +2872,10 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
       }
 
       if (contexts) {
-        handler = commentHandler({
+        handler = skipBlocksWithoutRequiredTag(commentHandler({
           ...settings,
           mode: settings.mode === 'permissive' ? 'typescript' : settings.mode,
-        });
+        }));
       }
 
       const trackedJsdocs = new Set();
@@ -2603,56 +2885,89 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
       const heldJsdocs = new Map();
       const state = {};
 
-      return {
-        /**
-         * @param {import('eslint').Rule.Node} node
-         * @returns {void}
-         */
-        '*:not(Program)' (node) {
-          const commentNode = getJSDocComment(
-            sourceCode, node, /** @type {Settings} */ (settings),
-          );
-
-          // Check the block with the function it documents, as the default
-          //   contexts do, not with the node holding it
-          if (heldJsdocs.has(commentNode) && defaultFunctionTypes.has(node.type)) {
-            heldJsdocs.delete(commentNode);
-            callIterator(context, node, [
-              /** @type {import('estree').Comment} */
-              (commentNode),
-            ], /** @type {StateObject} */ (state));
-            return;
-          }
-
-          if (!ruleConfig.noTracking && trackedJsdocs.has(commentNode)) {
-            return;
-          }
-
-          if (!commentNode) {
-            if (ruleConfig.nonComment) {
-              const ste = /** @type {StateObject} */ (state);
-              ruleConfig.nonComment({
-                node,
-                state: ste,
-              });
-            }
-
-            return;
-          }
-
-          trackedJsdocs.add(commentNode);
-          if (
-            ruleConfig.contextDefaults && !ruleConfig.noTracking &&
-            !defaultFunctionTypes.has(node.type)
-          ) {
-            heldJsdocs.set(commentNode, node);
-            return;
-          }
-
+      /**
+       * @param {import('eslint').Rule.Node} node
+       * @param {import('estree').Comment|null} commentNode
+       * @returns {void}
+       */
+      const visitNode = (node, commentNode) => {
+        // Check the block with the function it documents, as the default
+        //   contexts do, not with the node holding it
+        if (heldJsdocs.has(commentNode) && defaultFunctionTypes.has(node.type)) {
+          heldJsdocs.delete(commentNode);
           callIterator(context, node, [
             /** @type {import('estree').Comment} */
             (commentNode),
           ], /** @type {StateObject} */ (state));
+          return;
+        }
+
+        if (!ruleConfig.noTracking && trackedJsdocs.has(commentNode)) {
+          return;
+        }
+
+        if (!commentNode) {
+          if (ruleConfig.nonComment) {
+            const ste = /** @type {StateObject} */ (state);
+            ruleConfig.nonComment({
+              node,
+              state: ste,
+            });
+          }
+
+          return;
+        }
+
+        trackedJsdocs.add(commentNode);
+        if (
+          ruleConfig.contextDefaults && !ruleConfig.noTracking &&
+          !defaultFunctionTypes.has(node.type)
+        ) {
+          heldJsdocs.set(commentNode, node);
+          return;
+        }
+
+        callIterator(context, node, [
+          /** @type {import('estree').Comment} */
+          (commentNode),
+        ], /** @type {StateObject} */ (state));
+      };
+
+      // ESLint before 8.38 finds the scope and ancestors from where the
+      //   traversal is, so each node is then visited where it is reached
+      /* c8 ignore next 13 -- ESLint < 8.38 */
+      const nodeHandlers = typeof sourceCode.getScope === 'function' &&
+        typeof sourceCode.getAncestors === 'function' ?
+        {} :
+        {
+          /**
+           * @param {import('eslint').Rule.Node} node
+           * @returns {void}
+           */
+          '*:not(Program)' (node) {
+            visitNode(node, /** @type {import('estree').Comment|null} */ (
+              getJSDocComment(sourceCode, node, /** @type {Settings} */ (settings))
+            ));
+          },
+        };
+
+      return {
+        ...nodeHandlers,
+        // Every node with its block, from one walk shared by the rules
+        //   iterating all blocks, instead of each rule visiting every node
+        //   and looking up its block
+        Program () {
+          /* c8 ignore next 3 -- ESLint < 8.38 */
+          if (nodeHandlers['*:not(Program)']) {
+            return;
+          }
+
+          for (const [
+            node,
+            commentNode,
+          ] of getNodeComments(sourceCode, /** @type {Settings} */ (settings))) {
+            visitNode(node, commentNode);
+          }
         },
         'Program:exit' () {
           for (const [
@@ -2814,10 +3129,11 @@ export default function iterateJsdoc (iterator, ruleConfig) {
           return iterateAllJsdocs(
             iterator,
             ruleConfig,
-            hasObjectAny || ruleConfig.matchContext ?
+            hasObjectAny || ruleConfig.matchContext || ruleConfig.contextSelected ?
               /** @type {ContextObject[]} */ (contexts) :
               null,
-            ruleConfig.matchContext,
+            // Each matching entry is reported, as without an `any` entry
+            ruleConfig.matchContext || ruleConfig.contextSelected,
           ).create(context);
         }
       }

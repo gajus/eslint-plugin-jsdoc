@@ -6,6 +6,16 @@ import {
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
+      code: '/** */\nfunction quux (foo) {}\n',
+      errors: [
+        {
+          line: 1,
+          message: 'Missing JSDoc @param "foo" declaration.',
+        },
+      ],
+      output: '/**\n * @param foo\n */\nfunction quux (foo) {}\n',
+    },
+    {
       code: `
         /**
          * Renders the button.
@@ -3753,6 +3763,53 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * @param root0.a
          */
         function quux ({a}) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Example:
+         *
+         * \`\`\`
+         * quux();
+         */
+        function quux (foo, bar) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "foo" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "bar" declaration.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        /**
+         * @example
+         * \`\`\`js
+         * quux();
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "foo" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * @param foo
+         * @example
+         * \`\`\`js
+         * quux();
+         */
+        function quux (foo) {}
       `,
     },
   ],

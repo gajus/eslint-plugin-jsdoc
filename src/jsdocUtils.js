@@ -4,18 +4,63 @@ import {
   jsdocTags,
   typeScriptTags,
 } from './tagNames.js';
+import computedPropertyParser from './utils/computedPropertyParser.js';
 import WarnSettings from './WarnSettings.js';
 import {
   generate,
 } from '@es-joy/escodegen';
 import {
+  parse,
   parseComment,
   stringify,
   tryParse,
 } from '@es-joy/jsdoccomment';
-import {
-  parse as espree,
-} from 'espree';
+
+/**
+ * The types that failed to parse, for each mode: rules parse the same types,
+ *   and a failing parse is slow (it throws). Cleared when it gets large, as
+ *   an editor may lint many files in one process.
+ * @type {Map<string, Set<string>>}
+ */
+const failedTypes = new Map();
+
+const maxFailedTypes = 10_000;
+
+/**
+ * Parses a type as the type rules do (`tryParse` for `permissive`), or
+ *   `null` when it does not parse.
+ * @param {string} type
+ * @param {ParserMode} mode
+ * @returns {import('jsdoc-type-pratt-parser').RootResult|null}
+ */
+const parseTypeIfValid = (type, mode) => {
+  let failed = failedTypes.get(mode);
+  if (!failed) {
+    failed = new Set();
+    failedTypes.set(mode, failed);
+  }
+
+  if (failed.has(type)) {
+    return null;
+  }
+
+  try {
+    return mode === 'permissive' ?
+      tryParse(type, undefined, {
+        computedPropertyParser,
+      }) :
+      parse(type, mode, {
+        computedPropertyParser,
+      });
+  } catch {
+    if (failed.size >= maxFailedTypes) {
+      failed.clear();
+    }
+
+    failed.add(type);
+    return null;
+  }
+};
 
 /**
  * @typedef {number} Integer
@@ -32,14 +77,6 @@ import {
  * @type {import('./getDefaultTagStructureForMode.js').TagStructure}
  */
 let tagStructure;
-
-/**
- * @param {ParserMode} mode
- * @returns {void}
- */
-const setTagStructure = (mode) => {
-  tagStructure = getDefaultTagStructureForMode(mode);
-};
 
 /**
  * @typedef {undefined|string|{
@@ -1024,7 +1061,7 @@ const mayBeUndefinedTypeTag = (tag, mode) => {
         mode,
       ],
       {
-        computedPropertyParser: espree,
+        computedPropertyParser,
       },
     );
   } catch {
@@ -1106,21 +1143,81 @@ const overrideTagStructure = (structuredTags, tagMap = tagStructure) => {
 };
 
 /**
+ * The tag structures built, for each mode and `structuredTags` setting: they
+ *   are read-only once built, and rules would otherwise rebuild the same
+ *   table for every rule and file.
+ * @type {Map<ParserMode, {
+ *   byStructuredTags: WeakMap<object, import('./getDefaultTagStructureForMode.js').TagStructure>,
+ *   plain?: import('./getDefaultTagStructureForMode.js').TagStructure
+ * }>}
+ */
+const tagStructureCache = new Map();
+
+/**
+ * @param {ParserMode} mode
+ * @param {import('./iterateJsdoc.js').StructuredTags|undefined} structuredTags
+ * @param {(tagStruct: import('./getDefaultTagStructureForMode.js').TagStructure) => void} onBuild
+ *   Gets the new table before the settings are applied (they may throw)
+ * @returns {import('./getDefaultTagStructureForMode.js').TagStructure}
+ */
+const getCachedTagStructure = (mode, structuredTags, onBuild) => {
+  let entry = tagStructureCache.get(mode);
+  if (!entry) {
+    entry = {
+      byStructuredTags: new WeakMap(),
+    };
+    tagStructureCache.set(mode, entry);
+  }
+
+  const plain = !structuredTags || !Object.keys(structuredTags).length;
+  const cached = plain ?
+    entry.plain :
+    entry.byStructuredTags.get(/** @type {object} */ (structuredTags));
+  if (cached) {
+    return cached;
+  }
+
+  const tagStruct = getDefaultTagStructureForMode(mode);
+  onBuild(tagStruct);
+  // A setting that throws is not cached, so it is reported every time
+  /* c8 ignore next -- Guard: the settings always give an object */
+  overrideTagStructure(structuredTags ?? {}, tagStruct);
+  if (plain) {
+    entry.plain = tagStruct;
+  } else {
+    entry.byStructuredTags.set(/** @type {object} */ (structuredTags), tagStruct);
+  }
+
+  return tagStruct;
+};
+
+/**
+ * @param {ParserMode} mode
+ * @param {import('./iterateJsdoc.js').StructuredTags} [structuredTags]
+ * @returns {void}
+ */
+const setTagStructure = (mode, structuredTags) => {
+  tagStructure = getCachedTagStructure(mode, structuredTags, (tagStruct) => {
+    tagStructure = tagStruct;
+  });
+};
+
+/**
  * @param {ParserMode} mode
  * @param {import('./iterateJsdoc.js').StructuredTags} structuredTags
  * @returns {import('./getDefaultTagStructureForMode.js').TagStructure}
  */
 const getTagStructureForMode = (mode, structuredTags) => {
-  const tagStruct = getDefaultTagStructureForMode(mode);
-
+  /** @type {import('./getDefaultTagStructureForMode.js').TagStructure|undefined} */
+  let built;
   try {
-    overrideTagStructure(structuredTags, tagStruct);
+    return getCachedTagStructure(mode, structuredTags, (tagStruct) => {
+      built = tagStruct;
+    });
   /* c8 ignore next 3 */
   } catch {
-    //
+    return /** @type {import('./getDefaultTagStructureForMode.js').TagStructure} */ (built);
   }
-
-  return tagStruct;
 };
 
 /**
@@ -1921,6 +2018,51 @@ const getTagsByType = (context, mode, tags) => {
 };
 
 /**
+ * Whether a file uses CRLF line breaks, found once per file: rules ask for
+ *   every block, and searching the whole text each time takes quadratic time
+ *   in the size of the file.
+ * @type {WeakMap<object, boolean>}
+ */
+const crlfByFile = new WeakMap();
+
+/**
+ * @param {import('eslint').SourceCode|{text: string}} sourceCode
+ * @returns {boolean}
+ */
+const usesCrlf = (sourceCode) => {
+  let crlf = crlfByFile.get(sourceCode);
+  if (crlf === undefined) {
+    crlf = sourceCode.text.includes('\r\n');
+    crlfByFile.set(sourceCode, crlf);
+  }
+
+  return crlf;
+};
+
+/**
+ * The position of the line break (its `\r` when `withCr` and it is `\r\n`)
+ *   right before `start` when only spaces and tabs are between them, else
+ *   -1. Same as `text.slice(0, start).search(/\r?\n[ \t]*$/v)` (or without
+ *   `\r?`), without copying the text before `start`.
+ * @param {string} text
+ * @param {number} start
+ * @param {boolean} withCr
+ * @returns {number}
+ */
+const getLineBreakBefore = (text, start, withCr) => {
+  let pos = start;
+  while (pos > 0 && (text[pos - 1] === ' ' || text[pos - 1] === '\t')) {
+    pos--;
+  }
+
+  if (text[pos - 1] !== '\n') {
+    return -1;
+  }
+
+  return withCr && text[pos - 2] === '\r' ? pos - 2 : pos - 1;
+};
+
+/**
  * @param {import('eslint').SourceCode|{
  *   text: string
  * }} sourceCode
@@ -1993,7 +2135,6 @@ const hasAccessorPair = (node) => {
   const {
     key,
     kind: sourceKind,
-    type,
   } =
     /**
      * @type {import('@typescript-eslint/types').TSESTree.MethodDefinition|
@@ -2007,16 +2148,20 @@ const hasAccessorPair = (node) => {
 
   const oppositeKind = sourceKind === 'get' ? 'set' : 'get';
 
-  const sibling = type === 'Property' ?
-    /** @type {import('@typescript-eslint/types').TSESTree.ObjectExpression} */ (
-      node.parent
-    ).properties :
+  const parent =
     /**
-     * @type {import('@typescript-eslint/types').TSESTree.ClassBody|
-     *   import('@typescript-eslint/types').TSESTree.TSInterfaceBody}
+     * @type {import('@typescript-eslint/types').TSESTree.ObjectExpression|
+     *   import('@typescript-eslint/types').TSESTree.ClassBody|
+     *   import('@typescript-eslint/types').TSESTree.TSInterfaceBody|
+     *   import('@typescript-eslint/types').TSESTree.TSTypeLiteral}
      */ (
-      node.parent
-    ).body;
+      /** @type {unknown} */ (node.parent)
+    );
+  // A type literal (`type T = {get x(): number}`) keeps its signatures in
+  //   `members`
+  const sibling = parent.type === 'ObjectExpression' ?
+    parent.properties :
+    (parent.type === 'TSTypeLiteral' ? parent.members : parent.body);
 
   return (
     sibling.some((child) => {
@@ -2424,6 +2569,7 @@ export {
   getInlineTags,
   getJSDocCommentBlocks,
   getJsdocTagsDeep,
+  getLineBreakBefore,
   getPreferredTagName,
   getPreferredTagNameSimple,
   getRegexFromString,
@@ -2449,6 +2595,7 @@ export {
   mayBeUndefinedTypeTag,
   overrideTagStructure,
   parseClosureTemplateTag,
+  parseTypeIfValid,
   pathDoesNotBeginWith,
   rewireByParsedType,
   setArrayBrackets,
@@ -2463,6 +2610,7 @@ export {
   tagMissingRequiredTypeOrNamepath,
   tagMustHaveNamePosition,
   tagMustHaveTypePosition,
+  usesCrlf,
 };
 export {
   hasReturnValue,

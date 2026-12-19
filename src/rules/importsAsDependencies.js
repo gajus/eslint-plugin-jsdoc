@@ -1,13 +1,11 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
   parse,
   traverse,
   tryParse,
 } from '@es-joy/jsdoccomment';
 import * as resolve from '@es-joy/resolve.exports';
-import {
-  parse as espree,
-} from 'espree';
 import {
   existsSync,
   readFileSync,
@@ -109,13 +107,30 @@ const hasOwnTypes = (mod, modulePkg, entry) => {
   }
 
   const dir = join(process.cwd(), 'node_modules', mod);
-  const mainDeclaration = modulePkg.main?.replace(
-    /\.([cm]?)js$/v, '.d.$1ts',
-  );
+  const {
+    main,
+  } = modulePkg;
+  /** @type {string[]} */
+  let mainDeclarations = [];
+  // A `main` which is not a string is ignored, as by Node
+  if (typeof main === 'string') {
+    const mainPath = main.replace(/\/$/v, '');
+    // A `main` may leave out the extension (`lib/index`) or name a folder
+    //   (`lib`), as Node and TypeScript allow
+    mainDeclarations = (/\.[cm]?js$/v).test(mainPath) ?
+      [
+        mainPath.replace(/\.([cm]?)js$/v, '.d.$1ts'),
+      ] :
+      [
+        mainPath, `${mainPath}.d.ts`, `${mainPath}/index.d.ts`,
+      ];
+  }
 
   // Only a declaration file (not a `.ts` source file given as `main`)
-  return Boolean(mainDeclaration && (/\.d\.[cm]?ts$/v).test(mainDeclaration) &&
-    existsSync(join(dir, mainDeclaration))) ||
+  return mainDeclarations.some((mainDeclaration) => {
+    return (/\.d\.[cm]?ts$/v).test(mainDeclaration) &&
+      existsSync(join(dir, mainDeclaration));
+  }) ||
     existsSync(join(dir, 'index.d.ts'));
 };
 
@@ -192,11 +207,13 @@ export default iterateJsdoc(({
   const checkImport = (specifier, tag) => {
     // A backslash separates the path segments too, as on Windows
     const path = specifier.replaceAll('\\', '/');
-    const mod = path.replace(
-      /^(@[^\/]+\/[^\/]+|[^\/]+).*$/v, '$1',
-    );
+    // The package name only, as a match (`.*` would stop at a line break in
+    //   the path, which would leave its `..` segments in the name)
+    const mod = (/^(?:@[^\/]+\/[^\/]+|[^\/]+)/v).exec(path)?.[0] ?? path;
 
-    if ((/^[.\/]/v).test(mod)) {
+    // A relative or absolute path, or a subpath import of the package
+    //   itself (`#lib/x.js`, from its `imports` field)
+    if ((/^[.\/#]/v).test(mod)) {
       return;
     }
 
@@ -244,10 +261,10 @@ export default iterateJsdoc(({
     try {
       typeAst = mode === 'permissive' ?
         tryParse(tag.type, undefined, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         }) :
         parse(tag.type, mode, {
-          computedPropertyParser: espree,
+          computedPropertyParser,
         });
     } catch {
       continue;

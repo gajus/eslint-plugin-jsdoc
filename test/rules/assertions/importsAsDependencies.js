@@ -176,6 +176,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @type {import('eslint/../../
+         *   /..').ESLint}
+         */
+        let linter;
+      `,
+    },
+    {
+      code: `
+        /**
+         * @type {import('/abs/path/to/module.js').Thing}
+         */
+        let thing;
+      `,
+    },
+    {
+      code: `
+        /**
+         * @import {Config} from '#lib/config.js'
+         */
+
+        /**
+         * @type {import('#lib/config.js').Config}
+         */
+        let config;
+      `,
+    },
+    {
+      code: `
+        /**
          * @type {typeof import('globals').browser}
          */
       `,
