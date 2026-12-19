@@ -28,6 +28,32 @@ export default {
     {
       code: `
         /**
+         * @type {Array<[
+         *   number,
+         *   string
+         * ]>}
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Array bracket style should be square',
+        },
+      ],
+      options: [
+        {
+          ignoreMultilineTuples: true,
+        },
+      ],
+      output: `
+        /**
+         * @type {[number, string][]}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
          * @typedef {[
          *   [A, B],
          *   [C, D],

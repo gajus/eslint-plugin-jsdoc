@@ -245,6 +245,15 @@ The following patterns are considered problems:
 // Message: There was an error with type formatting
 
 /**
+ * @type {Array<[
+ *   number,
+ *   string
+ * ]>}
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"ignoreMultilineTuples":true}]
+// Message: Array bracket style should be square
+
+/**
  * @typedef {[
  *   [A, B],
  *   [C, D],
