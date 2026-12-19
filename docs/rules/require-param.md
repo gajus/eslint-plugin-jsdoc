@@ -548,6 +548,40 @@ Defaults to `false`.
 The following patterns are considered problems:
 
 ````ts
+/**
+ * Connects to the server.
+ * @param {object} options The connection options, passed on
+ *   to the socket as they are.
+ * @param {Function} done Called when connected.
+ */
+function connect ({host, port, tls}, done) {}
+// Message: Missing JSDoc @param "options.host" declaration.
+
+/**
+ * @param {string} first The first value, which has a
+ *   wrapped description.
+ * @param {number} last The last value.
+ */
+function plain (first, second, third, last) {}
+// Message: Missing JSDoc @param "second" declaration.
+
+/**
+ * @param {{
+ *   x: number,
+ *   y: number
+ * }} pt The point.
+ * @param {string} label The label.
+ */
+function draw (pt, color, width, label) {}
+// Message: Missing JSDoc @param "color" declaration.
+
+/**
+ * @since 1.0.0
+ * @param {string} first The first value.
+ */
+function withOtherTag (first, second, {third}, fourth) {}
+// Message: Missing JSDoc @param "second" declaration.
+
 /** */
 function quux (foo) {}
 // Message: Missing JSDoc @param "foo" declaration.

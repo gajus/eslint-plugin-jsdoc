@@ -217,6 +217,7 @@ export default iterateJsdoc(({
    * @param {string} missingName The name of the tag to add
    * @returns {{
    *   foundIndex: import('../iterateJsdoc.js').Integer,
+   *   tagIndex: import('../iterateJsdoc.js').Integer,
    *   tagLineCount: import('../iterateJsdoc.js').Integer,
    * }}
    */
@@ -305,6 +306,15 @@ export default iterateJsdoc(({
 
     return {
       foundIndex,
+      // Where the new tag goes among the tags: this differs from the count of
+      //   lines when a tag before it has more than one line
+      tagIndex: foundIndex > -1 ?
+        foundIndex :
+        jsdocTags.findLastIndex(({
+          tag,
+        }) => {
+          return isParamTag(tag);
+        }) + 1,
       tagLineCount,
     };
   };
@@ -702,6 +712,7 @@ export default iterateJsdoc(({
     } else {
       const {
         foundIndex,
+        tagIndex,
         tagLineCount: expectedIdx,
       } =
         findExpectedIndex(jsdoc.tags, functionParameterIdx, functionParameterName);
@@ -717,7 +728,7 @@ export default iterateJsdoc(({
 
       // A tag on the opening line (`/** @since 1`) puts the offset on that line,
       //   but the new tag must be added after it, not before the `/**`
-      createTokens(expectedIdx, Math.max(1, baseOffset + expectedIdx), 0);
+      createTokens(tagIndex, Math.max(1, baseOffset + expectedIdx), 0);
     }
   };
 
