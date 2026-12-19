@@ -3382,6 +3382,10 @@ export interface Rules {
            */
           genericDot?: boolean;
           /**
+           * Leave the entire type unchanged when it is a tuple spanning multiple lines. Single-line tuples and tuples inside other types are still formatted. Defaults to `false`.
+           */
+          ignoreMultilineTuples?: boolean;
+          /**
            * The amount of spacing (if any) after the colon of a key-value or object-field pair. Defaults to " ".
            */
           keyValuePostColonSpacing?: string;

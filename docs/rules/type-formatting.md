@@ -82,6 +82,12 @@ The space character (if any) to use between elements in generics and tuples. Def
 
 Boolean value of whether to use a dot before the angled brackets of a generic (e.g., `SomeType.<AnotherType>`). Defaults to `false`.
 
+<a name="user-content-type-formatting-options-ignoremultilinetuples"></a>
+<a name="type-formatting-options-ignoremultilinetuples"></a>
+### <code>ignoreMultilineTuples</code>
+
+Leave the entire type unchanged when it is a tuple spanning multiple lines. Single-line tuples and tuples inside other types are still formatted. Defaults to `false`.
+
 <a name="user-content-type-formatting-options-keyvaluepostcolonspacing"></a>
 <a name="type-formatting-options-keyvaluepostcolonspacing"></a>
 ### <code>keyValuePostColonSpacing</code>
@@ -222,7 +228,7 @@ Determines the spacing to add to unions (`|`). Defaults to a single space (`" "`
 |Tags|`param`, `property`, `returns`, `this`, `throws`, `type`, `typedef`, `yields`|
 |Recommended|false|
 |Settings|`mode`|
-|Options|`arrayBrackets`, `arrowFunctionPostReturnMarkerSpacing`, `arrowFunctionPreReturnMarkerSpacing`, `enableFixer`, `functionOrClassParameterSpacing`, `functionOrClassPostGenericSpacing`, `functionOrClassPostReturnMarkerSpacing`, `functionOrClassPreReturnMarkerSpacing`, `functionOrClassTypeParameterSpacing`, `genericAndTupleElementSpacing`, `genericDot`, `keyValuePostColonSpacing`, `keyValuePostKeySpacing`, `keyValuePostOptionalSpacing`, `keyValuePostVariadicSpacing`, `methodQuotes`, `objectFieldIndent`, `objectFieldQuote`, `objectFieldSeparator`, `objectFieldSeparatorOptionalLinebreak`, `objectFieldSeparatorTrailingPunctuation`, `objectTypeBracketSpacing`, `parameterDefaultValueSpacing`, `postMethodNameSpacing`, `postNewSpacing`, `separatorForSingleObjectField`, `stringQuotes`, `trailingPunctuationMultilineOnly`, `typeBracketSpacing`, `unionSpacing`|
+|Options|`arrayBrackets`, `arrowFunctionPostReturnMarkerSpacing`, `arrowFunctionPreReturnMarkerSpacing`, `enableFixer`, `functionOrClassParameterSpacing`, `functionOrClassPostGenericSpacing`, `functionOrClassPostReturnMarkerSpacing`, `functionOrClassPreReturnMarkerSpacing`, `functionOrClassTypeParameterSpacing`, `genericAndTupleElementSpacing`, `genericDot`, `ignoreMultilineTuples`, `keyValuePostColonSpacing`, `keyValuePostKeySpacing`, `keyValuePostOptionalSpacing`, `keyValuePostVariadicSpacing`, `methodQuotes`, `objectFieldIndent`, `objectFieldQuote`, `objectFieldSeparator`, `objectFieldSeparatorOptionalLinebreak`, `objectFieldSeparatorTrailingPunctuation`, `objectTypeBracketSpacing`, `parameterDefaultValueSpacing`, `postMethodNameSpacing`, `postNewSpacing`, `separatorForSingleObjectField`, `stringQuotes`, `trailingPunctuationMultilineOnly`, `typeBracketSpacing`, `unionSpacing`|
 
 <a name="user-content-type-formatting-failing-examples"></a>
 <a name="type-formatting-failing-examples"></a>
@@ -231,6 +237,30 @@ Determines the spacing to add to unions (`|`). Defaults to a single space (`" "`
 The following patterns are considered problems:
 
 ````ts
+/**
+ * @param {[string,number]} pair
+ *   Continued description.
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"ignoreMultilineTuples":true}]
+// Message: There was an error with type formatting
+
+/**
+ * @type {Array<[
+ *   number,
+ *   string
+ * ]>}
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"ignoreMultilineTuples":true}]
+// Message: Array bracket style should be square
+
+/**
+ * @typedef {[
+ *   [A, B],
+ *   [C, D],
+ * ]} Pairs
+ */
+// Message: There was an error with type formatting
+
 /**
  * @type {{"it's": string}}
  */
@@ -670,6 +700,22 @@ let x;
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @typedef {[
+ *   [A, B],
+ *   [C, D],
+ * ]} Pairs
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"ignoreMultilineTuples":true}]
+
+/**
+ * @param {[
+ *   x: number,
+ *   y: number,
+ * ]} point
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"ignoreMultilineTuples":true}]
+
 /**
  * @param {{a: string; b: number; c: boolean}} cfg
  */
