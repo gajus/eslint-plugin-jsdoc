@@ -878,6 +878,16 @@ export const rules = index.rules;
 export const configs = index.configs;
 
 /**
+ * The `jsdoc` settings of a config itself (e.g., the `tagNamePreference` of
+ *   `flat/recommended-tsdoc`).
+ * @param {import('eslint').Linter.Config} config
+ * @returns {{[key: string]: unknown}}
+ */
+const getConfigSettings = (config) => {
+  return /** @type {{[key: string]: unknown}} */ (config.settings?.jsdoc) ?? {};
+};
+
+/**
  * @type {((
  *   cfg?: import('eslint').Linter.Config & {
  *     config?: FlatConfigNames,
@@ -1037,6 +1047,7 @@ export const jsdoc = function (cfg) {
       cfg.settings :
       merge(
         {},
+        getConfigSettings(outputConfig),
         cfg?.settings ?? {},
         cfg?.config?.includes('recommended') ?
           {

@@ -140,6 +140,75 @@ describe('jsdoc()', () => {
     });
   });
 
+  it('Builds supplied config keeping the settings of the config', () => {
+    const cfg = jsdoc({
+      config: 'flat/recommended-tsdoc',
+    });
+
+    expect(cfg.settings).to.deep.equal({
+      jsdoc: {
+        structuredTags: {
+          next: {
+            required: [
+              'type',
+            ],
+          },
+          rejects: {
+            required: [
+              'type',
+            ],
+          },
+        },
+        tagNamePreference: {
+          template: 'typeParam',
+        },
+      },
+    });
+  });
+
+  it('Builds supplied config merging its settings with the user\'s', () => {
+    const cfg = jsdoc({
+      config: 'flat/recommended-tsdoc',
+      settings: {
+        tagNamePreference: {
+          returns: 'return',
+        },
+      },
+    });
+
+    expect(cfg.settings?.jsdoc).to.deep.include({
+      tagNamePreference: {
+        returns: 'return',
+        template: 'typeParam',
+      },
+    });
+
+    // The shared config is not changed
+    expect(configs['flat/recommended-tsdoc'].settings).to.deep.equal({
+      jsdoc: {
+        tagNamePreference: {
+          template: 'typeParam',
+        },
+      },
+    });
+  });
+
+  it('Builds supplied config with only the user\'s settings without `mergeSettings`', () => {
+    const cfg = jsdoc({
+      config: 'flat/recommended-tsdoc',
+      mergeSettings: false,
+      settings: {
+        mode: 'typescript',
+      },
+    });
+
+    expect(cfg.settings).to.deep.equal({
+      jsdoc: {
+        mode: 'typescript',
+      },
+    });
+  });
+
   it('Builds supplied config with merged settings', () => {
     const cfg = jsdoc({
       config: 'flat/recommended',
