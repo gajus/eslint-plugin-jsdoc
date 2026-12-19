@@ -589,4 +589,5 @@ non-default-recommended fixer).
 ||:wrench:| [type-formatting](./docs/rules/type-formatting.md#readme) | Formats JSDoc type values. |
 |:heavy_check_mark:|| [valid-types](./docs/rules/valid-types.md#readme) | Requires all types/namepaths to be valid JSDoc, Closure compiler, or TypeScript types (configurable in settings). |
 
-<sub>Sponsored by [Neon](https://neon.com).</sub>
+<sub>Sponsored by</sub><br>
+<a href="https://neon.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://neon.com/brand/neon-logo-dark-color.svg"><img height="24" alt="Neon" src="https://neon.com/brand/neon-logo-light-color.svg" /></picture></a>
