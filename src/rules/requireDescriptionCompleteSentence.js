@@ -293,6 +293,17 @@ export default iterateJsdoc(({
     return tag.source[0].number - jsdoc.source[0].number;
   };
 
+  /**
+   * The description of a tag, without the `\r` that each of its lines keeps
+   *   in a file with CRLF line endings (which would hide the end of a line
+   *   and of a paragraph)
+   * @param {import('comment-parser').Spec} tag
+   * @returns {string}
+   */
+  const getTagDescription = (tag) => {
+    return /** @type {string} */ (utils.getTagDescription(tag)).replaceAll('\r', '');
+  };
+
   let {
     description,
   } = utils.getDescription();
@@ -334,7 +345,7 @@ export default iterateJsdoc(({
   }
 
   utils.forEachPreferredTag('description', (matchingJsdocTag) => {
-    const desc = `${matchingJsdocTag.name} ${utils.getTagDescription(matchingJsdocTag)}`.trim();
+    const desc = `${matchingJsdocTag.name} ${getTagDescription(matchingJsdocTag)}`.trim();
     validateDescription(desc, report, jsdocNode, abbreviationsRegex, sourceCode, matchingJsdocTag, newlineBeforeCapsAssumesBadSentenceEnd, getTagLine(matchingJsdocTag));
   }, true);
 
@@ -355,15 +366,13 @@ export default iterateJsdoc(({
   });
 
   tagsWithNames.some((tag) => {
-    const desc = /** @type {string} */ (
-      utils.getTagDescription(tag)
-    ).replace(/^- /v, '').trimEnd();
+    const desc = getTagDescription(tag).replace(/^- /v, '').trimEnd();
 
     return validateDescription(desc, report, jsdocNode, abbreviationsRegex, sourceCode, tag, newlineBeforeCapsAssumesBadSentenceEnd, getTagLine(tag));
   });
 
   tagsWithoutNames.some((tag) => {
-    const desc = `${tag.name} ${utils.getTagDescription(tag)}`.trim();
+    const desc = `${tag.name} ${getTagDescription(tag)}`.trim();
 
     return validateDescription(desc, report, jsdocNode, abbreviationsRegex, sourceCode, tag, newlineBeforeCapsAssumesBadSentenceEnd, getTagLine(tag));
   });

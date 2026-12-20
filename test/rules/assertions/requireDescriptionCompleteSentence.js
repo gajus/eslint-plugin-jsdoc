@@ -1,6 +1,35 @@
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
+      code: '/**\r\n * Formats.\r\n * @param {{\r\n *   x: number,\r\n *   y: number,\r\n * }} point The point.\r\n * @returns {string} text\r\n */\r\nfunction format (point) {}\r\n',
+      errors: [
+        {
+          line: 7,
+          message: 'Sentences should start with an uppercase character.',
+        },
+        {
+          line: 7,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      options: [
+        {
+          newlineBeforeCapsAssumesBadSentenceEnd: true,
+        },
+      ],
+      output: '/**\r\n * Formats.\r\n * @param {{\r\n *   x: number,\r\n *   y: number,\r\n * }} point The point.\r\n * @returns {string} Text.\r\n */\r\nfunction format (point) {}\r\n',
+    },
+    {
+      code: '/**\r\n * Loads the data.\r\n * @param {string} url The address.\r\n *\r\n * Must be absolute\r\n */\r\nfunction load (url) {}\r\n',
+      errors: [
+        {
+          line: 5,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: '/**\r\n * Loads the data.\r\n * @param {string} url The address.\r\n *\r\n * Must be absolute.\r\n */\r\nfunction load (url) {}\r\n',
+    },
+    {
       code: `
         /**
          * Loads the data.
@@ -1313,6 +1342,14 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: '/**\r\n * Loads the data.\r\n * @param {string} url The address.\r\n * Must be absolute.\r\n */\r\nfunction load (url) {}\r\n',
+      options: [
+        {
+          newlineBeforeCapsAssumesBadSentenceEnd: true,
+        },
+      ],
+    },
     {
       code: `
           /**
