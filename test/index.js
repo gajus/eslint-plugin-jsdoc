@@ -161,6 +161,7 @@ describe('jsdoc()', () => {
         },
         tagNamePreference: {
           template: 'typeParam',
+          virtual: 'virtual',
         },
       },
     });
@@ -180,6 +181,7 @@ describe('jsdoc()', () => {
       tagNamePreference: {
         returns: 'return',
         template: 'typeParam',
+        virtual: 'virtual',
       },
     });
 
@@ -188,6 +190,7 @@ describe('jsdoc()', () => {
       jsdoc: {
         tagNamePreference: {
           template: 'typeParam',
+          virtual: 'virtual',
         },
       },
     });
@@ -433,6 +436,21 @@ describe('`no-types` in configs', () => {
   it('is turned on by `flat/logical-typescript`', () => {
     const config = /** @type {import('eslint').Linter.Config} */ (configs['flat/logical-typescript']);
     expect(config.rules?.['jsdoc/no-types']).to.equal('warn');
+  });
+});
+
+describe('`no-undefined-types` in configs', () => {
+  it('is not turned on by the `typescript` and `typescript-flavor` configs, as TypeScript reports undefined types', () => {
+    for (const [
+      configName,
+      config,
+    ] of Object.entries(configs)) {
+      if (!configName.includes('typescript') || Array.isArray(config)) {
+        continue;
+      }
+
+      expect(config.rules?.['jsdoc/no-undefined-types'] ?? 'off', configName).to.equal('off');
+    }
   });
 });
 
@@ -970,5 +988,43 @@ export function box<T>(value: T): {value: T} {
       },
     ], 'file.ts');
     expect(messages).to.deep.equal([]);
+  });
+
+  it('keeps the TSDoc `@virtual` tag', () => {
+    const code = `
+/**
+ * A widget.
+ */
+export class Widget {
+  /**
+   * Draws the widget.
+   * @virtual
+   */
+  render(): void {}
+}
+`;
+    const lint = (/** @type {'flat/recommended-tsdoc'|'flat/recommended-typescript'} */ configName) => {
+      return new Linter().verify(code, [
+        configs[configName],
+        {
+          files: [
+            '**/*.ts',
+          ],
+          languageOptions: {
+            parser: typescriptEslintParser,
+          },
+        },
+      ], 'file.ts').map(({
+        message,
+      }) => {
+        return message;
+      });
+    };
+
+    expect(lint('flat/recommended-tsdoc')).to.deep.equal([]);
+    // JSDoc's synonym of `@abstract` is still renamed outside TSDoc
+    expect(lint('flat/recommended-typescript')).to.deep.equal([
+      'Invalid JSDoc tag (preference). Replace "virtual" JSDoc tag with "abstract".',
+    ]);
   });
 });
