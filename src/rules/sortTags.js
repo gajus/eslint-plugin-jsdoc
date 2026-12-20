@@ -650,10 +650,11 @@ a fixed order that doesn't change into the future, supply your own
   'import',
 
   // Identifying (name, type)
+  'template',
+  'typeParam',
   'typedef',
   'interface',
   'record',
-  'template',
   'name',
   'kind',
   'type',
@@ -689,6 +690,11 @@ a fixed order that doesn't change into the future, supply your own
   'license',
 
   // Simple annotations
+
+  // TypeScript
+  'internal',
+  'overload',
+
   'const',
   'constant',
   'final',
@@ -733,6 +739,9 @@ a fixed order that doesn't change into the future, supply your own
   'emits',
   'listens',
   'this',
+
+  // TypeScript
+  'satisfies',
 
   // Access
   'static',
