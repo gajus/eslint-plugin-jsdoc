@@ -1536,6 +1536,58 @@ describe('`getJsdocProcessorPlugin`', () => {
     ]);
   });
 
+  it('maps the end column with the prefix of the last example line', () => {
+    const processor = getJsdocProcessorPlugin({
+      paddedIndent: 4,
+    }).processors?.examples;
+    if (!processor?.preprocess || !processor.postprocess) {
+      throw new Error('No processor');
+    }
+
+    const filename = 'something.js';
+    const host = `/**
+ * @example alert(
+ *   'a',
+ * );
+ * @example
+ *     alert(
+ *   'b',
+ * );
+ * @example
+ *     alert(
+ * "&amp;");
+ */`.replaceAll('\n', '\r\n');
+    const files = processor.preprocess(host, filename);
+    const messages = files.map((file) => {
+      return typeof file === 'string' ? [] : new Linter().verify(file.text, {
+        rules: {
+          'no-alert': 'error',
+        },
+      });
+    });
+
+    expect(processor.postprocess(messages, filename).map(({
+      column,
+      endColumn,
+      endLine,
+      line,
+    }) => {
+      return [
+        line, column, endLine, endColumn,
+      ];
+    })).to.deep.equal([
+      [
+        2, 13, 4, 5,
+      ],
+      [
+        6, 8, 8, 5,
+      ],
+      [
+        10, 8, 11, 12,
+      ],
+    ]);
+  });
+
   it('postprocesses a message after a caption on the line of the tag', () => {
     const options = {};
     const filename = 'something.js';
