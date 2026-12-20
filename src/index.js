@@ -426,11 +426,14 @@ const createRecommendedTsDocRuleset = (warnOrError, flatName) => {
         'jsdoc/require-yields-type': 'off',
       /* eslint-enable @stylistic/indent */
     },
-    // TSDoc names the type parameter tag `@typeParam`, not `@template`
+    // TSDoc names the type parameter tag `@typeParam`, not `@template`, and
+    //   its `@virtual` (may be overridden) is not JSDoc's `@abstract` (must be
+    //   implemented)
     settings: {
       jsdoc: {
         tagNamePreference: {
           template: 'typeParam',
+          virtual: 'virtual',
         },
       },
     },
