@@ -2988,10 +2988,11 @@ export interface Rules {
            *   'import',
            *
            *   // Identifying (name, type)
+           *   'template',
+           *   'typeParam',
            *   'typedef',
            *   'interface',
            *   'record',
-           *   'template',
            *   'name',
            *   'kind',
            *   'type',
@@ -3027,6 +3028,11 @@ export interface Rules {
            *   'license',
            *
            *   // Simple annotations
+           *
+           *   // TypeScript
+           *   'internal',
+           *   'overload',
+           *
            *   'const',
            *   'constant',
            *   'final',
@@ -3071,6 +3077,9 @@ export interface Rules {
            *   'emits',
            *   'listens',
            *   'this',
+           *
+           *   // TypeScript
+           *   'satisfies',
            *
            *   // Access
            *   'static',
