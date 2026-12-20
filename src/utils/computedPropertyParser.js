@@ -94,7 +94,11 @@ const computedPropertyParser = (text) => {
     }
   }
 
-  return espree(text);
+  const result = espree(text);
+  // The type parser stops at the first prefix that parses, so its next text is
+  //   for a new key, even when it looks like a prefix one shorter of this one
+  lastText = '';
+  return result;
 };
 
 export default computedPropertyParser;

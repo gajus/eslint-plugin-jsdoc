@@ -426,11 +426,14 @@ const createRecommendedTsDocRuleset = (warnOrError, flatName) => {
         'jsdoc/require-yields-type': 'off',
       /* eslint-enable @stylistic/indent */
     },
-    // TSDoc names the type parameter tag `@typeParam`, not `@template`
+    // TSDoc names the type parameter tag `@typeParam`, not `@template`, and
+    //   its `@virtual` (may be overridden) is not JSDoc's `@abstract` (must be
+    //   implemented)
     settings: {
       jsdoc: {
         tagNamePreference: {
           template: 'typeParam',
+          virtual: 'virtual',
         },
       },
     },
@@ -594,10 +597,11 @@ const logicalRules = [
   'jsdoc/no-bad-blocks',
   'jsdoc/no-defaults',
   'jsdoc/no-types',
-  'jsdoc/no-undefined-types',
   'jsdoc/valid-types',
 ];
 
+// Without `no-undefined-types`, as TypeScript reports undefined types (as in
+//   `recommended-typescript` and `recommended-typescript-flavor`)
 const createLogicalTypescriptRuleset = createStandaloneRulesetFactory(logicalRules);
 
 // Without `no-types`: JavaScript files with TypeScript-flavored JSDoc have

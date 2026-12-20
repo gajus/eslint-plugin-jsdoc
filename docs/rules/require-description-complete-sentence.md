@@ -124,6 +124,24 @@ function load (url) {}
 // Message: Sentences must end with a period.
 
 /**
+ * Loads the data.
+ * @param {string} url The address of
+ *   the server. it must be absolute.
+ */
+function load (url) {}
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * Loads the data.
+ * @param {string} url The address.
+ *
+ * must be absolute.
+ * @returns {void}
+ */
+function load (url) {}
+// Message: Sentences should start with an uppercase character.
+
+/**
  * Supported values:
  */
 function quux () {}

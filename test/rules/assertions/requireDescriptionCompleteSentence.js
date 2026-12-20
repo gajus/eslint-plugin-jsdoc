@@ -32,6 +32,58 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * Loads the data.
+         * @param {string} url The address of
+         *   the server. it must be absolute.
+         */
+        function load (url) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Sentences should start with an uppercase character.',
+        },
+      ],
+      output: `
+        /**
+         * Loads the data.
+         * @param {string} url The address of
+         *   the server. It must be absolute.
+         */
+        function load (url) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Loads the data.
+         * @param {string} url The address.
+         *
+         * must be absolute.
+         * @returns {void}
+         */
+        function load (url) {}
+      `,
+      errors: [
+        {
+          line: 6,
+          message: 'Sentences should start with an uppercase character.',
+        },
+      ],
+      output: `
+        /**
+         * Loads the data.
+         * @param {string} url The address.
+         *
+         * Must be absolute.
+         * @returns {void}
+         */
+        function load (url) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * Supported values:
          */
         function quux () {}

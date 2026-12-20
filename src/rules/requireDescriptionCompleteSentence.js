@@ -154,9 +154,27 @@ const validateDescription = (
         if ('tag' in tag && tag.tag) {
           const reg = new RegExp(`(@${escapeStringRegexp(tag.tag)}.*)${escapeStringRegexp(beginning)}`, 'v');
 
+          let found = false;
           after = after.replace(reg, (_$0, $1) => {
+            found = true;
             return $1 + capitalize(beginning);
           });
+
+          // A sentence starting on a later line of the tag (a wrapped line or
+          //   another paragraph), looked for in the lines of the tag only
+          if (!found) {
+            const afterLines = after.split('\n');
+            const tagText = afterLines.slice(0, tag.source.length).join('\n').replace(
+              new RegExp('((?:[.?!]|\\*)\\s*)' + escapeStringRegexp(beginning), 'v'),
+              (_$0, $1) => {
+                return $1 + capitalize(beginning);
+              },
+            );
+            after = [
+              tagText,
+              ...afterLines.slice(tag.source.length),
+            ].join('\n');
+          }
         } else {
           after = after.replace(new RegExp('((?:[.?!]|\\*|\\})\\s*)' + escapeStringRegexp(beginning), 'v'), (_$0, $1) => {
             return $1 + capitalize(beginning);

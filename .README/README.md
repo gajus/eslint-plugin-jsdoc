@@ -234,6 +234,7 @@ Rules which might have been added to `required`:
 Rules which might have been added to `logical`:
   - [`no-missing-syntax`](./docs/rules/no-missing-syntax.md#readme) - Has no default options.
   - [`no-restricted-syntax`](./docs/rules/no-restricted-syntax.md#readme) - Has no default options.
+  - [`no-undefined-types`](./docs/rules/no-undefined-types.md#readme) - TypeScript already reports undefined types, so it is off in the TypeScript configs.
 
 Rules which might have been added to `contents`:
   - [`match-name`](./docs/rules/match-name.md#readme) - Has no default options.
