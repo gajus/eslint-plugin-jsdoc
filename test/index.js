@@ -439,6 +439,21 @@ describe('`no-types` in configs', () => {
   });
 });
 
+describe('`no-undefined-types` in configs', () => {
+  it('is not turned on by the `typescript` and `typescript-flavor` configs, as TypeScript reports undefined types', () => {
+    for (const [
+      configName,
+      config,
+    ] of Object.entries(configs)) {
+      if (!configName.includes('typescript') || Array.isArray(config)) {
+        continue;
+      }
+
+      expect(config.rules?.['jsdoc/no-undefined-types'] ?? 'off', configName).to.equal('off');
+    }
+  });
+});
+
 describe('buildForbidRuleDefinition', () => {
   it('Falls back in description when `description` and `contextName` are missing', () => {
     const rule = buildForbidRuleDefinition({

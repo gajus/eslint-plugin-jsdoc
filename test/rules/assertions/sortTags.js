@@ -126,6 +126,32 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * Wraps a value.
+         * @param value - The value.
+         * @returns The box.
+         * @typeParam T - The type of the value.
+         */
+        function box (value) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Tags are not in the prescribed order: ' + tagList.join(', '),
+        },
+      ],
+      output: `
+        /**
+         * Wraps a value.
+         * @typeParam T - The type of the value.
+         * @param value - The value.
+         * @returns The box.
+         */
+        function box (value) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * @returns {string}
          * @param b
          * @param a

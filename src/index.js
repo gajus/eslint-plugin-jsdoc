@@ -597,10 +597,11 @@ const logicalRules = [
   'jsdoc/no-bad-blocks',
   'jsdoc/no-defaults',
   'jsdoc/no-types',
-  'jsdoc/no-undefined-types',
   'jsdoc/valid-types',
 ];
 
+// Without `no-undefined-types`, as TypeScript reports undefined types (as in
+//   `recommended-typescript` and `recommended-typescript-flavor`)
 const createLogicalTypescriptRuleset = createStandaloneRulesetFactory(logicalRules);
 
 // Without `no-types`: JavaScript files with TypeScript-flavored JSDoc have

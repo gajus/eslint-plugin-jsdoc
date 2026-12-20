@@ -705,6 +705,14 @@ const allowedNodes = [
   'TSMethodSignature', 'TSPropertySignature',
 ];
 
+// Not checked by default, but when `settings.jsdoc.contexts` asks for it: an
+//   abstract method, an overload signature in a class or a method of a
+//   `declare class`
+const allowedContextNodes = [
+  ...allowedNodes,
+  'TSEmptyBodyFunctionExpression',
+];
+
 export default iterateJsdoc(({
   context,
   jsdoc,
@@ -734,7 +742,7 @@ export default iterateJsdoc(({
   //   checks if they are not functions but say variables), the user may
   //   instead wish to narrow contexts in those settings, so this check
   //   is still useful
-  if (!nde || !allowedNodes.includes(nde.type) ||
+  if (!nde || !allowedContextNodes.includes(nde.type) ||
     nde.type === 'TSPropertySignature' &&
       (/** @type {import('@typescript-eslint/types').TSESTree.TSPropertySignature} */ (
         nde

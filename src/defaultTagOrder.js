@@ -15,6 +15,7 @@ const defaultTagOrder = [
 
       // Identifying (name, type)
       'template',
+      'typeParam',
       'typedef',
       'interface',
       'record',
