@@ -1458,6 +1458,22 @@ const getUtils = (
       // eslint-disable-next-line @stylistic/padding-line-between-statements -- c8
       return false;
     });
+
+    // A tag on a later line leaves the `/**` and `*/` lines: with nothing else
+    //   left, remove the whole block, as for a tag on the first line
+    if (removeEmptyBlock && jsdoc.source.every(({
+      tokens: {
+        description,
+        name,
+        tag,
+        type,
+      },
+    }) => {
+      return !description && !name && !tag && !type;
+    })) {
+      jsdoc.source.splice(0);
+    }
+
     for (const [
       idx,
       src,
