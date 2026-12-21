@@ -6,6 +6,60 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        /**
+         * Runs the job.
+         * @example
+         * const job = createJob();
+         * await job.start();
+         *
+         * @returns {Promise<void>} Resolves when done.
+         */
+        export async function run() {}
+      `,
+      errors: [
+        {
+          line: 7,
+          message: 'Expected no lines between tags',
+        },
+      ],
+      output: `
+        /**
+         * Runs the job.
+         * @example
+         * const job = createJob();
+         * await job.start();
+         * @returns {Promise<void>} Resolves when done.
+         */
+        export async function run() {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {string} a The a.
+         *
+         *
+         * @param {number} b The b.
+         */
+        function quux (a, b) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Expected no lines between tags',
+        },
+      ],
+      output: `
+        /**
+         * @param {string} a The a.
+         *
+         * @param {number} b The b.
+         */
+        function quux (a, b) {}
+      `,
+    },
+    {
+      code: `
         /** Adds numbers.
          * @param {number} a The a.
          */

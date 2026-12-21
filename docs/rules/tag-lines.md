@@ -130,6 +130,26 @@ Defaults to empty object.
 The following patterns are considered problems:
 
 ````ts
+/**
+ * Runs the job.
+ * @example
+ * const job = createJob();
+ * await job.start();
+ *
+ * @returns {Promise<void>} Resolves when done.
+ */
+export async function run() {}
+// Message: Expected no lines between tags
+
+/**
+ * @param {string} a The a.
+ *
+ *
+ * @param {number} b The b.
+ */
+function quux (a, b) {}
+// Message: Expected no lines between tags
+
 /** Adds numbers.
  * @param {number} a The a.
  */
