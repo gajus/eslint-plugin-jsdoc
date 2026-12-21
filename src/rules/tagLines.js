@@ -152,6 +152,8 @@ export default iterateJsdoc(({
      * @type {null|import('../iterateJsdoc.js').Integer}
      */
     let reportIndex = null;
+    // The first of the lines to remove, where the report goes
+    let reportLine = 0;
     let emptyLinesCount = 0;
     for (const [
       idx,
@@ -183,6 +185,10 @@ export default iterateJsdoc(({
           lastTag && tags[lastTag.slice(1)]?.lines === 'never'
         )
       ) {
+        if (reportIndex === null) {
+          reportLine = tg.source[idx].number;
+        }
+
         reportIndex = idx;
 
         continue;
@@ -256,7 +262,7 @@ export default iterateJsdoc(({
       utils.reportJSDoc(
         'Expected no lines between tags',
         {
-          line: tg.source[0].number + 1,
+          line: reportLine,
         },
         fixer,
       );
