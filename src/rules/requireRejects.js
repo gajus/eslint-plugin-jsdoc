@@ -20,8 +20,9 @@ const hasRejectValue = (node, innerFunction, isAsync) => {
       // For inner functions in async contexts, check if they throw
       // (they could be called and cause rejection)
       if (innerFunction) {
-        // Preserve the enclosing function's async context when checking nested functions.
-        return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.body), false, isAsync);
+        // Preserve the enclosing function's async context when checking nested
+        //   functions, at any depth
+        return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.body), true, isAsync);
       }
 
       // This is the top-level function we're checking
