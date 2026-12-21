@@ -8,6 +8,69 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * Desc.
+         * @param a A.
+         * @example
+         * quux(1, 2);
+         * quux(3, 4);
+         * @param b B.
+         */
+        function quux (a, b, c) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "c" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * Desc.
+         * @param a A.
+         * @example
+         * quux(1, 2);
+         * quux(3, 4);
+         * @param b B.
+         * @param c
+         */
+        function quux (a, b, c) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param a A.
+         * @deprecated Use other
+         *   instead of this.
+         * @param c C.
+         */
+        function quux (a, b, c, d) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "b" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "d" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * @param a A.
+         * @deprecated Use other
+         *   instead of this.
+         * @param b
+         * @param c C.
+         * @param d
+         */
+        function quux (a, b, c, d) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * Connects to the server.
          * @param {object} options The connection options, passed on
          *   to the socket as they are.
