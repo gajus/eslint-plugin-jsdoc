@@ -277,7 +277,7 @@ export default iterateJsdoc(({
     disableWrapIndent = false,
     preserveMainDescriptionPostDelimiter,
     tags: applicableTags = [
-      'param', 'arg', 'argument', 'property', 'prop', 'returns', 'return', 'template',
+      'param', 'arg', 'argument', 'property', 'prop', 'returns', 'return', 'template', 'typeParam',
     ],
     wrapIndent = '',
   } = context.options[1] || {};
@@ -445,7 +445,7 @@ main description. If \`false\` or unset, will be set to a single space.`,
           },
           tags: {
             description: `Use this to change the tags which are sought for alignment changes. Defaults to an array of
-\`['param', 'arg', 'argument', 'property', 'prop', 'returns', 'return', 'template']\`.
+\`['param', 'arg', 'argument', 'property', 'prop', 'returns', 'return', 'template', 'typeParam']\`.
 Add the value "-any" to the array if you want alignment to apply to all tags.`,
             items: {
               type: 'string',

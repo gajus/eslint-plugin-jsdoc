@@ -3,6 +3,37 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * Pairs two values.
+         * @typeParam K - The key type.
+         * @param key - The key.
+         * @param value - The value.
+         * @returns The pair.
+         */
+        function pair (key, value) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Expected JSDoc block lines to be aligned.',
+        },
+      ],
+      options: [
+        'always',
+      ],
+      output: `
+        /**
+         * Pairs two values.
+         * @typeParam K     - The key type.
+         * @param     key   - The key.
+         * @param     value - The value.
+         * @returns         The pair.
+         */
+        function pair (key, value) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * Desc.
          * @param opts The options, for example:
          * \`\`\`js
