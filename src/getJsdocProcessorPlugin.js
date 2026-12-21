@@ -145,6 +145,24 @@ const getEdgeBlankLines = ({
 };
 
 /**
+ * Match a virtual line verbatim after its JSDoc gutter. Decoded entities
+ * and escaped comment delimiters can otherwise shift the column.
+ * @param {string} host
+ * @param {string} virtual
+ * @returns {string|null}
+ */
+const getLinePrefix = (host, virtual) => {
+  const length = host.indexOf(virtual);
+  if (length < 0 || host.slice(length + virtual.length).trim()) {
+    return null;
+  }
+
+  const prefix = host.slice(0, length);
+  const gutter = prefix.trim();
+  return !gutter || gutter === '*' ? prefix : null;
+};
+
+/**
  * Propose a host range for a virtual fix from lines which still occur
  * verbatim (after their gutter) at their expected comment line. This is only
  * a candidate; `verifyFix` decides whether it is kept.
@@ -178,14 +196,12 @@ const mapExampleFix = (fix, virtualText, hostLines, hostLineOffset, commentRange
       return null;
     }
 
-    const prefixLength = host[1].indexOf(virtual[1]);
-    const prefix = host[1].slice(0, prefixLength);
-    if (prefixLength < 0 || !(/^\s*\*?\s*$/v).test(prefix) ||
-      host[1].slice(prefixLength + virtual[1].length).trim()) {
+    const prefix = getLinePrefix(host[1], virtual[1]);
+    if (prefix === null) {
       return null;
     }
 
-    const position = host.index + prefixLength + offset - virtual.index;
+    const position = host.index + prefix.length + offset - virtual.index;
     return position >= commentRange[0] + 3 && position <= commentRange[1] - 2 ?
       {
         eol: host[2],
@@ -1086,6 +1102,8 @@ export const getJsdocProcessorPlugin = (options = {}) => {
               virtualText,
             } = info;
 
+            /** @type {string[]|undefined} */
+            let virtualLines;
             for (const msg of message) {
               const {
                 column,
@@ -1169,8 +1187,19 @@ export const getJsdocProcessorPlugin = (options = {}) => {
               msg.column = startCol;
               // `startLine` already includes `line`
               msg.endLine = endLine ? startLine - line + endLine : startLine;
-              // added `- column` to offset what `endColumn` already seemed to include
-              msg.endColumn = endColumn ? startCol - column + endColumn : startCol;
+              // A later line need not share the tag, caption or padding of
+              // the first. Keep the previous estimate if it cannot be mapped.
+              let endOffset = startCol - column;
+              if (endColumn && endLine && endLine > line && info.example && comment.verbatim) {
+                virtualLines ??= virtualText.split(/\r\n|\r|\n/v);
+                const virtual = virtualLines[endLine - 1];
+                const host = getHostLines(comment.host)[msg.endLine - 1];
+                if (virtual && host) {
+                  endOffset = getLinePrefix(host[1], virtual)?.length ?? endOffset;
+                }
+              }
+
+              msg.endColumn = endColumn ? endOffset + endColumn : startCol;
             }
           }
 
