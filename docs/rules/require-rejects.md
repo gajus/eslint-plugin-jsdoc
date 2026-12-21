@@ -57,6 +57,20 @@ The following patterns are considered problems:
  *
  */
 async function quux () {
+  function make () {
+    function run () {
+      throw new Error('abc');
+    }
+    return run;
+  }
+  return make;
+}
+// Message: Promise-rejecting function requires `@rejects` tag
+
+/**
+ *
+ */
+async function quux () {
   throw new Error('abc');
 }
 // Message: Promise-rejecting function requires `@rejects` tag
@@ -285,6 +299,19 @@ function quux (conn) {
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * Makes a function which makes a function which rejects.
+ */
+function quux () {
+  function make () {
+    async function run () {
+      throw new Error('abc');
+    }
+    return run;
+  }
+  return make;
+}
+
 /**
  * @rejects {Error}
  */
