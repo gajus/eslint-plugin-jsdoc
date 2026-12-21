@@ -239,6 +239,32 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+          /**
+           * @implements {SomeClass}
+           */
+          function quux () {
+
+          }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@implements used on a non-constructor function',
+        },
+      ],
+      options: [
+        {
+          fix: 'remove',
+        },
+      ],
+      output: `
+          function quux () {
+
+          }
+      `,
+    },
+    {
+      code: `
           /** @implements {SomeClass} */
           function quux () {
 

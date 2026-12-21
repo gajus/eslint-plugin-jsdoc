@@ -125,6 +125,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
     },
     {
+      code: `
+        /**
+         * @type {string}
+         */
+        let a;
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '\'@type\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        let a;
+      `,
+    },
+    {
       code: `/** @type {string} */let a;
       `,
       errors: [

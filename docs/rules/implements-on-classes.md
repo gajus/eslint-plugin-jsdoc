@@ -184,6 +184,15 @@ function quux () {
 // "jsdoc/implements-on-classes": ["error"|"warn", {"fix":"remove"}]
 // Message: @implements used on a non-constructor function
 
+/**
+ * @implements {SomeClass}
+ */
+function quux () {
+
+}
+// "jsdoc/implements-on-classes": ["error"|"warn", {"fix":"remove"}]
+// Message: @implements used on a non-constructor function
+
 /** @implements {SomeClass} */
 function quux () {
 

@@ -394,6 +394,13 @@ function quux () {}
 // "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
 // Message: '@type' is redundant when using a type system.
 
+/**
+ * @type {string}
+ */
+let a;
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@type' is redundant when using a type system.
+
 /** @type {string} */let a;
 // "jsdoc/check-tag-names": ["error"|"warn", {"enableFixer":false,"typed":true}]
 // Message: '@type' is redundant when using a type system.
