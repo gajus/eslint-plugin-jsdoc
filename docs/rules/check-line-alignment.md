@@ -99,7 +99,7 @@ main description. If `false` or unset, will be set to a single space.
 ### <code>tags</code>
 
 Use this to change the tags which are sought for alignment changes. Defaults to an array of
-`['param', 'arg', 'argument', 'property', 'prop', 'returns', 'return', 'template']`.
+`['param', 'arg', 'argument', 'property', 'prop', 'returns', 'return', 'template', 'typeParam']`.
 Add the value "-any" to the array if you want alignment to apply to all tags.
 
 <a name="user-content-check-line-alignment-options-wrapindent"></a>
@@ -129,6 +129,17 @@ Default to the empty string (no indent).
 The following patterns are considered problems:
 
 ````ts
+/**
+ * Pairs two values.
+ * @typeParam K - The key type.
+ * @param key - The key.
+ * @param value - The value.
+ * @returns The pair.
+ */
+function pair (key, value) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "always"]
+// Message: Expected JSDoc block lines to be aligned.
+
 /**
  * Desc.
  * @param opts The options, for example:
