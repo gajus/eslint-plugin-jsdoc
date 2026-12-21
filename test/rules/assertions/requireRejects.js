@@ -10,6 +10,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
          *
          */
         async function quux () {
+          function make () {
+            function run () {
+              throw new Error('abc');
+            }
+            return run;
+          }
+          return make;
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        async function quux () {
           throw new Error('abc');
         }
       `,
@@ -398,6 +420,22 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * Makes a function which makes a function which rejects.
+         */
+        function quux () {
+          function make () {
+            async function run () {
+              throw new Error('abc');
+            }
+            return run;
+          }
+          return make;
+        }
+      `,
+    },
     {
       code: `
         /**
