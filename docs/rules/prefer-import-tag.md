@@ -54,6 +54,23 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @type {import('stripe').default.Customer}
+ */
+// Message: Inline `import()` found; prefer `@import`
+
+/** @import Stripe from 'stripe' */
+/** @type {import('stripe').default.Billing.Meter} */
+// Message: Inline `import()` found; prefer `@import`
+
+/** @typedef {import('eslint').Plugin} Plugin */
+/** @type {import('eslint').Linter.Plugin} */
+// Message: Inline `import()` found; prefer `@import`
+
+/** @typedef {import('./types.js').Server.Tls} Tls */
+/** @type {import('./types.js').Server.Tls.Options} */
+// Message: Inline `import()` found; using `@typedef`
+
+/**
  * @type {import('eslint').Rule.Node}
  */
 // Message: Inline `import()` found; prefer `@import`
