@@ -717,18 +717,32 @@ export default iterateJsdoc(({
       } =
         findExpectedIndex(jsdoc.tags, functionParameterIdx, functionParameterName);
 
-      const firstParamLine = jsdoc.source.findIndex(({
+      let sourceIndex = offset + expectedIdx;
+      const lastParamLine = jsdoc.source.findLastIndex(({
         tokens,
       }) => {
         return tokens.tag !== '' && isParamTag(tokens.tag.slice(1));
       });
-      const baseOffset = foundIndex > -1 || firstParamLine === -1 ?
-        offset :
-        firstParamLine;
+
+      // With no tag to add it before, the new tag goes where the lines of the
+      //   last `@param` tag end. Counting the lines of the `@param` tags would
+      //   miss those of other tags between them, and put it inside such a tag.
+      //   The closing delimiter is on its own line by now, so a line with a tag
+      //   or the delimiter always comes after the `@param` tag
+      if (foundIndex === -1 && lastParamLine > -1) {
+        sourceIndex = jsdoc.source.findIndex(({
+          tokens: {
+            end,
+            tag,
+          },
+        }, index) => {
+          return index > lastParamLine && Boolean(tag || end);
+        });
+      }
 
       // A tag on the opening line (`/** @since 1`) puts the offset on that line,
       //   but the new tag must be added after it, not before the `/**`
-      createTokens(tagIndex, Math.max(1, baseOffset + expectedIdx), 0);
+      createTokens(tagIndex, Math.max(1, sourceIndex), 0);
     }
   };
 
