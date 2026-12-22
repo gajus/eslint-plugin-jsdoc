@@ -6,6 +6,56 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        /**
+         * @param {{
+         *   host: string,
+         *
+         *   port: number
+         * }} config The config
+         * @param name The name
+         */
+        function quux (config, name) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Types are not permitted on @param.',
+        },
+      ],
+      output: `
+        /**
+         * @param config The config
+         * @param name The name
+         */
+        function quux (config, name) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {{
+         *   host: string,
+         *
+         *   port: number
+         * }}
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Types are not permitted on @returns.',
+        },
+      ],
+      output: `
+        /**
+         * @returns
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
           /**
            * @param {number} foo
            */

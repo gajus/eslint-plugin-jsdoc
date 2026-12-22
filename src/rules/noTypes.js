@@ -35,8 +35,20 @@ const removeTypes = (jsdoc, tag) => {
   ] = tag.source;
   removeType(tagLine);
 
-  for (const line of otherLines) {
-    const hadType = Boolean(line.tokens.type);
+  // The type may have a blank line in it, so it ends with the last line which
+  //   has a part of it
+  const lastTypeLine = tag.source.findLastIndex(({
+    tokens,
+  }) => {
+    return Boolean(tokens.type);
+  });
+
+  for (const [
+    index,
+    line,
+  ] of otherLines.entries()) {
+    // `otherLines` starts at the second line of the tag
+    const inType = index + 1 <= lastTypeLine;
     removeType(line);
 
     const {
@@ -59,7 +71,7 @@ const removeTypes = (jsdoc, tag) => {
       });
     }
 
-    if ((hadType || movedUp) && !hasNameOrDescription(tokens)) {
+    if ((inType || movedUp) && !hasNameOrDescription(tokens)) {
       if (tokens.end) {
         tokens.delimiter = '';
         tokens.postDelimiter = '';
@@ -72,7 +84,7 @@ const removeTypes = (jsdoc, tag) => {
       }
     }
 
-    if (!hadType) {
+    if (!inType) {
       break;
     }
   }
