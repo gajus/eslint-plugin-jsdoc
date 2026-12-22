@@ -241,6 +241,66 @@ Defaults to `true`.
 The following patterns are considered problems:
 
 ````ts
+export interface Store {
+  /**
+   * Documented.
+   */
+  [key: string]: unknown;
+}
+
+export class A implements Store {
+  [getKey()] () {}
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"enableFixer":false,"require":{"MethodDefinition":true}}]
+// Message: Missing JSDoc comment.
+
+export interface Store {
+  [key: string]: unknown;
+  (): void;
+  new (): Store;
+  /**
+   * Gets a value.
+   */
+  get(key: string): unknown;
+  [Symbol.iterator](): Iterator<unknown>;
+}
+
+export class A implements Store {
+  get (key: string) {
+    return key;
+  }
+  other () {}
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"enableFixer":false,"require":{"MethodDefinition":true}}]
+// Message: Missing JSDoc comment.
+
+export interface Store {
+  /**
+   * Documented.
+   */
+  'x-y'(): void;
+}
+
+export class A implements Store {
+  'x-y' () {}
+  'other-key' () {}
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"enableFixer":false,"require":{"MethodDefinition":true}}]
+// Message: Missing JSDoc comment.
+
+export interface Store {
+  /**
+   * Documented.
+   */
+  [Symbol.iterator](): Iterator<unknown>;
+}
+
+export class A implements Store {
+  [Symbol.asyncIterator] () {}
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"enableFixer":false,"require":{"MethodDefinition":true}}]
+// Message: Missing JSDoc comment.
+
 export = {load, save};
 
 function load () {}
@@ -1394,6 +1454,23 @@ export class Quux {
 The following patterns are not considered problems:
 
 ````ts
+export interface Store {
+  /**
+   * Documented.
+   */
+  [Symbol.iterator](): Iterator<unknown>;
+  /**
+   * Documented.
+   */
+  'x-y'(): void;
+}
+
+export class A implements Store {
+  [Symbol.iterator] () {}
+  'x-y' () {}
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"require":{"MethodDefinition":true}}]
+
 export type Shape = {
   get area (): number;
   set area (value: number);

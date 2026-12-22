@@ -41,6 +41,110 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        /** @type {string} Username */
+        let a;
+      `,
+      errors: [
+        {
+          line: 2,
+          message: '\'@type\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        /** Username */
+        let a;
+      `,
+    },
+    {
+      code: `
+        class A {
+          /**
+           * @private Internal.
+           */
+          foo = 1;
+        }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '\'@private\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        class A {
+          /**
+           * Internal.
+           */
+          foo = 1;
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @type {{
+         *   host: string,
+         *   port: number
+         * }} Config
+         */
+        let config;
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '\'@type\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        /**
+         * Config
+         */
+        let config;
+      `,
+    },
+    {
+      code: `
+        /** @type {{
+         *   host: string
+         * }} The config
+         */
+        let config;
+      `,
+      errors: [
+        {
+          line: 2,
+          message: '\'@type\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        /**
+         * The config
+         */
+        let config;
+      `,
+    },
+    {
+      code: `
         /**
          * @desc Does a thing.
          */

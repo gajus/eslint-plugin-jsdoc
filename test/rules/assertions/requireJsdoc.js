@@ -8,6 +8,142 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        export interface Store {
+          /**
+           * Documented.
+           */
+          [key: string]: unknown;
+        }
+
+        export class A implements Store {
+          [getKey()] () {}
+        }
+      `,
+      errors: [
+        {
+          line: 10,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          enableFixer: false,
+          require: {
+            MethodDefinition: true,
+          },
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        export interface Store {
+          [key: string]: unknown;
+          (): void;
+          new (): Store;
+          /**
+           * Gets a value.
+           */
+          get(key: string): unknown;
+          [Symbol.iterator](): Iterator<unknown>;
+        }
+
+        export class A implements Store {
+          get (key: string) {
+            return key;
+          }
+          other () {}
+        }
+      `,
+      errors: [
+        {
+          line: 17,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          enableFixer: false,
+          require: {
+            MethodDefinition: true,
+          },
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        export interface Store {
+          /**
+           * Documented.
+           */
+          'x-y'(): void;
+        }
+
+        export class A implements Store {
+          'x-y' () {}
+          'other-key' () {}
+        }
+      `,
+      errors: [
+        {
+          line: 11,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          enableFixer: false,
+          require: {
+            MethodDefinition: true,
+          },
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        export interface Store {
+          /**
+           * Documented.
+           */
+          [Symbol.iterator](): Iterator<unknown>;
+        }
+
+        export class A implements Store {
+          [Symbol.asyncIterator] () {}
+        }
+      `,
+      errors: [
+        {
+          line: 10,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          enableFixer: false,
+          require: {
+            MethodDefinition: true,
+          },
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
         export = {load, save};
 
         function load () {}
@@ -5457,6 +5593,35 @@ function quux (foo) {
     },
   ],
   valid: [
+    {
+      code: `
+        export interface Store {
+          /**
+           * Documented.
+           */
+          [Symbol.iterator](): Iterator<unknown>;
+          /**
+           * Documented.
+           */
+          'x-y'(): void;
+        }
+
+        export class A implements Store {
+          [Symbol.iterator] () {}
+          'x-y' () {}
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          require: {
+            MethodDefinition: true,
+          },
+        },
+      ],
+    },
     {
       code: `
       export type Shape = {

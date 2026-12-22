@@ -271,8 +271,31 @@ Defaults to \`true\`.`,
 };
 
 /**
+ * The name of a class or interface member, if its key gives one (an index, call
+ *   or construct signature has no key)
+ * @param {unknown} key
+ * @returns {unknown}
+ */
+const getKeyName = (key) => {
+  const {
+    name,
+    object,
+    property,
+    type,
+    value,
+  } = /** @type {{name?: string, object?: unknown, property?: unknown, type?: string, value?: unknown}} */ (key ?? {});
+
+  // As in `[Symbol.iterator]`
+  if (type === 'MemberExpression') {
+    return `[${getKeyName(object)}.${getKeyName(property)}]`;
+  }
+
+  return name ?? value;
+};
+
+/**
  * @param {string} interfaceName
- * @param {string} methodName
+ * @param {unknown} methodName
  * @param {import("eslint").Scope.Scope | null} scope
  * @returns {import('@typescript-eslint/types').TSESTree.TSMethodSignature|null}
  */
@@ -300,9 +323,7 @@ const getMethodOnInterface = (interfaceName, methodName, scope) => {
           const methodSig = /** @type {import('@typescript-eslint/types').TSESTree.TSMethodSignature} */ (
             bodyItem
           );
-          if (methodName === /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
-            methodSig.key
-          ).name) {
+          if (methodName === getKeyName(methodSig.key)) {
             return methodSig;
           }
         }
@@ -332,11 +353,11 @@ const isExemptedImplementer = (node, sourceCode, context, settings) => {
       node.parent.parent.parent.implements
     );
 
-    const {
-      name: methodName,
-    } = /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
-      node.parent.key
-    );
+    const methodName = getKeyName(node.parent.key);
+    // Some computed keys, such as `[getName()]`, cannot be compared
+    if (methodName === undefined) {
+      return false;
+    }
 
     for (const impl of implments) {
       const {

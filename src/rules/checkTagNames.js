@@ -31,6 +31,22 @@ const typedTagsAlwaysUnnecessary = new Set([
   'typedef',
 ]);
 
+// Tags which take no name, so a first word which is parsed as their name is
+//   part of their text
+const typedTagsWithoutName = new Set([
+  'abstract',
+  'global',
+  'instance',
+  'override',
+  'private',
+  'protected',
+  'public',
+  'readonly',
+  'static',
+  'this',
+  'type',
+]);
+
 const typedTagsNeedingName = new Set([
   'template',
 ]);
@@ -328,16 +344,55 @@ export default iterateJsdoc(({
    */
   const reportWithTagRemovalFixer = (message, jsdocTag, tagIndex, additionalTagChanges) => {
     utils.reportJSDoc(message, jsdocTag, enableFixer ? () => {
-      if (jsdocTag.description.trim()) {
-        utils.changeTag(jsdocTag, {
-          postType: '',
-          type: '',
-          ...additionalTagChanges,
-        });
-      } else {
+      const text = typedTagsWithoutName.has(jsdocTag.tag) ?
+        `${jsdocTag.name} ${jsdocTag.description}` :
+        jsdocTag.description;
+      if (!text.trim()) {
         utils.removeTag(tagIndex, {
           removeEmptyBlock: true,
         });
+        return;
+      }
+
+      const typeLines = jsdocTag.source.filter(({
+        tokens: {
+          type,
+        },
+      }) => {
+        return type;
+      });
+      utils.changeTag(jsdocTag, ...jsdocTag.source.map((line, index) => {
+        return {
+          postType: '',
+          type: '',
+          ...index ? {} : additionalTagChanges,
+        };
+      }));
+
+      // A type of several lines leaves lines with nothing on them
+      if (typeLines.length > 1) {
+        for (const line of typeLines) {
+          const {
+            delimiter,
+            description,
+            end,
+            name,
+            tag,
+          } = line.tokens;
+          if (description || end || name || tag) {
+            continue;
+          }
+
+          if (delimiter === '/**') {
+            line.tokens.postDelimiter = '';
+          } else {
+            jsdoc.source.splice(jsdoc.source.findIndex(({
+              number,
+            }) => {
+              return number === line.number;
+            }), 1);
+          }
+        }
       }
     } : null, true);
   };
