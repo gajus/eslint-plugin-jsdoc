@@ -167,8 +167,9 @@ export default iterateJsdoc(({
         },
       },
     ] of tg.source.entries()) {
-      // May be text after a line break within a tag description
-      if (description) {
+      // May be text after a line break within a tag description, or the rest of
+      //   a type which has a blank line in it
+      if (description || name || type) {
         reportIndex = null;
       }
 
