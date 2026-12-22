@@ -19,6 +19,46 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @type {string} The user name shown in the header.
+         */
+        const a = 'x';
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'The @type tag declaring "string" is redundant as TypeScript infers it automatically.',
+        },
+      ],
+      filename: 'dummy.js',
+      languageOptions,
+      output: `
+        /**
+         * The user name shown in the header.
+         */
+        const a = 'x';
+      `,
+    },
+    {
+      code: `
+        /** @type {string} Name */
+        const a = 'x';
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'The @type tag declaring "string" is redundant as TypeScript infers it automatically.',
+        },
+      ],
+      filename: 'dummy.js',
+      languageOptions,
+      output: `
+        /** Name */
+        const a = 'x';
+      `,
+    },
+    {
+      code: `
+        /**
          * @type {5}
          */
         const a = 5;

@@ -1,6 +1,7 @@
 /* eslint-disable no-bitwise -- Convenient */
 /* eslint-disable jsdoc/reject-any-type -- TypeScript types need not be installed */
 import iterateJsdoc from '../iterateJsdoc.js';
+import removeTagKeepingText from '../utils/removeTagKeepingText.js';
 import {
   createRequire,
 } from 'module';
@@ -101,31 +102,24 @@ export default iterateJsdoc(({
   } = context.options[0] ?? {};
 
   /**
-   * Removes the redundant `@type` tag, deleting the whole JSDoc block if it
-   * is left empty.
+   * Removes the redundant `@type` tag, keeping any text which follows it (`@type`
+   * takes no name, so the word parsed as its name is part of that text), and
+   * deleting the whole JSDoc block if it is left empty.
    * @returns {void}
    */
   const removeType = () => {
-    utils.removeTag(jsdoc.tags.indexOf(/** @type {any} */ (types[0])), {
-      removeEmptyBlock: true,
-    });
-
-    // `removeTag` only drops the enclosing block for a single-line comment; for
-    // a multi-line block whose sole content was the `@type` tag, clear what is
-    // left (only the delimiter lines) so the now-empty comment is removed too.
-    const blockIsEmpty = jsdoc.source.every(({
-      tokens: {
-        description,
-        name,
-        tag,
-        type,
+    const tag = /** @type {import('comment-parser').Spec} */ (/** @type {unknown} */ (types[0]));
+    removeTagKeepingText({
+      changes: {
+        postTag: '',
+        tag: '',
       },
-    }) => {
-      return !tag && !type && !name && !description.trim();
+      jsdoc,
+      tag,
+      tagIndex: jsdoc.tags.indexOf(/** @type {any} */ (tag)),
+      text: `${tag.name} ${tag.description}`,
+      utils,
     });
-    if (blockIsEmpty) {
-      jsdoc.source.splice(0);
-    }
   };
 
   const fixer = enableFixer ? removeType : null;
