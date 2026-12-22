@@ -372,6 +372,38 @@ this
 The following patterns are considered problems:
 
 ````ts
+/** @type {string} Username */
+let a;
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@type' is redundant when using a type system.
+
+class A {
+  /**
+   * @private Internal.
+   */
+  foo = 1;
+}
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@private' is redundant when using a type system.
+
+/**
+ * @type {{
+ *   host: string,
+ *   port: number
+ * }} Config
+ */
+let config;
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@type' is redundant when using a type system.
+
+/** @type {{
+ *   host: string
+ * }} The config
+ */
+let config;
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@type' is redundant when using a type system.
+
 /**
  * @desc Does a thing.
  */
