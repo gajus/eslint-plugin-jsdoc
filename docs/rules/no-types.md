@@ -71,6 +71,27 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @param {{
+ *   host: string,
+ *
+ *   port: number
+ * }} config The config
+ * @param name The name
+ */
+function quux (config, name) {}
+// Message: Types are not permitted on @param.
+
+/**
+ * @returns {{
+ *   host: string,
+ *
+ *   port: number
+ * }}
+ */
+function quux () {}
+// Message: Types are not permitted on @returns.
+
+/**
  * @param {number} foo
  */
 function quux (foo) {
