@@ -7,6 +7,72 @@ export default {
     {
       code: `
         /**
+         * @type {import('stripe').default.Customer}
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Inline `import()` found; prefer `@import`',
+        },
+      ],
+      output: `/** @import stripe from 'stripe'; */
+        /**
+         * @type {stripe.Customer}
+         */
+      `,
+    },
+    {
+      code: `
+        /** @import Stripe from 'stripe' */
+        /** @type {import('stripe').default.Billing.Meter} */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Inline `import()` found; prefer `@import`',
+        },
+      ],
+      output: `
+        /** @import Stripe from 'stripe' */
+        /** @type {Stripe.Billing.Meter} */
+      `,
+    },
+    {
+      code: `
+        /** @typedef {import('eslint').Plugin} Plugin */
+        /** @type {import('eslint').Linter.Plugin} */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Inline `import()` found; prefer `@import`',
+        },
+      ],
+      output: `/** @import * as eslint from 'eslint'; */
+        /** @typedef {import('eslint').Plugin} Plugin */
+        /** @type {eslint.Linter.Plugin} */
+      `,
+    },
+    {
+      code: `
+        /** @typedef {import('./types.js').Server.Tls} Tls */
+        /** @type {import('./types.js').Server.Tls.Options} */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Inline `import()` found; using `@typedef`',
+        },
+      ],
+      output: `
+        /** @typedef {import('./types.js').Server.Tls} Tls */
+        /** @type {Tls.Options} */
+      `,
+    },
+    {
+      code: `
+        /**
          * @type {import('eslint').Rule.Node}
          */
       `,
