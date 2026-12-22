@@ -454,6 +454,30 @@ export default {
       code: `
         /**
          * @param {{
+         *   Model: new (id: string) => Item
+         * }} options
+         */
+      `,
+      options: [
+        'method',
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {{
+         *   Model: (new (id: string) => Item) & ((id: string) => Item)
+         * }} options
+         */
+      `,
+      options: [
+        'method',
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {{
          *   func: (arg: string) => number
          * }}
          */

@@ -194,6 +194,20 @@ The following patterns are not considered problems:
 ````ts
 /**
  * @param {{
+ *   Model: new (id: string) => Item
+ * }} options
+ */
+// "jsdoc/ts-method-signature-style": ["error"|"warn", "method"]
+
+/**
+ * @param {{
+ *   Model: (new (id: string) => Item) & ((id: string) => Item)
+ * }} options
+ */
+// "jsdoc/ts-method-signature-style": ["error"|"warn", "method"]
+
+/**
+ * @param {{
  *   func: (arg: string) => number
  * }}
  */

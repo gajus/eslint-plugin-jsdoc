@@ -45,7 +45,9 @@ export default iterateJsdoc(({
     traverse(parsedType, (nde, parentNode, property, idx) => {
       switch (nde.type) {
         case 'JsdocTypeFunction': {
-          if (functionType !== 'method') {
+          // A method signature cannot be a constructor (`new () => X`). The
+          //   parser only sets `constructor` for one
+          if (functionType !== 'method' || nde.constructor === true) {
             break;
           }
 
@@ -141,7 +143,8 @@ export default iterateJsdoc(({
             for (const element of intersection.elements) {
               if (
                 element.type !== 'JsdocTypeParenthesis' ||
-                element.element.type !== 'JsdocTypeFunction'
+                element.element.type !== 'JsdocTypeFunction' ||
+                element.element.constructor === true
               ) {
                 return;
               }
