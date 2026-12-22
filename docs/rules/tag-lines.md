@@ -131,6 +131,18 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @param {{
+ *   host: string,
+ *
+ *   port: number
+ * }} config
+ *
+ * @param {string} name
+ */
+function quux (config, name) {}
+// Message: Expected no lines between tags
+
+/**
  * Runs the job.
  * @example
  * const job = createJob();
@@ -635,6 +647,23 @@ function quux (a) {}
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @typedef {{
+ *   host: string,
+ *
+ *   port: number
+ * }} Config
+ */
+
+/**
+ * @param {{
+ *   host: string,
+ *
+ *   port: number
+ * }} config
+ */
+function quux (config) {}
+
 /** @type {string} */
 const a = 1;
 // "jsdoc/tag-lines": ["error"|"warn", "always"]
