@@ -392,9 +392,6 @@ export default iterateJsdoc(({
       /** @type {import('jsdoc-type-pratt-parser').NamePathResult[]} */
       const nodes = [];
 
-      /** @type {string[]} */
-      const extraPathSegments = [];
-
       /** @type {(import('jsdoc-type-pratt-parser').QuoteStyle|undefined)[]} */
       const quotes = [];
 
@@ -502,47 +499,37 @@ export default iterateJsdoc(({
           return undefined;
         }
 
-        const pthSegments = [
-          ...pathSegments,
-        ];
         return typedefs.find((typedef) => {
           let typedefNode = typedef.parsedType;
-          let namepathMatch;
+
+          // As `pathSegments`, from the last segment to the one after `import()`
+          /** @type {string[]} */
+          const typedefSegments = [];
           while (typedefNode && typedefNode.type === 'JsdocTypeNamePath') {
-            const pathSegment = pthSegments.shift();
-            if (!pathSegment) {
-              namepathMatch = false;
-              break;
-            }
-
-            if (
-              (typedefNode.right.type === 'JsdocTypeIndexedAccessIndex' &&
-                stringify(typedefNode.right.right, generate) !== pathSegment) ||
-              (typedefNode.right.type !== 'JsdocTypeIndexedAccessIndex' &&
-                typedefNode.right.value !== pathSegment)
-            ) {
-              if (namepathMatch === true) {
-                // It stopped matching, so stop
-                break;
-              }
-
-              extraPathSegments.push(pathSegment);
-              namepathMatch = false;
-              continue;
-            }
-
-            namepathMatch = true;
-
-            unusedPathSegments = pthSegments;
-
+            typedefSegments.push(
+              typedefNode.right.type === 'JsdocTypeIndexedAccessIndex' ?
+                stringify(typedefNode.right.right, generate) :
+                typedefNode.right.value,
+            );
             typedefNode = typedefNode.left;
           }
 
-          return namepathMatch &&
-            // `import('eslint')` matches
-            typedefNode &&
-            typedefNode.type === 'JsdocTypeImport' &&
-            typedefNode.element.value === element.value;
+          // The typedef must name the start of the path, from the `import()`;
+          //   only what follows it in the path is kept after its name
+          const restLength = pathSegments.length - typedefSegments.length;
+          if (
+            !typedefSegments.length || restLength < 0 ||
+            !typedefNode || typedefNode.type !== 'JsdocTypeImport' ||
+            typedefNode.element.value !== element.value ||
+            typedefSegments.some((segment, index) => {
+              return segment !== pathSegments[restLength + index];
+            })
+          ) {
+            return false;
+          }
+
+          unusedPathSegments = pathSegments.slice(0, restLength);
+          return true;
         });
       };
 
@@ -554,9 +541,7 @@ export default iterateJsdoc(({
           'Inline `import()` found; using `@typedef`',
           tag,
           enableFixer ? getFixer(matchingTypedef.name, [
-            ...extraPathSegments,
-            ...unusedPathSegments.slice(-1),
-            ...unusedPathSegments.slice(0, -1),
+            ...unusedPathSegments,
           ]) : null,
         );
         return;
@@ -620,7 +605,7 @@ export default iterateJsdoc(({
           utils.reportJSDoc(
             'Inline `import()` found; prefer `@import`',
             tag,
-            enableFixer ? getFixer(namedImports.default, []) : null,
+            enableFixer ? getFixer(namedImports.default, pathSegments.slice(0, -1)) : null,
           );
           return;
         }
@@ -671,7 +656,7 @@ export default iterateJsdoc(({
           'Inline `import()` found; prefer `@import`',
           tag,
           enableFixer && !getTakenNames().has(namespaceName) ? (fixer) => {
-            getFixer(toValidIdentifier(element.value), [])();
+            getFixer(toValidIdentifier(element.value), pathSegments.slice(0, -1))();
             return createImportInserter(
               `/** @import ${toValidIdentifier(element.value)} from '${element.value}'; */`,
             )(fixer);

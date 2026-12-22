@@ -549,6 +549,26 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * Desc.
+ * @param a A.
+ * @example
+ * quux(1, 2);
+ * quux(3, 4);
+ * @param b B.
+ */
+function quux (a, b, c) {}
+// Message: Missing JSDoc @param "c" declaration.
+
+/**
+ * @param a A.
+ * @deprecated Use other
+ *   instead of this.
+ * @param c C.
+ */
+function quux (a, b, c, d) {}
+// Message: Missing JSDoc @param "b" declaration.
+
+/**
  * Connects to the server.
  * @param {object} options The connection options, passed on
  *   to the socket as they are.
