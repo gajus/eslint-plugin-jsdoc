@@ -24,7 +24,9 @@ export default iterateJsdoc(({
       tag,
     },
   }, idx) => {
-    if (delimiter === '/**' && !description) {
+    // With a tag on the opening line (`/** @type {{`), there is no description,
+    //   and the lines which follow are the tag's
+    if (delimiter === '/**' && !description && !tag) {
       return false;
     }
 

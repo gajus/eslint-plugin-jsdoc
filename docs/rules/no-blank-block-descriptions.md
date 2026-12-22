@@ -93,6 +93,26 @@ const SENIORITY_ORDER = ['senior', 'middle', 'specialist'];
 The following patterns are not considered problems:
 
 ````ts
+/** @typedef {{
+ *   host: string,
+ *   port: number
+ * }} Config
+ */
+
+/** @type {{
+ *   host: string,
+ *   port: number
+ * }} The config */
+const config = {};
+
+/** @returns {{
+ *   host: string
+ * }}
+ *
+ * @see foo
+ */
+function quux () {}
+
 /**
  * Non-empty description
  * @param {number} x

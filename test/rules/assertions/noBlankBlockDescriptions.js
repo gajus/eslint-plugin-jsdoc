@@ -129,6 +129,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
   valid: [
     {
       code: `
+        /** @typedef {{
+         *   host: string,
+         *   port: number
+         * }} Config
+         */
+      `,
+    },
+    {
+      code: `
+        /** @type {{
+         *   host: string,
+         *   port: number
+         * }} The config */
+        const config = {};
+      `,
+    },
+    {
+      code: `
+        /** @returns {{
+         *   host: string
+         * }}
+         *
+         * @see foo
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
       /**
        * Non-empty description
        * @param {number} x
