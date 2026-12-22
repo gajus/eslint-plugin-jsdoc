@@ -185,6 +185,16 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @type {string} The user name shown in the header.
+ */
+const a = 'x';
+// Message: The @type tag declaring "string" is redundant as TypeScript infers it automatically.
+
+/** @type {string} Name */
+const a = 'x';
+// Message: The @type tag declaring "string" is redundant as TypeScript infers it automatically.
+
+/**
  * @type {5}
  */
 const a = 5;
