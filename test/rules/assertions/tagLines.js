@@ -7,6 +7,37 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param {{
+         *   host: string,
+         *
+         *   port: number
+         * }} config
+         *
+         * @param {string} name
+         */
+        function quux (config, name) {}
+      `,
+      errors: [
+        {
+          line: 8,
+          message: 'Expected no lines between tags',
+        },
+      ],
+      output: `
+        /**
+         * @param {{
+         *   host: string,
+         *
+         *   port: number
+         * }} config
+         * @param {string} name
+         */
+        function quux (config, name) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * Runs the job.
          * @example
          * const job = createJob();
@@ -1486,6 +1517,29 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @typedef {{
+         *   host: string,
+         *
+         *   port: number
+         * }} Config
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {{
+         *   host: string,
+         *
+         *   port: number
+         * }} config
+         */
+        function quux (config) {}
+      `,
+    },
     {
       code: `
       /** @type {string} */
