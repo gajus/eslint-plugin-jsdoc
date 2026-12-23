@@ -636,6 +636,182 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         *
+         */
+        function a () {
+          b();
+        }
+        /**
+         * @throws {Error} Always.
+         */
+        function b () {
+          throw new Error();
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @exception {Error} Always.
+         */
+        const b = () => {
+          throw new Error();
+        };
+        /**
+         *
+         */
+        function a () {
+          return c(b());
+        }
+
+      `,
+      errors: [
+        {
+          line: 8,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        function a () {
+          try {
+            c();
+          } catch {
+            b();
+          }
+        }
+        /**
+         * @throws {Error} Always.
+         */
+        function b () {
+          throw new Error();
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        function a () {
+          try {
+            b();
+          } finally {
+            c();
+          }
+        }
+        /**
+         * @throws {Error} Always.
+         */
+        function b () {
+          throw new Error();
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @throws {Error} Always.
+         */
+        function b (value: string): void;
+        function b () {}
+        /**
+         *
+         */
+        function a () {
+          b();
+        }
+
+      `,
+      errors: [
+        {
+          line: 7,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        function a () {
+          (() => {
+            b();
+          })();
+        }
+        /**
+         * @throws {Error} Always.
+         */
+        function b () {
+          throw new Error();
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -878,6 +1054,153 @@ export default /** @type {import('../index.js').TestCases} */ ({
           throw new Error('no');
         }
       `,
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        function a () {
+          b();
+        }
+        /**
+         * @throws {Error} Always.
+         */
+        function b () {
+          throw new Error();
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        function a () {
+          try {
+            b();
+          } catch {}
+        }
+        /**
+         * @throws {Error} Always.
+         */
+        function b () {
+          throw new Error();
+        }
+      `,
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        function a () {
+          b();
+          c();
+          d();
+          e();
+          f.g();
+          new h();
+          i();
+          j();
+        }
+        /**
+         *
+         */
+        function b () {}
+        function c () {}
+        /**
+         * @throws {never}
+         */
+        function d () {}
+        /**
+         * @throws {Error} Always.
+         */
+        async function e () {}
+        /**
+         * @throws {Error} Always.
+         */
+        function h () {}
+        /**
+         * @throws {Error} Always.
+         */
+        let i = () => {};
+      `,
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        function a () {
+          return () => {
+            b();
+          };
+        }
+        /**
+         * @throws {Error} Always.
+         */
+        function b () {
+          throw new Error();
+        }
+      `,
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        async function a () {
+          b();
+        }
+        /**
+         * @throws {Error} Always.
+         */
+        function b () {
+          throw new Error();
+        }
+      `,
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        function a (b) {
+          b();
+        }
+        /**
+         * @throws {Error} Always.
+         */
+        function b () {
+          throw new Error();
+        }
+      `,
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
     },
   ],
 });

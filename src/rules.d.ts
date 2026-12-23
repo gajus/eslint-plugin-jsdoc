@@ -2708,6 +2708,15 @@ export interface Rules {
     | [
         {
           /**
+           * Also report a missing `@throws` when a function directly calls a
+           * function declared in the same file whose JSDoc block has `@throws` (or
+           * `@exception`) with a type other than `never`, unless the call is in a
+           * `try` block having a `catch`. Calls of async, generator, imported and
+           * member functions, or of functions declared with `let` or `var`, are not
+           * checked. Defaults to `false`.
+           */
+          checkLocalCalls?: boolean;
+          /**
            * Set this to an array of strings representing the AST context
            * (or objects with optional `context` and `comment` properties) where you wish
            * the rule to be applied.

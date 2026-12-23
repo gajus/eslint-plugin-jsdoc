@@ -3,6 +3,7 @@
 # <code>require-throws</code>
 
 * [Options](#user-content-require-throws-options)
+    * [`checkLocalCalls`](#user-content-require-throws-options-checklocalcalls)
     * [`contexts`](#user-content-require-throws-options-contexts)
     * [`exemptedBy`](#user-content-require-throws-options-exemptedby)
     * [`publicOnly`](#user-content-require-throws-options-publiconly)
@@ -27,6 +28,17 @@ this rule. See the `require-rejects` rule for a non-standard way to document
 ## Options
 
 A single options object has the following properties.
+
+<a name="user-content-require-throws-options-checklocalcalls"></a>
+<a name="require-throws-options-checklocalcalls"></a>
+### <code>checkLocalCalls</code>
+
+Also report a missing `@throws` when a function directly calls a
+function declared in the same file whose JSDoc block has `@throws` (or
+`@exception`) with a type other than `never`, unless the call is in a
+`try` block having a `catch`. Calls of async, generator, imported and
+member functions, or of functions declared with `let` or `var`, are not
+checked. Defaults to `false`.
 
 <a name="user-content-require-throws-options-contexts"></a>
 <a name="require-throws-options-contexts"></a>
@@ -84,7 +96,7 @@ otherwise noted):
 | Tags     | `throws` |
 | Aliases  | `exception` |
 |Recommended|false|
-| Options  |`contexts`, `exemptedBy`, `publicOnly`|
+| Options  |`checkLocalCalls`, `contexts`, `exemptedBy`, `publicOnly`|
 | Settings | `ignoreReplacesDocs`, `overrideReplacesDocs`, `augmentsExtendsReplacesDocs`, `implementsReplacesDocs` |
 
 <a name="user-content-require-throws-failing-examples"></a>
@@ -412,6 +424,105 @@ function quux () {
   })();
 }
 // Message: Missing JSDoc @throws declaration.
+
+/**
+ *
+ */
+function a () {
+  b();
+}
+/**
+ * @throws {Error} Always.
+ */
+function b () {
+  throw new Error();
+}
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+// Message: Missing JSDoc @throws declaration.
+
+/**
+ * @exception {Error} Always.
+ */
+const b = () => {
+  throw new Error();
+};
+/**
+ *
+ */
+function a () {
+  return c(b());
+}
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+// Message: Missing JSDoc @throws declaration.
+
+/**
+ *
+ */
+function a () {
+  try {
+    c();
+  } catch {
+    b();
+  }
+}
+/**
+ * @throws {Error} Always.
+ */
+function b () {
+  throw new Error();
+}
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+// Message: Missing JSDoc @throws declaration.
+
+/**
+ *
+ */
+function a () {
+  try {
+    b();
+  } finally {
+    c();
+  }
+}
+/**
+ * @throws {Error} Always.
+ */
+function b () {
+  throw new Error();
+}
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+// Message: Missing JSDoc @throws declaration.
+
+/**
+ * @throws {Error} Always.
+ */
+function b (value: string): void;
+function b () {}
+/**
+ *
+ */
+function a () {
+  b();
+}
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+// Message: Missing JSDoc @throws declaration.
+
+/**
+ *
+ */
+function a () {
+  (() => {
+    b();
+  })();
+}
+/**
+ * @throws {Error} Always.
+ */
+function b () {
+  throw new Error();
+}
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+// Message: Missing JSDoc @throws declaration.
 ````
 
 
@@ -576,5 +687,114 @@ function quux () {
 function fail () {
   throw new Error('no');
 }
+
+/**
+ *
+ */
+function a () {
+  b();
+}
+/**
+ * @throws {Error} Always.
+ */
+function b () {
+  throw new Error();
+}
+
+/**
+ *
+ */
+function a () {
+  try {
+    b();
+  } catch {}
+}
+/**
+ * @throws {Error} Always.
+ */
+function b () {
+  throw new Error();
+}
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+
+/**
+ *
+ */
+function a () {
+  b();
+  c();
+  d();
+  e();
+  f.g();
+  new h();
+  i();
+  j();
+}
+/**
+ *
+ */
+function b () {}
+function c () {}
+/**
+ * @throws {never}
+ */
+function d () {}
+/**
+ * @throws {Error} Always.
+ */
+async function e () {}
+/**
+ * @throws {Error} Always.
+ */
+function h () {}
+/**
+ * @throws {Error} Always.
+ */
+let i = () => {};
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+
+/**
+ *
+ */
+function a () {
+  return () => {
+    b();
+  };
+}
+/**
+ * @throws {Error} Always.
+ */
+function b () {
+  throw new Error();
+}
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+
+/**
+ *
+ */
+async function a () {
+  b();
+}
+/**
+ * @throws {Error} Always.
+ */
+function b () {
+  throw new Error();
+}
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+
+/**
+ *
+ */
+function a (b) {
+  b();
+}
+/**
+ * @throws {Error} Always.
+ */
+function b () {
+  throw new Error();
+}
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
 ````
 
