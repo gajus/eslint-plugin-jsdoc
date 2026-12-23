@@ -569,6 +569,15 @@ function * quux () {
   yield;
 }
 // Message: Missing JSDoc @yields declaration.
+
+/**
+ * @virtual
+ */
+function * quux () {
+  yield 5;
+}
+// Settings: {"jsdoc":{"tagNamePreference":{"virtual":"virtual"}}}
+// Message: Missing JSDoc @yields declaration.
 ````
 
 
@@ -580,6 +589,21 @@ function * quux () {
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @virtual
+ */
+function * quux () {
+  yield 5;
+}
+
+/**
+ * @virtual
+ */
+function * quux () {
+  throw new Error('must be implemented by subclass!');
+}
+// Settings: {"jsdoc":{"tagNamePreference":{"virtual":"virtual"}}}
+
 /**
  * @yields Foo.
  */

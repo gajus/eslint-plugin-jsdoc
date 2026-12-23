@@ -162,6 +162,11 @@ See `check-tag-names` for how that fact can be used to set an alias to itself
 to allow both the alias and the default (since aliases are otherwise not
 permitted unless used in `tagNamePreference`).
 
+If `virtual` is set to itself, as in `flat/recommended-tsdoc`, `require-returns`
+and `require-yields` give `@virtual` its TSDoc meaning (the method may be
+overridden) and check the method like any other, instead of exempting it as they
+do for `@abstract`.
+
 #### Default Preferred Aliases
 
 The defaults in `eslint-plugin-jsdoc` (for tags which offer
