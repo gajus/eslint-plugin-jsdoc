@@ -37,7 +37,8 @@ Also report a missing `@throws` when a function directly calls a
 function declared in the same file whose JSDoc block has `@throws` (or
 `@exception`) with a type other than `never`, unless the call is in a
 `try` block having a `catch`. Calls of async, generator, imported and
-member functions are not checked. Defaults to `false`.
+member functions, or of functions declared with `let` or `var`, are not
+checked. Defaults to `false`.
 
 <a name="user-content-require-throws-options-contexts"></a>
 <a name="require-throws-options-contexts"></a>
@@ -502,6 +503,23 @@ function b () {}
  */
 function a () {
   b();
+}
+// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+// Message: Missing JSDoc @throws declaration.
+
+/**
+ *
+ */
+function a () {
+  (() => {
+    b();
+  })();
+}
+/**
+ * @throws {Error} Always.
+ */
+function b () {
+  throw new Error();
 }
 // "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
 // Message: Missing JSDoc @throws declaration.

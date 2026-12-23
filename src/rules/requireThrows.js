@@ -29,38 +29,59 @@ const canSkip = (utils) => {
 
 /**
  * Calls made by the statements of a function which are able to escape it, i.e.,
- * not those in nested functions, classes, or a `try` block with a `catch`.
- * @param {import('@typescript-eslint/types').TSESTree.Node|null|undefined} node
+ * not those in nested functions (other than ones called where they are
+ * written), classes, or a `try` block with a `catch`.
+ * @param {import('@typescript-eslint/types').TSESTree.Node|null|undefined} root
  * @param {import('eslint').SourceCode.VisitorKeys} visitorKeys
  * @returns {import('@typescript-eslint/types').TSESTree.CallExpression[]}
  */
-const getEscapingCalls = (node, visitorKeys) => {
-  if (!node || [
-    'ArrowFunctionExpression',
-    'ClassBody',
-    'FunctionDeclaration',
-    'FunctionExpression',
-  ].includes(node.type)) {
-    return [];
-  }
+const getEscapingCalls = (root, visitorKeys) => {
+  /** @type {import('@typescript-eslint/types').TSESTree.CallExpression[]} */
+  const calls = [];
 
-  const children = node.type === 'TryStatement' && node.handler ?
-    [
-      node.handler, node.finalizer,
-    ] :
-    /* c8 ignore next -- A parser may not list its own node types */
-    (visitorKeys[node.type] ?? []).flatMap((key) => {
-      return /** @type {Record<string, import('@typescript-eslint/types').TSESTree.Node>} */ (
+  // A stack rather than recursion, as a long `a() + a()` chain or `else if`
+  //  ladder nests deeply enough to overflow the call stack
+  const stack = [
+    root,
+  ];
+  while (stack.length) {
+    const node = stack.pop();
+    if (!node || [
+      'ArrowFunctionExpression',
+      'ClassBody',
+      'FunctionDeclaration',
+      'FunctionExpression',
+    ].includes(node.type)) {
+      continue;
+    }
+
+    if (node.type === 'CallExpression') {
+      calls.push(node);
+      const {
+        callee,
+      } = node;
+      if ((callee.type === 'ArrowFunctionExpression' || callee.type === 'FunctionExpression') &&
+        !callee.async && !callee.generator) {
+        stack.push(callee.body);
+      }
+    }
+
+    const keys = node.type === 'TryStatement' && node.handler ?
+      [
+        'handler', 'finalizer',
+      ] :
+      /* c8 ignore next -- A parser may not list its own node types */
+      visitorKeys[node.type] ?? [];
+    for (const key of keys) {
+      const child = /** @type {Record<string, import('@typescript-eslint/types').TSESTree.Node>} */ (
         /** @type {unknown} */ (node)
       )[key];
-    });
-
-  const calls = children.flatMap((child) => {
-    return getEscapingCalls(child, visitorKeys);
-  });
-
-  if (node.type === 'CallExpression') {
-    calls.push(node);
+      for (const item of [
+        child,
+      ].flat()) {
+        stack.push(item);
+      }
+    }
   }
 
   return calls;
@@ -212,7 +233,8 @@ export default iterateJsdoc(({
 function declared in the same file whose JSDoc block has \`@throws\` (or
 \`@exception\`) with a type other than \`never\`, unless the call is in a
 \`try\` block having a \`catch\`. Calls of async, generator, imported and
-member functions are not checked. Defaults to \`false\`.`,
+member functions, or of functions declared with \`let\` or \`var\`, are not
+checked. Defaults to \`false\`.`,
             type: 'boolean',
           },
           contexts: {

@@ -2712,7 +2712,8 @@ export interface Rules {
            * function declared in the same file whose JSDoc block has `@throws` (or
            * `@exception`) with a type other than `never`, unless the call is in a
            * `try` block having a `catch`. Calls of async, generator, imported and
-           * member functions are not checked. Defaults to `false`.
+           * member functions, or of functions declared with `let` or `var`, are not
+           * checked. Defaults to `false`.
            */
           checkLocalCalls?: boolean;
           /**

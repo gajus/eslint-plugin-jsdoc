@@ -783,6 +783,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         *
+         */
+        function a () {
+          (() => {
+            b();
+          })();
+        }
+        /**
+         * @throws {Error} Always.
+         */
+        function b () {
+          throw new Error();
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @throws declaration.',
+        },
+      ],
+      options: [
+        {
+          checkLocalCalls: true,
+        },
+      ],
+    },
   ],
   valid: [
     {
