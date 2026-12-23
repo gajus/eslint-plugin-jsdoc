@@ -971,6 +971,15 @@ function quux (foo) {
 }
 // "jsdoc/require-returns": ["error"|"warn", {"enableFixer":true}]
 // Message: Missing JSDoc @returns declaration.
+
+/**
+ * @virtual
+ */
+function quux () {
+  return 5;
+}
+// Settings: {"jsdoc":{"tagNamePreference":{"virtual":"virtual"}}}
+// Message: Missing JSDoc @returns declaration.
 ````
 
 
@@ -982,6 +991,21 @@ function quux (foo) {
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @virtual
+ */
+function quux () {
+  return 5;
+}
+
+/**
+ * @virtual
+ */
+function quux () {
+  throw new Error('must be implemented by subclass!');
+}
+// Settings: {"jsdoc":{"tagNamePreference":{"virtual":"virtual"}}}
+
 /**
  * @param m The message.
  */

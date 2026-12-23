@@ -2448,8 +2448,58 @@ export default /** @type {import('../index.js').TestCases} */ ({
       ],
       output: null,
     },
+    {
+      code: `
+          /**
+           * @virtual
+           */
+          function quux () {
+            return 5;
+          }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @returns declaration.',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            virtual: 'virtual',
+          },
+        },
+      },
+    },
   ],
   valid: [
+    {
+      code: `
+          /**
+           * @virtual
+           */
+          function quux () {
+            return 5;
+          }
+      `,
+    },
+    {
+      code: `
+          /**
+           * @virtual
+           */
+          function quux () {
+            throw new Error('must be implemented by subclass!');
+          }
+      `,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            virtual: 'virtual',
+          },
+        },
+      },
+    },
     {
       code: `
         /**

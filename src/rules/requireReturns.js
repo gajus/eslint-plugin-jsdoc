@@ -8,10 +8,11 @@ import iterateJsdoc from '../iterateJsdoc.js';
  * In either of these cases the return value is optional or not defined.
  * @param {import('../iterateJsdoc.js').Utils} utils
  *   a reference to the utils which are used to probe if a tag is present or not.
+ * @param {import('../iterateJsdoc.js').Settings} settings
  * @returns {boolean}
  *   true in case deep checking can be skipped; otherwise false.
  */
-const canSkip = (utils) => {
+const canSkip = (utils, settings) => {
   return utils.hasATag([
     // inheritdoc implies that all documentation is inherited
     // see https://jsdoc.app/tags-inheritdoc.html
@@ -19,7 +20,12 @@ const canSkip = (utils) => {
     // Abstract methods are by definition incomplete,
     // so it is not an error if it declares a return value but does not implement it.
     'abstract',
-    'virtual',
+
+    // When `@virtual` is not an alias of `@abstract` but has its TSDoc meaning
+    // (may be overridden), the method is complete
+    ...(settings.tagNamePreference.virtual === 'virtual' ? [] : [
+      'virtual',
+    ]),
 
     // Constructors do not have a return value by definition (https://jsdoc.app/tags-class.html)
     // So we can bail out here, too.
@@ -55,7 +61,7 @@ export default iterateJsdoc(({
 
   // A preflight check. We do not need to run a deep check
   // in case the @returns comment is optional or undefined.
-  if (canSkip(utils)) {
+  if (canSkip(utils, settings)) {
     return;
   }
 

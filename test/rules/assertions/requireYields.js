@@ -1394,8 +1394,58 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+          /**
+           * @virtual
+           */
+          function * quux () {
+            yield 5;
+          }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @yields declaration.',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            virtual: 'virtual',
+          },
+        },
+      },
+    },
   ],
   valid: [
+    {
+      code: `
+          /**
+           * @virtual
+           */
+          function * quux () {
+            yield 5;
+          }
+      `,
+    },
+    {
+      code: `
+          /**
+           * @virtual
+           */
+          function * quux () {
+            throw new Error('must be implemented by subclass!');
+          }
+      `,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            virtual: 'virtual',
+          },
+        },
+      },
+    },
     {
       code: `
           /**
