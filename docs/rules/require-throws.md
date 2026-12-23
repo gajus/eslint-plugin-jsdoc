@@ -704,34 +704,35 @@ function b () {
  */
 function a () {
   b();
+  c();
+  d();
+  e();
+  f.g();
+  new h();
+  i();
+  j();
 }
+/**
+ *
+ */
+function b () {}
+function c () {}
 /**
  * @throws {never}
  */
-function b () {
-  
-}
-// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
-
+function d () {}
 /**
- *
+ * @throws {Error} Always.
  */
-function a () {
-  b();
-}
+async function e () {}
 /**
- *
+ * @throws {Error} Always.
  */
-function b () {}
-// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
-
+function h () {}
 /**
- *
+ * @throws {Error} Always.
  */
-function a () {
-  b();
-}
-function b () {}
+let i = () => {};
 // "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
 
 /**
@@ -746,36 +747,6 @@ function a () {
  * @throws {Error} Always.
  */
 function b () {
-  throw new Error();
-}
-// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
-
-/**
- *
- */
-function a () {
-  e();
-  c.d();
-  new b();
-}
-/**
- * @throws {Error} Always.
- */
-function b () {
-  throw new Error();
-}
-// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
-
-/**
- *
- */
-function a () {
-  b();
-}
-/**
- * @throws {Error} Always.
- */
-async function b () {
   throw new Error();
 }
 // "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
@@ -798,32 +769,6 @@ function b () {
  *
  */
 function a (b) {
-  b();
-}
-/**
- * @throws {Error} Always.
- */
-function b () {
-  throw new Error();
-}
-// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
-
-/**
- *
- */
-function a () {
-  b();
-}
-/**
- * @throws {Error} Always.
- */
-let b = () => {};
-// "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
-
-/**
- * @throws {Error} When b does.
- */
-function a () {
   b();
 }
 /**

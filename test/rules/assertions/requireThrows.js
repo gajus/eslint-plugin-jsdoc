@@ -1072,48 +1072,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
          */
         function a () {
           b();
+          c();
+          d();
+          e();
+          f.g();
+          new h();
+          i();
+          j();
         }
+        /**
+         *
+         */
+        function b () {}
+        function c () {}
         /**
          * @throws {never}
          */
-        function b () {
-          
-        }
-      `,
-      options: [
-        {
-          checkLocalCalls: true,
-        },
-      ],
-    },
-    {
-      code: `
+        function d () {}
         /**
-         *
+         * @throws {Error} Always.
          */
-        function a () {
-          b();
-        }
+        async function e () {}
         /**
-         *
+         * @throws {Error} Always.
          */
-        function b () {}
-      `,
-      options: [
-        {
-          checkLocalCalls: true,
-        },
-      ],
-    },
-    {
-      code: `
+        function h () {}
         /**
-         *
+         * @throws {Error} Always.
          */
-        function a () {
-          b();
-        }
-        function b () {}
+        let i = () => {};
       `,
       options: [
         {
@@ -1135,50 +1122,6 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * @throws {Error} Always.
          */
         function b () {
-          throw new Error();
-        }
-      `,
-      options: [
-        {
-          checkLocalCalls: true,
-        },
-      ],
-    },
-    {
-      code: `
-        /**
-         *
-         */
-        function a () {
-          e();
-          c.d();
-          new b();
-        }
-        /**
-         * @throws {Error} Always.
-         */
-        function b () {
-          throw new Error();
-        }
-      `,
-      options: [
-        {
-          checkLocalCalls: true,
-        },
-      ],
-    },
-    {
-      code: `
-        /**
-         *
-         */
-        function a () {
-          b();
-        }
-        /**
-         * @throws {Error} Always.
-         */
-        async function b () {
           throw new Error();
         }
       `,
@@ -1215,46 +1158,6 @@ export default /** @type {import('../index.js').TestCases} */ ({
          *
          */
         function a (b) {
-          b();
-        }
-        /**
-         * @throws {Error} Always.
-         */
-        function b () {
-          throw new Error();
-        }
-      `,
-      options: [
-        {
-          checkLocalCalls: true,
-        },
-      ],
-    },
-    {
-      code: `
-        /**
-         *
-         */
-        function a () {
-          b();
-        }
-        /**
-         * @throws {Error} Always.
-         */
-        let b = () => {};
-      `,
-      options: [
-        {
-          checkLocalCalls: true,
-        },
-      ],
-    },
-    {
-      code: `
-        /**
-         * @throws {Error} When b does.
-         */
-        function a () {
           b();
         }
         /**
