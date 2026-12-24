@@ -1693,6 +1693,29 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux (a) {}
       `,
     },
+    {
+      code: `
+        /**
+         * @param {string} a
+         * @returns {string}
+         *
+         * @see abc */
+        function quux (a) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Intra-group tags have unexpected whitespace',
+        },
+      ],
+      output: `
+        /**
+         * @param {string} a
+         * @returns {string}
+         * @see abc */
+        function quux (a) {}
+      `,
+    },
   ],
   valid: [
     {

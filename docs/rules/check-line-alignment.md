@@ -1314,5 +1314,23 @@ function quux (lorem) {}
  */
 function quux (lorem) {}
 // "jsdoc/check-line-alignment": ["error"|"warn", "never",{"wrapIndent":"  "}]
+
+/**
+ * @param {{a: string,
+ *   b: number}} obj - The obj
+ *                          with more text
+ * @param {string}      str The str
+ */
+function quux (obj, str) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "always"]
+
+/**
+ * @param {{a: string,
+ *   b: number}} obj - The obj:
+ *                          - One
+ *                            - Two
+ */
+function quux (obj) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "always"]
 ````
 

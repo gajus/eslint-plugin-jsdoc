@@ -337,7 +337,7 @@ export default iterateJsdoc(({
           const {
             source,
           } = jsdoc;
-          // Whether a later line has a tag before any `*/` line (`nextTagFirst`),
+          // Whether a later line has a tag, up to the `*/` line (`nextTagFirst`),
           //   and the last line of each tag name, found once (removing blank
           //   lines changes neither), as searching from each blank line takes
           //   quadratic time
@@ -350,10 +350,10 @@ export default iterateJsdoc(({
               end,
               tag: tg,
             } = source[lineIdx].tokens;
-            if (end) {
-              tagBeforeEnd = false;
-            } else if (tg) {
+            if (tg) {
               tagBeforeEnd = true;
+            } else if (end) {
+              tagBeforeEnd = false;
             }
           }
 
