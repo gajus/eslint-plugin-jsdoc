@@ -1029,6 +1029,26 @@ const hasATag = (jsdoc, targetTagNames) => {
 };
 
 /**
+ * Collect union members through parentheses without descending into other
+ * types such as `Array<undefined>`.
+ * @param {import('jsdoc-type-pratt-parser').RootResult} type
+ * @returns {import('jsdoc-type-pratt-parser').RootResult[]}
+ */
+const getTopLevelUnionMembers = (type) => {
+  if (type.type === 'JsdocTypeParenthesis') {
+    return getTopLevelUnionMembers(type.element);
+  }
+
+  if (type.type === 'JsdocTypeUnion') {
+    return type.elements.flatMap(getTopLevelUnionMembers);
+  }
+
+  return [
+    type,
+  ];
+};
+
+/**
  * Checks if the JSDoc comment has an undefined type.
  * @param {import('comment-parser').Spec|null|undefined} tag
  *   the tag which should be checked.
@@ -1068,19 +1088,10 @@ const mayBeUndefinedTypeTag = (tag, mode) => {
     // Ignore
   }
 
-  if (
-    // We do not traverse deeply as it could be, e.g., `Promise<void>`
-    parsedTypes &&
-    parsedTypes.type === 'JsdocTypeUnion' &&
-    parsedTypes.elements.some((elem) => {
-      return elem.type === 'JsdocTypeUndefined' ||
-        elem.type === 'JsdocTypeName' && elem.value === 'void';
-    })) {
-    return true;
-  }
-
-  // In any other case, a type is present
-  return false;
+  return Boolean(parsedTypes && getTopLevelUnionMembers(parsedTypes).some((elem) => {
+    return elem.type === 'JsdocTypeUndefined' ||
+      elem.type === 'JsdocTypeName' && elem.value === 'void';
+  }));
 };
 
 /**
@@ -2577,6 +2588,7 @@ export {
   getTags,
   getTagsByType,
   getTagStructureForMode,
+  getTopLevelUnionMembers,
   hasATag,
   hasParams,
 
