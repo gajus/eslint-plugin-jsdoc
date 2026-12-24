@@ -2726,6 +2726,36 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+          @param {string} lorem Description
+            with multiple lines.
+        */
+        function quux (lorem) {}
+      `,
+      options: [
+        'any',
+        {
+          wrapIndent: '  ',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {string} lorem Description
+           with multiple lines.
+         */
+        function quux (lorem) {}
+      `,
+      options: [
+        'never',
+        {
+          wrapIndent: '  ',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          * @param {{a: string,
          *   b: number}} obj - The obj
          *                          with more text

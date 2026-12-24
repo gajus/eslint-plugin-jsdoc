@@ -1302,6 +1302,20 @@ function quux (obj) {}
 // "jsdoc/check-line-alignment": ["error"|"warn", "always",{"wrapIndent":"  "}]
 
 /**
+  @param {string} lorem Description
+    with multiple lines.
+*/
+function quux (lorem) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "any",{"wrapIndent":"  "}]
+
+/**
+ * @param {string} lorem Description
+   with multiple lines.
+ */
+function quux (lorem) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "never",{"wrapIndent":"  "}]
+
+/**
  * @param {{a: string,
  *   b: number}} obj - The obj
  *                          with more text
