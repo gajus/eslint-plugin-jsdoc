@@ -63,9 +63,9 @@ const zeroWidth = {
  * For each line of a block: the index of the line of its tag (the nearest
  *   line at or before it with a tag, or the first line), whether a line of
  *   that tag up to it starts with a list marker, and the index of the next
- *   line after it with a description and no tag (-1 when none). Found once
- *   per block, as searching from each line takes quadratic time in the
- *   lines of a tag.
+ *   line after it with only a description (-1 when none). Found once per
+ *   block, as searching from each line takes quadratic time in the lines
+ *   of a tag.
  * @type {WeakMap<import('comment-parser').Line[], {
  *   tagStarts: import('./iterateJsdoc.js').Integer[],
  *   listMarkers: boolean[],
@@ -94,15 +94,19 @@ const getLineInfo = (source) => {
       {
         tokens: {
           description,
+          name,
           tag,
+          type,
         },
       },
     ] of source.entries()) {
       const tagStart = idx > 0 && tag === '' ? tagStarts[idx - 1] : idx;
+      // The end of a multiline type is still followed by the name and separator
+      const hasSeparator = tagStart === idx || type !== '' || name !== '';
       tagStarts.push(tagStart);
       listMarkers.push(
         (tagStart !== idx && listMarkers[idx - 1]) ||
-        Boolean(description && startsWithListMarker(description, tagStart === idx)),
+        Boolean(description && startsWithListMarker(description, hasSeparator)),
       );
     }
 
@@ -111,7 +115,13 @@ const getLineInfo = (source) => {
     let next = -1;
     for (let idx = source.length - 1; idx >= 0; idx--) {
       nextContinuations[idx] = next;
-      if (source[idx].tokens.description && !source[idx].tokens.tag) {
+      const {
+        description,
+        name,
+        tag,
+        type,
+      } = source[idx].tokens;
+      if (description && !tag && !type && !name) {
         next = idx;
       }
     }
