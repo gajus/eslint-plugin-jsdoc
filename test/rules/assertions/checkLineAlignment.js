@@ -1824,8 +1824,95 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux (obj) {}
       `,
     },
+    {
+      code: `
+        /**
+         * @param {Function} fn - \`\`\`fn()\`\`\` is called
+         *     with more text
+         */
+        function quux (fn) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Expected wrap indent',
+        },
+      ],
+      options: [
+        'never',
+      ],
+      output: `
+        /**
+         * @param {Function} fn - \`\`\`fn()\`\`\` is called
+         * with more text
+         */
+        function quux (fn) {}
+      `,
+    },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @param {object} obj - \`\`\`js
+         *     if (obj) {
+         *       run(obj);
+         *     }
+         * \`\`\`
+         */
+        function quux (obj) {}
+      `,
+      options: [
+        'always',
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {object} obj - \`\`\`js
+         *     if (obj) {
+         *       run(obj);
+         *     }
+         * \`\`\`
+         */
+        function quux (obj) {}
+      `,
+      options: [
+        'never',
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {{a: string,
+         *   b: number}} obj - \`\`\`js
+         *     if (obj) {
+         *       run(obj);
+         *     }
+         * \`\`\`
+         */
+        function quux (obj) {}
+      `,
+      options: [
+        'always',
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {{a: string,
+         *   b: number}} obj - \`\`\`js
+         *     if (obj) {
+         *       run(obj);
+         *     }
+         * \`\`\`
+         */
+        function quux (obj) {}
+      `,
+      options: [
+        'never',
+      ],
+    },
     {
       code: `
         /**

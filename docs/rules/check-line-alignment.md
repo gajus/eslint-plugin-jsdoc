@@ -730,6 +730,14 @@ function format (value) {}
 function quux (obj) {}
 // "jsdoc/check-line-alignment": ["error"|"warn", "never"]
 // Message: Expected wrap indent
+
+/**
+ * @param {Function} fn - ```fn()``` is called
+ *     with more text
+ */
+function quux (fn) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "never"]
+// Message: Expected wrap indent
 ````
 
 
@@ -741,6 +749,48 @@ function quux (obj) {}
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @param {object} obj - ```js
+ *     if (obj) {
+ *       run(obj);
+ *     }
+ * ```
+ */
+function quux (obj) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "always"]
+
+/**
+ * @param {object} obj - ```js
+ *     if (obj) {
+ *       run(obj);
+ *     }
+ * ```
+ */
+function quux (obj) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "never"]
+
+/**
+ * @param {{a: string,
+ *   b: number}} obj - ```js
+ *     if (obj) {
+ *       run(obj);
+ *     }
+ * ```
+ */
+function quux (obj) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "always"]
+
+/**
+ * @param {{a: string,
+ *   b: number}} obj - ```js
+ *     if (obj) {
+ *       run(obj);
+ *     }
+ * ```
+ */
+function quux (obj) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "never"]
+
 /**
  * @typedef {object} CustomType
  * @property {string} property

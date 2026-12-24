@@ -1,4 +1,6 @@
-import alignTransform from '../alignTransform.js';
+import alignTransform, {
+  opensFenceAfterSeparator,
+} from '../alignTransform.js';
 import iterateJsdoc from '../iterateJsdoc.js';
 import {
   transforms,
@@ -335,8 +337,9 @@ export default iterateJsdoc(({
     // The content of an example is code, which keeps its own indentation
     if (tag.source.length > 1 && tag.tag !== 'example') {
       let idx = 0;
-      // As is fenced code (from a line starting with ``` to the next one)
-      let inFence = false;
+      // As is fenced code (from a line starting with ```, or with it after the
+      //   separator, to the next one)
+      let inFence = opensFenceAfterSeparator(tag.source[0].tokens);
       for (const {
         tokens,
       // Avoid the tag line
@@ -346,6 +349,8 @@ export default iterateJsdoc(({
         const isFence = tokens.description.startsWith('```');
         if (isFence) {
           inFence = !inFence;
+        } else if (opensFenceAfterSeparator(tokens)) {
+          inFence = true;
         }
 
         if (
