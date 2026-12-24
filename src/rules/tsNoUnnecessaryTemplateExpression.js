@@ -123,7 +123,7 @@ export default iterateJsdoc(({
           const stringInterpolationIndex = nde.interpolations.findIndex((interpolation, idx) => {
             // A string needed to write a literal `${` cannot be inlined
             return interpolation.type === 'JsdocTypeStringValue' &&
-              !(/(?<!\\)\$\{/v).test(nde.literals[idx] + interpolation.value + nde.literals[idx + 1]);
+              !(/(?<!\\)(?:\\\\)*\$\{/v).test(nde.literals[idx] + interpolation.value + nde.literals[idx + 1]);
           });
           if (stringInterpolationIndex > -1) {
             utils.reportJSDoc(

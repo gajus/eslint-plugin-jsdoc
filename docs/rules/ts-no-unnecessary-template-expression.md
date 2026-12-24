@@ -143,6 +143,10 @@ The following patterns are not considered problems:
  */
 
 /**
+ * @type {`${'\\${'}name}`}
+ */
+
+/**
  * @type {`${'$'}{name}`}
  */
 
