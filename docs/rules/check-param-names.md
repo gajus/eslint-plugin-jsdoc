@@ -1004,6 +1004,13 @@ function quux (id: string, patch: { a?: string }) {
 }
 // "jsdoc/check-param-names": ["error"|"warn", {"disableMissingParamChecks":true}]
 // Message: Expected @param names to be "id, patch". Got "patsh".
+
+/**
+ * @param {object} payload - The payload.
+ */
+function quux ($$payload) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"badParamNames":true}]
+// Message: Expected @param names to be "$$payload". Got "payload".
 ````
 
 
