@@ -325,6 +325,34 @@ export default {
     {
       code: `
         /**
+         * @type {\`\${'\${'}name}\`}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @type {\`\${'\\\\\${'}name}\`}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @type {\`\${'$'}{name}\`}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @type {\`$\${'{name}'}\`}
+         */
+      `,
+    },
+    {
+      code: `
+        /**
          * @param {BadType<} someName
          */
       `,
