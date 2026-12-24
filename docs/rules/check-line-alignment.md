@@ -702,6 +702,15 @@ function quux (obj, foo) {}
 function format (value) {}
 // "jsdoc/check-line-alignment": ["error"|"warn", "always"]
 // Message: Expected JSDoc block lines to be aligned.
+
+/**
+ * @param {{a: string,
+ *   b: number}} obj - The obj
+ *     with more text
+ */
+function quux (obj) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "never"]
+// Message: Expected wrap indent
 ````
 
 

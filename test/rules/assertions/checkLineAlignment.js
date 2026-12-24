@@ -1741,6 +1741,33 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function format (value) {}
       `,
     },
+    {
+      code: `
+        /**
+         * @param {{a: string,
+         *   b: number}} obj - The obj
+         *     with more text
+         */
+        function quux (obj) {}
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Expected wrap indent',
+        },
+      ],
+      options: [
+        'never',
+      ],
+      output: `
+        /**
+         * @param {{a: string,
+         *   b: number}} obj - The obj
+         * with more text
+         */
+        function quux (obj) {}
+      `,
+    },
   ],
   valid: [
     {
