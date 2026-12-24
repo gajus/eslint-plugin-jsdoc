@@ -63,9 +63,9 @@ const zeroWidth = {
  * For each line of a block: the index of the line of its tag (the nearest
  *   line at or before it with a tag, or the first line), whether a line of
  *   that tag up to it starts with a list marker, and the index of the next
- *   line after it with only a description (-1 when none). Found once per
- *   block, as searching from each line takes quadratic time in the lines
- *   of a tag.
+ *   line after it with an asterisk and only a description (-1 when none).
+ *   Found once per block, as searching from each line takes quadratic time
+ *   in the lines of a tag.
  * @type {WeakMap<import('comment-parser').Line[], {
  *   tagStarts: import('./iterateJsdoc.js').Integer[],
  *   listMarkers: boolean[],
@@ -116,12 +116,14 @@ const getLineInfo = (source) => {
     for (let idx = source.length - 1; idx >= 0; idx--) {
       nextContinuations[idx] = next;
       const {
+        delimiter,
         description,
         name,
         tag,
         type,
       } = source[idx].tokens;
-      if (description && !tag && !type && !name) {
+      // The indent of a line without an asterisk is in `start`
+      if (delimiter && description && !tag && !type && !name) {
         next = idx;
       }
     }
@@ -266,7 +268,6 @@ const checkForListMarkers = (index, source) => {
 const calculateListExtraIndent = (index, tagStartIndex, source) => {
   // The first continuation line is the baseline
   const firstContinuation = getLineInfo(source).nextContinuations[tagStartIndex];
-  /* c8 ignore next 4 -- Guard: a list marker is on a continuation line */
   const firstContinuationIndent = firstContinuation === -1 ?
     null :
     source[firstContinuation].tokens.postDelimiter.length;
