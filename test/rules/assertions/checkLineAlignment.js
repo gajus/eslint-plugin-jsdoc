@@ -2723,5 +2723,33 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @param {{a: string,
+         *   b: number}} obj - The obj
+         *                          with more text
+         * @param {string}      str The str
+         */
+        function quux (obj, str) {}
+      `,
+      options: [
+        'always',
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {{a: string,
+         *   b: number}} obj - The obj:
+         *                          - One
+         *                            - Two
+         */
+        function quux (obj) {}
+      `,
+      options: [
+        'always',
+      ],
+    },
   ],
 });
