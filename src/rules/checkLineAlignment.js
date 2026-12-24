@@ -350,6 +350,8 @@ export default iterateJsdoc(({
         if (
           isFence || inFence ||
           !tokens.description ||
+          // The indent of a line without an asterisk is in `start`
+          !tokens.delimiter ||
           // Avoid first lines after multiline type
           tokens.type ||
           tokens.name
