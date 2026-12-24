@@ -48,7 +48,7 @@ properties:
     has not been standardized and should be considered experimental.
     Note that this property might also become obsolete if parsers begin to
     include JSDoc-structured AST. A
-    [parser](https://github.com/brettz9/jsdoc-eslint-parser/) is available
+    [parser](https://github.com/es-joy/jsdoc-eslint-parser/) is available
     which aims to support comment AST as
     a first class citizen where comment/comment types can be used anywhere
     within a normal AST selector but this should only be considered
