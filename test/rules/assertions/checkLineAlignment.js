@@ -1675,6 +1675,62 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param {string} lorem Description:
+           with multiple lines.
+         * - One
+         *   - Two
+         */
+        function quux (lorem) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Expected JSDoc block lines to be aligned.',
+        },
+      ],
+      options: [
+        'always',
+      ],
+      output: `
+        /**
+         * @param {string} lorem Description:
+                                 with multiple lines.
+         *                       - One
+         *                         - Two
+         */
+        function quux (lorem) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {string} lorem Description:
+           with multiple lines.
+           - One
+         */
+        function quux (lorem) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Expected JSDoc block lines to be aligned.',
+        },
+      ],
+      options: [
+        'always',
+      ],
+      output: `
+        /**
+         * @param {string} lorem Description:
+                                 with multiple lines.
+                                 - One
+         */
+        function quux (lorem) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * @param {{a: Item,
          *   b: number}} obj The obj
          * @param   {string[]} foo The foo
@@ -2745,6 +2801,36 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       options: [
         'always',
+        {
+          wrapIndent: '  ',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+          @param {string} lorem Description
+            with multiple lines.
+        */
+        function quux (lorem) {}
+      `,
+      options: [
+        'any',
+        {
+          wrapIndent: '  ',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {string} lorem Description
+           with multiple lines.
+         */
+        function quux (lorem) {}
+      `,
+      options: [
+        'never',
         {
           wrapIndent: '  ',
         },

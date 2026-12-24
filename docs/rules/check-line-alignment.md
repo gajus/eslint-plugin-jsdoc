@@ -680,6 +680,25 @@ function quux () {}
 // Message: Expected JSDoc block lines to not be aligned.
 
 /**
+ * @param {string} lorem Description:
+   with multiple lines.
+ * - One
+ *   - Two
+ */
+function quux (lorem) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "always"]
+// Message: Expected JSDoc block lines to be aligned.
+
+/**
+ * @param {string} lorem Description:
+   with multiple lines.
+   - One
+ */
+function quux (lorem) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "always"]
+// Message: Expected JSDoc block lines to be aligned.
+
+/**
  * @param {{a: Item,
  *   b: number}} obj The obj
  * @param   {string[]} foo The foo
@@ -1309,6 +1328,20 @@ function test() {}
  */
 function quux (obj) {}
 // "jsdoc/check-line-alignment": ["error"|"warn", "always",{"wrapIndent":"  "}]
+
+/**
+  @param {string} lorem Description
+    with multiple lines.
+*/
+function quux (lorem) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "any",{"wrapIndent":"  "}]
+
+/**
+ * @param {string} lorem Description
+   with multiple lines.
+ */
+function quux (lorem) {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "never",{"wrapIndent":"  "}]
 
 /**
  * @param {{a: string,
