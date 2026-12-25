@@ -1,9 +1,13 @@
 import defaultTagOrder from '../defaultTagOrder.js';
 import iterateJsdoc from '../iterateJsdoc.js';
+import {
+  releaseParsedBlock,
+} from '../sharedBlocks.js';
 
 export default iterateJsdoc(({
   context,
   jsdoc,
+  jsdocNode,
   utils,
 // eslint-disable-next-line complexity -- Temporary
 }) => {
@@ -36,6 +40,8 @@ export default iterateJsdoc(({
   const otherPos = tagList.indexOf('-other');
   const endPos = otherPos > -1 ? otherPos : tagList.length;
 
+  // The tags get their positions here
+  releaseParsedBlock(jsdocNode);
   let ongoingCount = 0;
   for (const [
     idx,

@@ -1,4 +1,7 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import {
+  releaseParsedBlock,
+} from '../sharedBlocks.js';
 
 /**
  * Same spans as running `/(?<!\\)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/gv` over the
@@ -105,6 +108,7 @@ const firstIndex = (arr, pred) => {
 export default iterateJsdoc(({
   context,
   jsdoc,
+  jsdocNode,
   settings,
   utils,
 }) => {
@@ -443,6 +447,7 @@ export default iterateJsdoc(({
       const {
         tokens,
       } = tag.source[lineIdx];
+      releaseParsedBlock(jsdocNode);
       tokens.description = escapedLines[lineIdx];
 
       const line = lineIdx + tag.source[0].number;

@@ -1,5 +1,6 @@
 import iterateJsdoc from './iterateJsdoc.js';
 import {
+  parseReadOnlyType,
   parseTypeIfValid,
   setArrayBrackets,
 } from './jsdocUtils.js';
@@ -320,9 +321,11 @@ export const buildRejectOrPreferRuleDefinition = ({
        * @param {import('jsdoc-type-pratt-parser').NonRootResult} node
        * @param {import('jsdoc-type-pratt-parser').NonRootResult|undefined} parentNode
        * @param {(string|false|undefined)[][]} invalidTypes
-       * @returns {void}
+       * @param {boolean} [readOnly] Whether only to find out if there is
+       *   something to report or fix
+       * @returns {boolean} Whether there is, if `readOnly`
        */
-      const getInvalidTypes = (type, value, tagName, nameInTag, idx, property, node, parentNode, invalidTypes) => {
+      const getInvalidTypes = (type, value, tagName, nameInTag, idx, property, node, parentNode, invalidTypes, readOnly) => {
         let typeNodeName = type === 'JsdocTypeAny' ? '*' : value;
 
         const [
@@ -358,11 +361,15 @@ export const buildRejectOrPreferRuleDefinition = ({
               ]);
             }
           } else {
+            if (readOnly) {
+              return true;
+            }
+
             utils.reportSettings(
               'Invalid `settings.jsdoc.preferredTypes`. Values must be falsy, a string, or an object.',
             );
 
-            return;
+            return false;
           }
         } else if (Object.entries(structuredTags).some(([
           tag,
@@ -385,10 +392,40 @@ export const buildRejectOrPreferRuleDefinition = ({
           );
         }
 
+        if (readOnly) {
+          return Boolean(preferred || invalidTypes.length);
+        }
+
         // For fixer
         if (preferred) {
           adjustNames(type, preferred, isGenericMatch, typeNodeName, node, parentNode);
         }
+
+        return false;
+      };
+
+      /**
+       * Whether a type needs a check with a copy of its own (as `adjustNames`
+       *   changes it): most types have nothing to report.
+       * @param {import('jsdoc-type-pratt-parser').RootResult} typeAst
+       * @param {string} tagName
+       * @param {string} nameInTag
+       * @param {number} idx
+       * @returns {boolean}
+       */
+      const mayBeInvalid = (typeAst, tagName, nameInTag, idx) => {
+        let found = false;
+        /** @type {(string|false|undefined)[][]} */
+        const invalidTypes = [];
+        traverse(typeAst, (node, parentNode, property) => {
+          if (!found && (node.type === 'JsdocTypeAny' || node.type === 'JsdocTypeName')) {
+            const {
+              value,
+            } = /** @type {import('jsdoc-type-pratt-parser').NameResult} */ (node);
+            found = getInvalidTypes(node.type, value, tagName, nameInTag, idx, property, node, parentNode, invalidTypes, true);
+          }
+        });
+        return found;
       };
 
       for (const [
@@ -397,8 +434,8 @@ export const buildRejectOrPreferRuleDefinition = ({
       ] of jsdocTagsWithPossibleType.entries()) {
         /** @type {(string|false|undefined)[][]} */
         const invalidTypes = [];
-        const typeAst = parseTypeIfValid(jsdocTag.type, mode);
-        if (!typeAst) {
+        const sharedAst = parseReadOnlyType(jsdocTag.type, mode, 'strict');
+        if (!sharedAst) {
           continue;
         }
 
@@ -406,6 +443,13 @@ export const buildRejectOrPreferRuleDefinition = ({
           name: nameInTag,
           tag: tagName,
         } = jsdocTag;
+        if (!mayBeInvalid(sharedAst, tagName, nameInTag, idx)) {
+          continue;
+        }
+
+        const typeAst = /** @type {import('jsdoc-type-pratt-parser').RootResult} */ (
+          parseTypeIfValid(jsdocTag.type, mode)
+        );
 
         // The arrays of `readonly T[]`, which cannot have angle brackets
         //   (`readonly Array<T>` is invalid)
