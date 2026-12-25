@@ -440,6 +440,27 @@ function quux () {}
  * @def
  * @xyz
  * @abc
+ * @ghi
+ */
+function quux () {}
+// "jsdoc/sort-tags": ["error"|"warn", {"tagSequence":[{"tags":["def"]},{"tags":["xyz"]},{"tags":["abc"]},{"tags":["ghi"]}]}]
+// Message: Tag groups do not have the expected whitespace
+
+/**
+ * @def
+ *
+ * @xyz
+ *
+ * @abc
+ */
+function quux () {}
+// "jsdoc/sort-tags": ["error"|"warn", {"tagSequence":[{"tags":["def","xyz","abc"]}]}]
+// Message: Intra-group tags have unexpected whitespace
+
+/**
+ * @def
+ * @xyz
+ * @abc
  */
 function quux () {}
 // "jsdoc/sort-tags": ["error"|"warn", {"linesBetween":2,"tagSequence":[{"tags":["qrs"]},{"tags":["def","xyz"]},{"tags":["abc"]}]}]
