@@ -2600,6 +2600,26 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       },
     },
+    {
+      code: `
+        /**
+         * @param {{sign: '$', name: String}} currency The currency.
+         */
+        function quux (currency) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Invalid JSDoc @param "currency" type "String"; prefer: "string".',
+        },
+      ],
+      output: `
+        /**
+         * @param {{sign: '$', name: string}} currency The currency.
+         */
+        function quux (currency) {}
+      `,
+    },
   ],
   valid: [
     {

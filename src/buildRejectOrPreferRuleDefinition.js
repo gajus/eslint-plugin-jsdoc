@@ -462,7 +462,10 @@ export const buildRejectOrPreferRuleDefinition = ({
                 jsdocNode,
                 [
                   ...lines.slice(0, firstLine),
-                  tagText.replace(typeText, `{${fixedType}}`),
+                  // A function, as `$'` has a special meaning in a string
+                  tagText.replace(typeText, () => {
+                    return `{${fixedType}}`;
+                  }),
                   ...lines.slice(lastLine + 1),
                 ].join('\n'),
               );
