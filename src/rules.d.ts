@@ -225,6 +225,12 @@ export interface Rules {
            */
           disableMissingParamChecks?: boolean;
           /**
+           * List exact, case-sensitive types to reject on a root with documented
+           * properties. For example, ["string"] rejects a string root with a child
+           * path but still allows string leaves. The default is an empty list. This check requires `checkDestructured` (on by default).
+           */
+          disallowedRootTypes?: string[];
+          /**
            * Whether to report duplicate `@param` definitions. Defaults to `true`.
            */
           duplicateParams?: boolean;
@@ -257,6 +263,12 @@ export interface Rules {
     | []
     | [
         {
+          /**
+           * List exact, case-sensitive types to reject on a root with documented
+           * properties. For example, ["string"] rejects a string root with a child
+           * path but still allows string leaves. The default is an empty list.
+           */
+          disallowedRootTypes?: string[];
           /**
            * Set to `true` to auto-remove `@property` duplicates (based on
            * identical names).

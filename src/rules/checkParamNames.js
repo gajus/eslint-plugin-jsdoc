@@ -1,4 +1,5 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import reportDisallowedRootTypes from '../utils/reportDisallowedRootTypes.js';
 
 /**
  * @param {import('../jsdocUtils.js').ParamNameInfo} parameter
@@ -732,6 +733,7 @@ export default iterateJsdoc(({
     checkTypesPattern = '/^(?:[oO]bject|[aA]rray|PlainObject|Generic(?:Object|Array))$/',
     disableExtraPropertyReporting = false,
     disableMissingParamChecks = false,
+    disallowedRootTypes = [],
     duplicateParams = true,
     enableFixer = false,
     extraParams = false,
@@ -788,9 +790,15 @@ export default iterateJsdoc(({
     return;
   }
 
-  validateParameterNamesDeep(
+  const pathError = validateParameterNamesDeep(
     targetTagName, allowExtraTrailingParamDocs, jsdocParameterNamesDeep, jsdoc, report,
   );
+
+  if (!pathError && disallowedRootTypes.length) {
+    reportDisallowedRootTypes(
+      jsdocParameterNamesDeep, disallowedRootTypes, jsdoc, report,
+    );
+  }
 }, {
   contextDefaults: allowedNodes,
   meta: {
@@ -882,6 +890,16 @@ that are available and actually used in the function.`,
           disableMissingParamChecks: {
             description: 'Whether to avoid checks for missing `@param` definitions. Defaults to `false`. Change to `true` if you want to be able to omit properties.',
             type: 'boolean',
+          },
+          disallowedRootTypes: {
+            description: `List exact, case-sensitive types to reject on a root with documented
+properties. For example, ["string"] rejects a string root with a child
+path but still allows string leaves. The default is an empty list. This check requires \`checkDestructured\` (on by default).`,
+            items: {
+              minLength: 1,
+              type: 'string',
+            },
+            type: 'array',
           },
           duplicateParams: {
             description: 'Whether to report duplicate `@param` definitions. Defaults to `true`.',
