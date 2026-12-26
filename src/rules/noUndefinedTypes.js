@@ -613,7 +613,7 @@ export default iterateJsdoc(({
         return (/^\s*globals/v).test(comment.value);
       }).flatMap((commentNode) => {
         return commentNode.value.replace(/^\s*globals/v, '').trim().split(/,\s*/v);
-      }).concat(Object.keys(context.languageOptions.globals ?? []));
+      }).concat(Object.keys(context.languageOptions?.globals ?? []));
 
     const typedefs = getDocumentNamepathDefiningTags(sourceCode);
 
