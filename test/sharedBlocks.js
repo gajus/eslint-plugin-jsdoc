@@ -254,6 +254,59 @@ describe('sharedBlocks', () => {
     }
   });
 
+  it('are only the comments written as JSDoc', () => {
+    // A YAML parser gives its comments the type `Block`
+    const code = '#* @foo A comment';
+    const position = {
+      loc: {
+        end: {
+          column: code.length,
+          line: 1,
+        },
+        start: {
+          column: 0,
+          line: 1,
+        },
+      },
+      range: /** @type {[number, number]} */ ([
+        0, code.length,
+      ]),
+    };
+
+    const {
+      messages,
+    } = lint(code, {
+      languageOptions: {
+        parser: {
+          parse () {
+            return {
+              ...position,
+              body: [],
+              comments: [
+                {
+                  ...position,
+                  type: 'Block',
+                  value: code.slice(1),
+                },
+              ],
+              sourceType: 'module',
+              tokens: [],
+              type: 'Program',
+            };
+          },
+        },
+      },
+      plugins: {
+        jsdoc: index,
+      },
+      rules: {
+        'jsdoc/check-tag-names': 'error',
+      },
+    });
+
+    expect(messages).to.deep.equal([]);
+  });
+
   it('are not given to a rule made elsewhere, which may change them', () => {
     /** @type {string[]} */
     const names = [];
