@@ -150,7 +150,10 @@ const getJsdocBlocks = (sourceCode) => {
   file.blocks ??= /** @type {import('estree').Comment[]} */ (
     sourceCode.getAllComments?.() ?? []
   ).filter((comment) => {
-    return comment.type === 'Block' && (/^\*\s/v).test(comment.value);
+    // The type and the value of `#* A comment` are the same in YAML and TOML
+    return comment.type === 'Block' && (/^\/\*\*\s/v).test(
+      sourceCode.getText(/** @type {import('estree').Node} */ (/** @type {unknown} */ (comment))),
+    );
   });
 
   return file.blocks;
