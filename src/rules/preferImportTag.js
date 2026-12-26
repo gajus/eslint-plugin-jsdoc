@@ -5,6 +5,7 @@ import {
   rewireByParsedType,
 } from '../jsdocUtils.js';
 import computedPropertyParser from '../utils/computedPropertyParser.js';
+import getFileKey from '../utils/getFileKey.js';
 import {
   generate,
 } from '@es-joy/escodegen';
@@ -60,10 +61,10 @@ const fileCommentsCache = new WeakMap();
  * }}
  */
 const getFileComments = (sourceCode, mode) => {
-  let byMode = fileCommentsCache.get(sourceCode);
+  let byMode = fileCommentsCache.get(getFileKey(sourceCode));
   if (!byMode) {
     byMode = new Map();
-    fileCommentsCache.set(sourceCode, byMode);
+    fileCommentsCache.set(getFileKey(sourceCode), byMode);
   }
 
   let fileComments = byMode.get(mode);

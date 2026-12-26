@@ -1,3 +1,4 @@
+import getFileKey from './utils/getFileKey.js';
 import {
   getJSDocComment,
   parseComment,
@@ -42,20 +43,25 @@ const commentedTypes = new WeakMap();
  * }}
  */
 const getFile = (sourceCode) => {
-  let file = files.get(sourceCode);
+  let file = files.get(getFileKey(sourceCode));
   if (!file) {
     file = {
       byNode: new Map(),
       nodes: new Map(),
     };
-    files.set(sourceCode, file);
+    files.set(getFileKey(sourceCode), file);
   }
 
   return file;
 };
 
 /**
- * @type {WeakMap<object, import('@es-joy/jsdoccomment').JsdocBlockWithInline>}
+ * With the text of the comment, as Oxlint uses the comment objects of a file
+ *   again for the next one.
+ * @type {WeakMap<object, {
+ *   block: import('@es-joy/jsdoccomment').JsdocBlockWithInline,
+ *   value: string
+ * }>}
  */
 const parsedBlocks = new WeakMap();
 
@@ -66,11 +72,19 @@ const parsedBlocks = new WeakMap();
  * @returns {import('@es-joy/jsdoccomment').JsdocBlockWithInline}
  */
 const getParsedBlock = (comment) => {
-  let block = parsedBlocks.get(comment);
-  if (!block) {
-    block = parseComment(comment, '');
-    parsedBlocks.set(comment, block);
+  const {
+    value,
+  } = comment;
+  const parsed = parsedBlocks.get(comment);
+  if (parsed?.value === value) {
+    return parsed.block;
   }
+
+  const block = parseComment(comment, '');
+  parsedBlocks.set(comment, {
+    block,
+    value,
+  });
 
   return block;
 };
@@ -122,7 +136,7 @@ const releaseParsedBlock = (comment) => {
  * @returns {boolean}
  */
 const isSharedBlock = (comment, block) => {
-  return parsedBlocks.get(comment) === block;
+  return parsedBlocks.get(comment)?.block === block;
 };
 
 /**
