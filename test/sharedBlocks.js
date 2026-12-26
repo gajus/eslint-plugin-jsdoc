@@ -1,4 +1,6 @@
-import index from '../src/index.js';
+import index, {
+  rules,
+} from '../src/index.js';
 import iterateJsdoc from '../src/iterateJsdoc.js';
 import {
   getParsedBlock,
@@ -118,6 +120,70 @@ describe('sharedBlocks', () => {
         }
       });
     }
+  });
+
+  it('are those of the file, also in Oxlint', () => {
+    // Oxlint has one `SourceCode` for all files, and uses the comment objects
+    //   of a file again for the next one
+    /** @type {import('eslint').SourceCode} */
+    let current;
+    /** @type {import('estree').Comment[]} */
+    const comments = [];
+    const sourceCode = new Proxy(/** @type {import('eslint').SourceCode} */ ({}), {
+      get (_target, property) {
+        if (property === 'getAllComments') {
+          return () => {
+            return current.getAllComments().map((comment, idx) => {
+              comments[idx] = Object.assign(comments[idx] ?? {}, comment);
+
+              return comments[idx];
+            });
+          };
+        }
+
+        return Reflect.get(current, property);
+      },
+    });
+
+    /** @type {(string|undefined)[]} */
+    const messages = [];
+    const context = /** @type {import('eslint').Rule.RuleContext} */ (
+      /** @type {unknown} */ ({
+        options: [],
+        /**
+         * @param {{message: string}} descriptor
+         */
+        report ({
+          message,
+        }) {
+          messages.push(message);
+        },
+        settings: {},
+        sourceCode,
+      })
+    );
+
+    for (const code of [
+      '/** @one */',
+      '/** @two */\n\n/** @three */',
+      '/** @four */',
+    ]) {
+      current = /** @type {import('eslint').SourceCode} */ (lint(code, {}).sourceCode);
+      const listeners = /** @type {Record<string, () => void>} */ (
+        /** @type {Record<string, import('eslint').Rule.RuleModule>} */ (
+          rules
+        )['check-tag-names'].create(context)
+      );
+      listeners.Program();
+      listeners['Program:exit']();
+    }
+
+    expect(messages).to.deep.equal([
+      'Invalid JSDoc tag name "one".',
+      'Invalid JSDoc tag name "two".',
+      'Invalid JSDoc tag name "three".',
+      'Invalid JSDoc tag name "four".',
+    ]);
   });
 
   it('are none in a file which is not JavaScript', () => {

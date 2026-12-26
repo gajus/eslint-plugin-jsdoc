@@ -249,14 +249,6 @@ const stripPseudoTypes = (str) => {
  * }} FileTypes
  */
 
-/**
- * What the blocks of a file have in common, by the context of the rule for
- *   the file, as collecting it again for each block took time quadratic in
- *   the number of blocks.
- * @type {WeakMap<import('eslint').Rule.RuleContext, FileTypes>}
- */
-const fileTypesByContext = new WeakMap();
-
 export default iterateJsdoc(({
   context,
   node,
@@ -835,8 +827,11 @@ export default iterateJsdoc(({
     };
   };
 
-  const fileTypes = fileTypesByContext.get(context) ?? getFileTypes();
-  fileTypesByContext.set(context, fileTypes);
+  // What the blocks of the file have in common, as collecting it again for each
+  //   block took time quadratic in the number of blocks
+  state.fileTypes ??= getFileTypes();
+  /** @type {FileTypes} */
+  const fileTypes = state.fileTypes;
 
   // `currentScope` may be `null` or `Program`, so in such a case,
   //  we look to present tags instead
