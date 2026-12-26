@@ -1,5 +1,10 @@
-import alignTransform from '../alignTransform.js';
+import alignTransform, {
+  opensFenceAfterSeparator,
+} from '../alignTransform.js';
 import iterateJsdoc from '../iterateJsdoc.js';
+import {
+  releaseParsedBlock,
+} from '../sharedBlocks.js';
 import {
   transforms,
 } from 'comment-parser';
@@ -46,8 +51,9 @@ const shouldAllowExtraIndent = (tag, idx) => {
   // Check all lines from the tag line onwards
   for (let lineIdx = 0; lineIdx <= idx + 1; lineIdx++) {
     const line = tag.source[lineIdx];
-    const isFirstLine = lineIdx === 0;
-    if (line?.tokens?.description && startsWithListMarker(line.tokens.description, isFirstLine)) {
+    // The end of a multiline type is still followed by the name and separator
+    const hasSeparator = lineIdx === 0 || Boolean(line?.tokens?.type || line?.tokens?.name);
+    if (line?.tokens?.description && startsWithListMarker(line.tokens.description, hasSeparator)) {
       hasSeenListMarker = true;
       break;
     }
@@ -242,6 +248,8 @@ const checkAlignment = ({
       wrapIndent,
     }),
   );
+  // The transform changes the tags
+  releaseParsedBlock(jsdocNode);
   const transformedJsdoc = transform(jsdoc);
 
   const comment = '/*' +
@@ -334,8 +342,9 @@ export default iterateJsdoc(({
     // The content of an example is code, which keeps its own indentation
     if (tag.source.length > 1 && tag.tag !== 'example') {
       let idx = 0;
-      // As is fenced code (from a line starting with ``` to the next one)
-      let inFence = false;
+      // As is fenced code (from a line starting with ```, or with it after the
+      //   separator, to the next one)
+      let inFence = opensFenceAfterSeparator(tag.source[0].tokens);
       for (const {
         tokens,
       // Avoid the tag line
@@ -345,6 +354,8 @@ export default iterateJsdoc(({
         const isFence = tokens.description.startsWith('```');
         if (isFence) {
           inFence = !inFence;
+        } else if (opensFenceAfterSeparator(tokens)) {
+          inFence = true;
         }
 
         if (

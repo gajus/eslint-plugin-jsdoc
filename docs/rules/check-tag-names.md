@@ -89,7 +89,7 @@ version
 yields
 ```
 
-`modifies` is also supported (see [source](https://github.com/jsdoc/jsdoc/blob/master/packages/jsdoc/lib/jsdoc/tag/dictionary/definitions.js#L594))
+`modifies` is also supported (see [source](https://github.com/jsdoc/jsdoc/blob/main/packages/jsdoc-tag/lib/definitions/core.js#L376))
 but is undocumented.
 
 The following synonyms are also recognized if you set them in

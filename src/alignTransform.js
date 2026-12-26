@@ -31,6 +31,21 @@ const startsWithListMarker = (text, isFirstLineOfTag = false) => {
 };
 
 /**
+ * Detects if fenced code opens on the line of a tag, or on the last line of its
+ * multiline type, after the hyphen if there is one
+ * @param {import('comment-parser').Tokens} tokens
+ * @returns {boolean}
+ */
+export const opensFenceAfterSeparator = ({
+  description,
+  name,
+  tag,
+  type,
+}) => {
+  return Boolean(tag || type || name) && /^(?:\s*-\s+)?```[^`]*$/v.test(description);
+};
+
+/**
  * @typedef {{
  *   hasNoTypes: boolean,
  *   maxNamedTagLength: import('./iterateJsdoc.js').Integer,
@@ -305,7 +320,8 @@ const alignTransform = ({
   let intoTags = false;
   // Within the content of an `@example`
   let inExample = false;
-  // Within fenced code (from a line starting with ``` to the next one)
+  // Within fenced code (from a line starting with ```, or with it after the
+  //   separator, to the next one)
   let inFence = false;
   /** @type {Width} */
   let width;
@@ -409,8 +425,11 @@ const alignTransform = ({
     }
 
     const isFence = tokens.tag === '' && tokens.description.startsWith('```');
+    const isCode = isFence || inFence;
     if (isFence) {
       inFence = !inFence;
+    } else if (opensFenceAfterSeparator(tokens)) {
+      inFence = true;
     }
 
     const isEmpty =
@@ -447,7 +466,7 @@ const alignTransform = ({
       if (tokens.description === '') {
         tokens.postDelimiter = '';
       // Code keeps its own indentation, as in the tags below
-      } else if (!preserveMainDescriptionPostDelimiter && !isFence && !inFence) {
+      } else if (!preserveMainDescriptionPostDelimiter && !isCode) {
         tokens.postDelimiter = ' ';
       }
 
@@ -458,7 +477,7 @@ const alignTransform = ({
     }
 
     // Code keeps its own indentation
-    if (isFence || inFence || (inExample && tokens.tag === '')) {
+    if (isCode || (inExample && tokens.tag === '')) {
       return {
         ...line,
         tokens,

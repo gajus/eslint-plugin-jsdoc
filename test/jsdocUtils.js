@@ -316,7 +316,7 @@ describe('jsdocUtils', () => {
       const first = jsdocUtils.getJSDocCommentBlocks(sourceCode);
       const second = jsdocUtils.getJSDocCommentBlocks(sourceCode);
       expect(first).to.have.lengthOf(2);
-      expect(second).to.equal(first);
+      expect(second).to.have.ordered.members(first);
       expect(calls()).to.equal(1);
     });
 

@@ -1,9 +1,13 @@
 import defaultTagOrder from '../defaultTagOrder.js';
 import iterateJsdoc from '../iterateJsdoc.js';
+import {
+  releaseParsedBlock,
+} from '../sharedBlocks.js';
 
 export default iterateJsdoc(({
   context,
   jsdoc,
+  jsdocNode,
   utils,
 // eslint-disable-next-line complexity -- Temporary
 }) => {
@@ -36,6 +40,8 @@ export default iterateJsdoc(({
   const otherPos = tagList.indexOf('-other');
   const endPos = otherPos > -1 ? otherPos : tagList.length;
 
+  // The tags get their positions here
+  releaseParsedBlock(jsdocNode);
   let ongoingCount = 0;
   for (const [
     idx,
@@ -44,6 +50,7 @@ export default iterateJsdoc(({
     /**
      * @type {(
      *   import('@es-joy/jsdoccomment').JsdocTagWithInline & {
+     *     line: import('../iterateJsdoc.js').Integer,
      *     originalIndex: import('../iterateJsdoc.js').Integer,
      *     originalLine: import('../iterateJsdoc.js').Integer,
      *   }
@@ -52,6 +59,8 @@ export default iterateJsdoc(({
     tag.originalIndex = idx;
     ongoingCount += tag.source.length;
     tag.originalLine = ongoingCount;
+    // A fixer runs when its tag is reported and renumbers the lines after it
+    tag.line = tag.source[0].number;
   }
 
   /** @type {import('../iterateJsdoc.js').Integer|undefined} */

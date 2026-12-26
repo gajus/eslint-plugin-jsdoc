@@ -609,7 +609,10 @@ const validateParameterNames = (
         for (const renamedTag of jsdoc.tags) {
           if (renamedTag === tag || (renamedTag.tag === tag.tag && isPropertyOf(renamedTag.name, oldName))) {
             renamedTag.source[0].tokens.name = renamedTag.source[0].tokens.name.replace(
-              oldName, String(funcParamName),
+              // A function, as `$$` has a special meaning in a string
+              oldName, () => {
+                return String(funcParamName);
+              },
             );
           }
         }

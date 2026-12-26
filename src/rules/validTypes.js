@@ -1,7 +1,12 @@
 import iterateJsdoc from '../iterateJsdoc.js';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
-  parse,
+  parseReadOnlyType,
+} from '../jsdocUtils.js';
+import {
+  releaseParsedBlock,
+} from '../sharedBlocks.js';
+import getCached from '../utils/getCached.js';
+import {
   parseName,
   parseNamePath,
   traverse,
@@ -94,7 +99,7 @@ const suppressTypes = new Set([
  * @param {import('jsdoc-type-pratt-parser').ParseMode|"permissive"} mode
  * @returns {boolean}
  */
-const tryParsePathIgnoreError = (path, mode) => {
+const parsesAsPath = (path, mode) => {
   try {
     parseNamePath(
       path,
@@ -111,6 +116,26 @@ const tryParsePathIgnoreError = (path, mode) => {
   }
 
   return false;
+};
+
+/**
+ * Whether each namepath seen parses, for each mode: most are names such as
+ *   `options` which many blocks have.
+ * @type {Map<string, Map<string, boolean>>}
+ */
+const pathResults = new Map();
+
+/** @type {typeof parsesAsPath} */
+const tryParsePathIgnoreError = (path, mode) => {
+  let results = pathResults.get(mode);
+  if (!results) {
+    results = new Map();
+    pathResults.set(mode, results);
+  }
+
+  return getCached(results, path, () => {
+    return parsesAsPath(path, mode);
+  });
 };
 
 /**
@@ -133,6 +158,7 @@ const tryParseNameIgnoreError = (name, mode) => {
 export default iterateJsdoc(({
   context,
   jsdoc,
+  jsdocNode,
   report,
   settings,
   utils,
@@ -216,20 +242,8 @@ export default iterateJsdoc(({
      * @returns {boolean}
      */
     const validTypeParsing = function (type) {
-      let parsedTypes;
-      try {
-        if (mode === 'permissive') {
-          parsedTypes = tryParse(type, undefined, {
-            classContext: true,
-            computedPropertyParser,
-          });
-        } else {
-          parsedTypes = parse(type, mode, {
-            classContext: true,
-            computedPropertyParser,
-          });
-        }
-      } catch {
+      const parsedTypes = parseReadOnlyType(type, mode, 'classContext');
+      if (!parsedTypes) {
         report(`Syntax error in type: ${type}`, null, tag);
 
         return false;
@@ -339,6 +353,7 @@ export default iterateJsdoc(({
     // could either be intepreted as a type `"@link SomeType"` or a description `"{@link SomeType}"`.
     // However this is a good heuristic.
     if (tag.type.trim().startsWith('@')) {
+      releaseParsedBlock(jsdocNode);
       tag.description = `{${tag.type}} ${tag.description}`;
       tag.type = '';
     }

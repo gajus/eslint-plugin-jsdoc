@@ -77,6 +77,9 @@ import tsPreferFunctionType from './rules/tsPreferFunctionType.js';
 import typeFormatting from './rules/typeFormatting.js';
 import validTypes from './rules/validTypes.js';
 import {
+  shareBlocks,
+} from './sharedBlocks.js';
+import {
   ESLint,
 } from 'eslint';
 import {
@@ -279,6 +282,8 @@ index.rules = {
   'type-formatting': typeFormatting,
   'valid-types': validTypes,
 };
+
+shareBlocks(Object.values(index.rules));
 
 /**
  * @param {"warn"|"error"} warnOrError

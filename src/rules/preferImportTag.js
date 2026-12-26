@@ -5,6 +5,7 @@ import {
   rewireByParsedType,
 } from '../jsdocUtils.js';
 import computedPropertyParser from '../utils/computedPropertyParser.js';
+import getFileKey from '../utils/getFileKey.js';
 import {
   generate,
 } from '@es-joy/escodegen';
@@ -60,10 +61,10 @@ const fileCommentsCache = new WeakMap();
  * }}
  */
 const getFileComments = (sourceCode, mode) => {
-  let byMode = fileCommentsCache.get(sourceCode);
+  let byMode = fileCommentsCache.get(getFileKey(sourceCode));
   if (!byMode) {
     byMode = new Map();
-    fileCommentsCache.set(sourceCode, byMode);
+    fileCommentsCache.set(getFileKey(sourceCode), byMode);
   }
 
   let fileComments = byMode.get(mode);
@@ -181,8 +182,15 @@ export default iterateJsdoc(({
         return block === sourceCode.ast;
       }),
     ]);
+    const documentedScope = documentedNode && (
+      (sourceCode.getScope &&
+      /* c8 ignore next 3 */
+      sourceCode.getScope(documentedNode)) ||
+      // @ts-expect-error ESLint 8
+      context.getScope()
+    );
     // A JSDoc type is resolved from the position of its block
-    for (let scope = documentedNode ? sourceCode.getScope(documentedNode) : null; scope; scope = scope.upper) {
+    for (let scope = documentedScope; scope; scope = scope.upper) {
       scopes.add(scope);
     }
 

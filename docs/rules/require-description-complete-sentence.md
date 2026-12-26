@@ -566,6 +566,19 @@ function quux (options, value) {}
  */
 function quux () {}
 // Message: Sentences should start with an uppercase character.
+
+/**
+ * Finds the elements with $$('li')
+ */
+function quux () {}
+// Message: Sentences must end with a period.
+
+/**
+ * Finds a variable.
+ * @param {string} name The name without the '$' prefix
+ */
+function quux (name) {}
+// Message: Sentences must end with a period.
 ````
 
 

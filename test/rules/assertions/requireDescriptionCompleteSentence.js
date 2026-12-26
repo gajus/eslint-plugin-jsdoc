@@ -1340,6 +1340,48 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux () {}
       `,
     },
+    {
+      code: `
+        /**
+         * Finds the elements with $$('li')
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * Finds the elements with $$('li').
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Finds a variable.
+         * @param {string} name The name without the '$' prefix
+         */
+        function quux (name) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * Finds a variable.
+         * @param {string} name The name without the '$' prefix.
+         */
+        function quux (name) {}
+      `,
+    },
   ],
   valid: [
     {

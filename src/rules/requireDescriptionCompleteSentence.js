@@ -1,4 +1,7 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import {
+  releaseParsedBlock,
+} from '../sharedBlocks.js';
 import escapeStringRegexp from 'escape-string-regexp';
 
 const otherDescriptiveTags = new Set([
@@ -135,11 +138,14 @@ const validateDescription = (
       if (!/[.:?!]$/v.test(trimmedParagraph)) {
         const line = trimmedParagraph.split('\n').findLast(Boolean);
 
-        // The line may also end with the closing `*/`
+        // The line may also end with the closing `*/`. The replacement is a
+        //   function, as `$$`, `$'`, etc. have a special meaning in a string
         after = after.replace(new RegExp(`${escapeStringRegexp(
           /** @type {string} */
           (line),
-        )}(?=[ \\t]*(?:\\*\\/)?$)`, 'mv'), `${line}.`);
+        )}(?=[ \\t]*(?:\\*\\/)?$)`, 'mv'), () => {
+          return `${line}.`;
+        });
       }
 
       for (const sentence of sentences.filter((sentence_) => {
@@ -198,6 +204,7 @@ const validateDescription = (
      * @returns {void}
      */
     const report = (msg, fixer, tagObj) => {
+      releaseParsedBlock(jsdocNode);
       if ('line' in tagObj) {
         /**
          * @type {{

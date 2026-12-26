@@ -87,21 +87,15 @@ export const buildForbidRuleDefinition = ({
     },
     modifyContext: modifyContext ?? (getContexts ? undefined : (context) => {
       // Reproduce context object with our own `contexts`
-      const propertyDescriptors = Object.getOwnPropertyDescriptors(context);
-      return Object.create(
-        Object.getPrototypeOf(context),
-        {
-          ...propertyDescriptors,
-          options: {
-            ...propertyDescriptors.options,
-            value: [
-              {
-                contexts: cntxts,
-              },
-            ],
-          },
+      return Object.create(context, {
+        options: {
+          value: [
+            {
+              contexts: cntxts,
+            },
+          ],
         },
-      );
+      });
     }),
     nonGlobalSettings: true,
   });

@@ -2176,6 +2176,42 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+          /**
+           * @param {object} payload - The payload.
+           */
+          function quux ($$payload) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected @param names to be "$$payload". Got "payload".',
+          suggestions: [
+            {
+              desc: 'Rename @param "payload" to "$$payload".',
+              output: `
+          /**
+           * @param {object} $$payload - The payload.
+           */
+          function quux ($$payload) {}
+      `,
+            },
+          ],
+        },
+      ],
+      options: [
+        {
+          badParamNames: true,
+        },
+      ],
+      output: `
+          /**
+           * @param {object} $$payload - The payload.
+           */
+          function quux ($$payload) {}
+      `,
+    },
   ],
   valid: [
     {

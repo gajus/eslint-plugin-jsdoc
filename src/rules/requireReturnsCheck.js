@@ -2,12 +2,9 @@ import iterateJsdoc from '../iterateJsdoc.js';
 import {
   getDocumentNamepathDefiningTags,
   getTopLevelUnionMembers,
+  parseReadOnlyType,
   strictNativeTypes,
 } from '../jsdocUtils.js';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
-import {
-  tryParse as tryParseType,
-} from '@es-joy/jsdoccomment';
 
 /**
  * @type {Partial<Record<import('../jsdocUtils.js').ParserMode, import('jsdoc-type-pratt-parser').ParseMode[]>>}
@@ -129,7 +126,6 @@ export default iterateJsdoc(({
   }
 
   const returnNever = type === 'never';
-  const typedefs = getDocumentNamepathDefiningTags(sourceCode);
 
   /**
    * @param {import('comment-parser').Spec} returnTag
@@ -141,12 +137,10 @@ export default iterateJsdoc(({
     }
 
     const returnType = returnTag.type.trim();
-    let parsedType;
-    try {
-      parsedType = tryParseType(returnType, parseTypeModes[parseMode], {
-        computedPropertyParser,
-      });
-    } catch {
+    const parsedType = parseReadOnlyType(
+      returnType, parseTypeModes[parseMode] ? parseMode : 'permissive', 'try',
+    );
+    if (!parsedType) {
       return false;
     }
 
@@ -155,7 +149,7 @@ export default iterateJsdoc(({
         return false;
       }
 
-      const referencedTypedef = typedefs.find((typedefTag) => {
+      const referencedTypedef = getDocumentNamepathDefiningTags(sourceCode).find((typedefTag) => {
         return typedefTag.name === part.value;
       });
 

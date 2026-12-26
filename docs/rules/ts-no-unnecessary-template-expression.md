@@ -139,6 +139,22 @@ The following patterns are not considered problems:
  */
 
 /**
+ * @type {`${'${'}name}`}
+ */
+
+/**
+ * @type {`${'\\${'}name}`}
+ */
+
+/**
+ * @type {`${'$'}{name}`}
+ */
+
+/**
+ * @type {`$${'{name}'}`}
+ */
+
+/**
  * @param {BadType<} someName
  */
 

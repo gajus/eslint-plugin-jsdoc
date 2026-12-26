@@ -909,6 +909,12 @@ function quux (foo) {}
 function quux (names) {}
 // Settings: {"jsdoc":{"preferredTypes":{"[]":"Array<>"}}}
 // Message: Invalid JSDoc @param "names" type "[]"; prefer: "Array<>".
+
+/**
+ * @param {{sign: '$', name: String}} currency The currency.
+ */
+function quux (currency) {}
+// Message: Invalid JSDoc @param "currency" type "String"; prefer: "string".
 ````
 
 
