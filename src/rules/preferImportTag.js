@@ -182,8 +182,15 @@ export default iterateJsdoc(({
         return block === sourceCode.ast;
       }),
     ]);
+    const documentedScope = documentedNode && (
+      (sourceCode.getScope &&
+      /* c8 ignore next 3 */
+      sourceCode.getScope(documentedNode)) ||
+      // @ts-expect-error ESLint 8
+      context.getScope()
+    );
     // A JSDoc type is resolved from the position of its block
-    for (let scope = documentedNode ? sourceCode.getScope(documentedNode) : null; scope; scope = scope.upper) {
+    for (let scope = documentedScope; scope; scope = scope.upper) {
       scopes.add(scope);
     }
 
