@@ -48,9 +48,9 @@ describe('ESLint 7', () => {
     ruleName,
     expected,
   ] of Object.entries({
-    'no-undefined-types': 'The type \'Missing\' is undefined.',
-    'prefer-import-tag': 'Inline `import()` found; prefer `@import`',
-  })) {
+      'no-undefined-types': 'The type \'Missing\' is undefined.',
+      'prefer-import-tag': 'Inline `import()` found; prefer `@import`',
+    })) {
     it(`runs \`${ruleName}\``, () => {
       const messages = new Linter().verify(`
         /**
