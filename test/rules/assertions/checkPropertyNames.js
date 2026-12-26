@@ -3,6 +3,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @typedef {object} Options
+         * @property { string } cfg
+         * @property {number} cfg.id
+         */
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@property "cfg" with documented properties must not have type "string".',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'string',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          * @typedef {object} First
          * @prop {number} cfg
          * @typedef {object} Second

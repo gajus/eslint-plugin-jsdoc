@@ -34,9 +34,11 @@ A single options object has the following properties.
 <a name="check-property-names-options-disallowedroottypes"></a>
 ### <code>disallowedRootTypes</code>
 
-List exact, case-sensitive types to reject on a root with documented
-properties. For example, ["string"] rejects a string root with a child
-path but still allows string leaves. The default is an empty list.
+List types to reject on a top-level root with documented properties.
+Matching is case-sensitive and ignores surrounding whitespace inside
+the braces. For example, ["string"] rejects a string root cfg when
+cfg.name is documented. It allows string leaves and does not check
+cfg.sub even when cfg.sub.a is documented. The default is an empty list.
 
 <a name="user-content-check-property-names-options-enablefixer"></a>
 <a name="check-property-names-options-enablefixer"></a>
@@ -69,6 +71,14 @@ be removed even if it has a different type or description).
 The following patterns are considered problems:
 
 ````ts
+/**
+ * @typedef {object} Options
+ * @property { string } cfg
+ * @property {number} cfg.id
+ */
+// "jsdoc/check-property-names": ["error"|"warn", {"disallowedRootTypes":["string"]}]
+// Message: @property "cfg" with documented properties must not have type "string".
+
 /**
  * @typedef {object} First
  * @prop {number} cfg

@@ -185,9 +185,11 @@ Whether to avoid checks for missing `@param` definitions. Defaults to `false`. C
 <a name="check-param-names-options-disallowedroottypes"></a>
 ### <code>disallowedRootTypes</code>
 
-List exact, case-sensitive types to reject on a root with documented
-properties. For example, ["string"] rejects a string root with a child
-path but still allows string leaves. The default is an empty list. This check requires `checkDestructured` (on by default).
+List types to reject on a top-level root with documented properties.
+Matching is case-sensitive and ignores surrounding whitespace inside
+the braces. For example, ["string"] rejects a string root cfg when
+cfg.name is documented. It allows string leaves and does not check
+cfg.sub even when cfg.sub.a is documented. The default is an empty list. This check requires `checkDestructured` (on by default).
 
 <a name="user-content-check-param-names-options-duplicateparams"></a>
 <a name="check-param-names-options-duplicateparams"></a>
@@ -242,6 +244,14 @@ are present and can therefore be documented. Defaults to `false`.
 The following patterns are considered problems:
 
 ````ts
+/**
+ * @param { string } cfg
+ * @param {number} cfg.id
+ */
+function render (cfg) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"disallowedRootTypes":["string"]}]
+// Message: @param "cfg" with documented properties must not have type "string".
+
 /**
  * @param {boolean} cfg
  * @param {number} cfg.id

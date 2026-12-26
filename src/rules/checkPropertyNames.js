@@ -174,9 +174,11 @@ export default iterateJsdoc(({
         additionalProperties: false,
         properties: {
           disallowedRootTypes: {
-            description: `List exact, case-sensitive types to reject on a root with documented
-properties. For example, ["string"] rejects a string root with a child
-path but still allows string leaves. The default is an empty list.`,
+            description: `List types to reject on a top-level root with documented properties.
+Matching is case-sensitive and ignores surrounding whitespace inside
+the braces. For example, ["string"] rejects a string root cfg when
+cfg.name is documented. It allows string leaves and does not check
+cfg.sub even when cfg.sub.a is documented. The default is an empty list.`,
             items: {
               minLength: 1,
               type: 'string',

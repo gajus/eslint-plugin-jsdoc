@@ -17,7 +17,7 @@ export default function reportDisallowedRootTypes (
     type,
   } of tags) {
     if (!name.includes('.')) {
-      rootIndex = disallowedRootTypes.includes(type) ? idx : -1;
+      rootIndex = disallowedRootTypes.includes(type.trim()) ? idx : -1;
     } else if (rootIndex !== -1) {
       const rootTagIndex = rootIndex;
       // A new typedef starts a separate set of properties.
@@ -26,7 +26,7 @@ export default function reportDisallowedRootTypes (
       })) {
         const root = jsdoc.tags[rootTagIndex];
         report(
-          `@${root.tag} "${root.name}" with documented properties must not have type "${root.type}".`,
+          `@${root.tag} "${root.name}" with documented properties must not have type "${root.type.trim()}".`,
           null,
           root,
         );

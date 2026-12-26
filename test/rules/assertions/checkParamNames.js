@@ -8,6 +8,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param { string } cfg
+         * @param {number} cfg.id
+         */
+        function render (cfg) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@param "cfg" with documented properties must not have type "string".',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'string',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          * @param {boolean} cfg
          * @param {number} cfg.id
          * @param {number} stale.port
