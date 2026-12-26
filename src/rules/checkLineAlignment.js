@@ -3,6 +3,9 @@ import alignTransform, {
 } from '../alignTransform.js';
 import iterateJsdoc from '../iterateJsdoc.js';
 import {
+  releaseParsedBlock,
+} from '../sharedBlocks.js';
+import {
   transforms,
 } from 'comment-parser';
 
@@ -245,6 +248,8 @@ const checkAlignment = ({
       wrapIndent,
     }),
   );
+  // The transform changes the tags
+  releaseParsedBlock(jsdocNode);
   const transformedJsdoc = transform(jsdoc);
 
   const comment = '/*' +

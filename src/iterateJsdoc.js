@@ -1,5 +1,16 @@
 import * as jsdocUtils from './jsdocUtils.js';
 import {
+  getChildren,
+  getCommentByNode,
+  getCommentedNodes,
+  getCommentedTypes,
+  getJsdocBlocks,
+  getParsedBlock,
+  isSharedBlock,
+  releaseParsedBlock,
+  sharesBlocks,
+} from './sharedBlocks.js';
+import {
   commentHandler,
   getJSDocComment,
   getReducedASTNode,
@@ -649,17 +660,13 @@ const {
 
 const globalState = new Map();
 /**
- * @param {import('eslint').Rule.RuleContext} context
  * @param {{
- *   tagNamePreference?: import('./jsdocUtils.js').TagNamePreference,
- *   mode?: import('./jsdocUtils.js').ParserMode
- * }} cfg
+ *   context: import('eslint').Rule.RuleContext,
+ *   settings: Settings
+ * }} current Read when a method is called, as it may change (see `makeUtils`)
  * @returns {BasicUtils}
  */
-const getBasicUtils = (context, {
-  mode,
-  tagNamePreference,
-}) => {
+const makeBasicUtils = (current) => {
   const utils = /** @type {BasicUtils} */ ({});
 
   for (const method of [
@@ -684,7 +691,7 @@ const getBasicUtils = (context, {
 
   /** @type {ReportSettings} */
   utils.reportSettings = (message) => {
-    context.report({
+    current.context.report({
       loc: {
         end: {
           column: 1,
@@ -712,9 +719,9 @@ const getBasicUtils = (context, {
   }) => {
     const ret = jsdocUtils.getPreferredTagNameSimple(
       tagName,
-      /** @type {import('./jsdocUtils.js').ParserMode} */ (mode),
-      tagNamePreference,
-      context,
+      /** @type {import('./jsdocUtils.js').ParserMode} */ (current.settings.mode),
+      current.settings.tagNamePreference,
+      current.context,
     );
     const isObject = ret && typeof ret === 'object';
     if (ret === false || (isObject && !ret.replacement)) {
@@ -728,6 +735,18 @@ const getBasicUtils = (context, {
   };
 
   return utils;
+};
+
+/**
+ * @param {import('eslint').Rule.RuleContext} context
+ * @param {Settings} settings
+ * @returns {BasicUtils}
+ */
+const getBasicUtils = (context, settings) => {
+  return makeBasicUtils({
+    context,
+    settings,
+  });
 };
 
 /**
@@ -821,19 +840,6 @@ const skipBlocksWithoutRequiredTag = (handler) => {
 const nodeCommentsCache = new WeakMap();
 
 /**
- * The keys of a node whose type the parser gives no visitor keys for, as
- *   ESLint finds them (`getKeys` of `eslint-visitor-keys`)
- * @param {object} node
- * @returns {string[]}
- */
-const getFallbackKeys = (node) => {
-  return Object.keys(node).filter((key) => {
-    return key !== 'parent' && key !== 'leadingComments' &&
-      key !== 'trailingComments' && !key.startsWith('_');
-  });
-};
-
-/**
  * @param {import('eslint').SourceCode} sourceCode
  * @param {Settings} settings
  * @returns {[import('eslint').Rule.Node, import('estree').Comment|null][]}
@@ -855,16 +861,7 @@ const getNodeComments = (sourceCode, settings) => {
   if (!nodeComments) {
     /** @type {[import('eslint').Rule.Node, import('estree').Comment|null][]} */
     const list = [];
-    const {
-      visitorKeys,
-    } = sourceCode;
-    // As `getJSDocComment` recognizes a block (comments are in order)
-    const firstBlock = sourceCode.getAllComments().find((comment) => {
-      return comment.type === 'Block' && (/^\*\s/v).test(comment.value);
-    });
-    const firstBlockEnd = firstBlock ?
-      /** @type {[number, number]} */ (firstBlock.range)[1] :
-      Number.POSITIVE_INFINITY;
+    const commentByNode = getCommentByNode(sourceCode, settings);
 
     // A stack, not a recursion, so that a deep AST cannot overflow the call
     //   stack; the children are pushed last first, so that they come out in
@@ -879,32 +876,11 @@ const getNodeComments = (sourceCode, settings) => {
       const node = /** @type {import('eslint').Rule.Node} */ (stack.pop());
       if (node.type !== 'Program') {
         list.push([
-          node,
-          // A block documents a node (or an ancestor) after it, so a node
-          //   starting before the first block ends has none
-          /** @type {[number, number]} */ (node.range)[0] < firstBlockEnd ?
-            null :
-            /** @type {import('estree').Comment|null} */ (
-              getJSDocComment(sourceCode, node, settings)
-            ),
+          node, commentByNode.get(node) ?? null,
         ]);
       }
 
-      /** @type {import('eslint').Rule.Node[]} */
-      const children = [];
-      for (const visitorKey of visitorKeys[node.type] ?? getFallbackKeys(node)) {
-        const value = /** @type {Record<string, unknown>} */ (
-          /** @type {unknown} */ (node)
-        )[visitorKey];
-        for (const child of Array.isArray(value) ? value : [
-          value,
-        ]) {
-          if (child && typeof child.type === 'string') {
-            children.push(child);
-          }
-        }
-      }
-
+      const children = getChildren(sourceCode, node);
       for (let idx = children.length - 1; idx >= 0; idx--) {
         stack.push(children[idx]);
       }
@@ -918,36 +894,87 @@ const getNodeComments = (sourceCode, settings) => {
 };
 
 /**
- * @param {Node|null} node
- * @param {JsdocBlockWithInline} jsdoc
- * @param {import('eslint').AST.Token} jsdocNode
- * @param {Settings} settings
- * @param {Report} report
- * @param {import('eslint').Rule.RuleContext} context
- * @param {import('eslint').SourceCode} sc
- * @param {boolean|undefined} iteratingAll
+ * @param {import('estree').Comment} comment
  * @param {RuleConfig} ruleConfig
- * @param {string} indent
- * @returns {Utils}
+ * @returns {JsdocBlockWithInline}
  */
-const getUtils = (
-  node,
-  jsdoc,
-  jsdocNode,
-  settings,
-  report,
-  context,
-  sc,
-  iteratingAll,
-  ruleConfig,
-  indent,
-) => {
+const getBlock = (comment, ruleConfig) => {
+  return sharesBlocks(ruleConfig) ? getParsedBlock(comment) : parseComment(comment, '');
+};
+
+/**
+ * What the `Utils` of a block need.
+ * @typedef {{
+ *   context: import('eslint').Rule.RuleContext,
+ *   indent: string,
+ *   iteratingAll: boolean|undefined,
+ *   jsdoc: JsdocBlockWithInline,
+ *   jsdocNode: import('eslint').AST.Token,
+ *   node: Node|null,
+ *   report: Report,
+ *   ruleConfig: RuleConfig,
+ *   settings: Settings,
+ *   sourceCode: import('eslint').SourceCode
+ * }} UtilsState
+ */
+
+/**
+ * Makes the `Utils`, whose many functions take longer to make than most rules
+ *   take to check a block, so that they can serve one block after another.
+ * @returns {{
+ *   set: (state: UtilsState) => void,
+ *   utils: Utils
+ * }}
+ */
+const makeUtils = () => {
+  // Of the block being checked (see `set`)
+  /** @type {import('eslint').Rule.RuleContext} */
+  let context;
+  /** @type {string} */
+  let indent;
+  /** @type {boolean|undefined} */
+  let iteratingAll;
+  /** @type {JsdocBlockWithInline} */
+  let jsdoc;
+  /** @type {import('eslint').AST.Token} */
+  let jsdocNode;
+  /** @type {Node|null} */
+  let node;
+  /** @type {Report} */
+  let report;
+  /** @type {RuleConfig} */
+  let ruleConfig;
+  /** @type {Settings} */
+  let settings;
+  /** @type {import('eslint').SourceCode} */
+  let sourceCode;
+  /** @type {string} */
+  let newLineEnd;
+  /** @type {Settings['augmentsExtendsReplacesDocs']} */
+  let augmentsExtendsReplacesDocs;
+  /** @type {Settings['ignoreReplacesDocs']} */
+  let ignoreReplacesDocs;
+  /** @type {Settings['implementsReplacesDocs']} */
+  let implementsReplacesDocs;
+  /** @type {Settings['maxLines']} */
+  let maxLines;
+  /** @type {Settings['minLines']} */
+  let minLines;
+  /** @type {Settings['mode']} */
+  let mode;
+  /** @type {Settings['overrideReplacesDocs']} */
+  let overrideReplacesDocs;
+  /** @type {Settings['tagNamePreference']} */
+  let tagNamePreference;
+
+  const current = /** @type {{context: import('eslint').Rule.RuleContext, settings: Settings}} */ ({});
+
   // Found when needed: most rules never use them
   const getAncestors = () => {
     return /** @type {import('eslint').Rule.Node[]} */ (node ?
-      (sc.getAncestors ?
+      (sourceCode.getAncestors ?
         (
-          sc.getAncestors(node)
+          sourceCode.getAncestors(node)
         /* c8 ignore next 5 */
         ) :
         (
@@ -957,24 +984,7 @@ const getUtils = (
       []);
   };
 
-  /* c8 ignore next -- Fallback to deprecated method */
-  const {
-    // @ts-expect-error ESLint < 10
-    sourceCode = context.getSourceCode(),
-  } = context;
-
-  const utils = /** @type {Utils} */ (getBasicUtils(context, settings));
-
-  const {
-    augmentsExtendsReplacesDocs,
-    ignoreReplacesDocs,
-    implementsReplacesDocs,
-    maxLines,
-    minLines,
-    mode,
-    overrideReplacesDocs,
-    tagNamePreference,
-  } = settings;
+  const utils = /** @type {Utils} */ (makeBasicUtils(current));
 
   const functionTypes = [
     'ArrowFunctionExpression',
@@ -1024,7 +1034,7 @@ const getUtils = (
    *   string|null
    * >}
    */
-  const replacementByHandler = new WeakMap();
+  let replacementByHandler;
 
   /** @type {ReportJSDoc} */
   utils.reportJSDoc = (msg, tag, handler, specRewire, data, suggestions) => {
@@ -1488,8 +1498,6 @@ const getUtils = (
   };
 
   // `comment-parser` keeps the `\r` of a CRLF line break in `lineEnd`
-  const newLineEnd = jsdocUtils.usesCrlf(sourceCode) ? '\r' : '';
-  utils.newLineEnd = newLineEnd;
 
   // From last to first, as printed on a line
   const contentKeys = /** @type {const} */ ([
@@ -2181,7 +2189,12 @@ const getUtils = (
     });
 
     if (classJsdocNode) {
-      return parseComment(classJsdocNode, '');
+      return getBlock(
+        /** @type {import('estree').Comment} */ (
+          /** @type {unknown} */ (classJsdocNode)
+        ),
+        ruleConfig,
+      );
     }
 
     return null;
@@ -2240,8 +2253,52 @@ const getUtils = (
     };
   };
 
-  return utils;
+  /**
+   * @param {UtilsState} state
+   * @returns {void}
+   */
+  const set = (state) => {
+    ({
+      context,
+      indent,
+      iteratingAll,
+      jsdoc,
+      jsdocNode,
+      node,
+      report,
+      ruleConfig,
+      settings,
+      sourceCode,
+    } = state);
+    ({
+      augmentsExtendsReplacesDocs,
+      ignoreReplacesDocs,
+      implementsReplacesDocs,
+      maxLines,
+      minLines,
+      mode,
+      overrideReplacesDocs,
+      tagNamePreference,
+    } = settings);
+    current.context = context;
+    current.settings = settings;
+    newLineEnd = jsdocUtils.usesCrlf(sourceCode) ? '\r' : '';
+    utils.newLineEnd = newLineEnd;
+    replacementByHandler = new WeakMap();
+  };
+
+  return {
+    set,
+    utils,
+  };
 };
+
+/**
+ * The `Utils` not in use: more than one is made only when a rule lints code
+ *   itself while it runs (as `check-examples` does).
+ * @type {ReturnType<typeof makeUtils>[]}
+ */
+const freeUtils = [];
 
 /**
  * @typedef {{
@@ -2323,7 +2380,7 @@ const getSettings = (context) => {
       Boolean(context.settings.jsdoc?.skipInvokedExpressionsForCommentFinding),
 
     // `check-tag-names` and many returns/param rules
-    tagNamePreference: context.settings.jsdoc?.tagNamePreference ?? {},
+    tagNamePreference: context.settings.jsdoc?.tagNamePreference ?? jsdocUtils.noPreference,
 
     // `check-types` and `no-undefined-types`
     preferredTypes: context.settings.jsdoc?.preferredTypes ?? {},
@@ -2373,32 +2430,92 @@ const getSettings = (context) => {
 };
 
 /**
+ * The settings of each file, which the rules only read.
+ * @type {WeakMap<object, {contextSettings: object, settings: Settings}>}
+ */
+const settingsCache = new WeakMap();
+
+/**
+ * @param {import('eslint').Rule.RuleContext & JSDocSettings} context
+ * @param {RuleConfig} ruleConfig
+ * @returns {Settings|false}
+ */
+const getSharedSettings = (context, ruleConfig) => {
+  const {
+    settings: contextSettings,
+    sourceCode,
+  } = context;
+  if (!sourceCode || !sharesBlocks(ruleConfig)) {
+    return getSettings(context);
+  }
+
+  const cached = settingsCache.get(sourceCode);
+  if (cached?.contextSettings === contextSettings) {
+    jsdocUtils.setTagStructure(cached.settings.mode, cached.settings.structuredTags);
+    return cached.settings;
+  }
+
+  const settings = getSettings(context);
+  if (settings) {
+    settingsCache.set(sourceCode, {
+      contextSettings,
+      settings,
+    });
+  }
+
+  return settings;
+};
+
+/**
  * Create the report function
  * @callback MakeReport
  * @param {import('eslint').Rule.RuleContext} context
  * @param {import('estree').Node} commentNode
+ * @param {JsdocBlockWithInline} [jsdoc] The block as the rule has it
  * @returns {Report}
  */
 
 /** @type {MakeReport} */
-const makeReport = (context, commentNode) => {
+const makeReport = (context, commentNode, jsdoc) => {
+  /**
+   * The line of each tag before the first fix: a fixer runs when its tag is
+   *   reported, and may renumber the lines after it
+   * @type {Map<object, Integer>|undefined}
+   */
+  let lines;
+
   /** @type {Report} */
   const report = (
     message, fix = null, jsdocLoc = null, data = undefined, suggest = undefined,
   ) => {
     let loc;
 
+    if (fix || suggest) {
+      lines ??= new Map(jsdoc?.tags.map((tag) => {
+        return [
+          tag, tag.source[0].number,
+        ];
+      }));
+      releaseParsedBlock(commentNode);
+    }
+
     if (jsdocLoc) {
+      let {
+        line,
+      } = jsdocLoc;
       if (!('line' in jsdocLoc)) {
-        jsdocLoc.line = /** @type {import('comment-parser').Spec & {line?: Integer}} */ (
-          jsdocLoc
-        ).source[0].number;
+        line = lines?.get(jsdocLoc) ??
+        /** @type {import('comment-parser').Spec} */ (jsdocLoc).source[0].number;
+        if (!jsdoc || !isSharedBlock(commentNode, jsdoc)) {
+          // `setTag` uses it
+          jsdocLoc.line = line;
+        }
       }
 
       const lineNumber = /** @type {import('eslint').AST.SourceLocation} */ (
         commentNode.loc
       ).start.line +
-      /** @type {Integer} */ (jsdocLoc.line);
+      /** @type {Integer} */ (line);
 
       loc = {
         end: {
@@ -2486,6 +2603,7 @@ const makeReport = (context, commentNode) => {
  */
 
 /**
+ * Runs the rule on one block.
  * @param {{
  *   comment?: string,
  *   lastIndex?: Integer,
@@ -2496,42 +2614,20 @@ const makeReport = (context, commentNode) => {
  * @param {JsdocBlockWithInline} jsdoc
  * @param {RuleConfig} ruleConfig
  * @param {import('eslint').Rule.RuleContext} context
- * @param {import('@es-joy/jsdoccomment').Token} jsdocNode
+ * @param {unknown} jsdocNde
  * @param {Node|null} node
  * @param {Settings} settings
  * @param {import('eslint').SourceCode} sourceCode
  * @param {JsdocVisitor} iterator
  * @param {StateObject} state
- * @param {boolean} [iteratingAll]
+ * @param {Report} report
+ * @param {Utils} utils
  * @returns {void}
  */
-const iterate = (
-  info,
-  indent, jsdoc,
-  ruleConfig, context, jsdocNode, node, settings,
-  sourceCode, iterator, state, iteratingAll,
+const checkBlock = (
+  info, indent, jsdoc, ruleConfig, context, jsdocNde, node, settings,
+  sourceCode, iterator, state, report, utils,
 ) => {
-  const jsdocNde = /** @type {unknown} */ (jsdocNode);
-  const report = makeReport(
-    context,
-    /** @type {import('estree').Node} */
-    (jsdocNde),
-  );
-
-  const utils = getUtils(
-    node,
-    jsdoc,
-    /** @type {import('eslint').AST.Token} */
-    (jsdocNode),
-    settings,
-    report,
-    context,
-    sourceCode,
-    iteratingAll,
-    ruleConfig,
-    indent,
-  );
-
   if (
     !ruleConfig.checkInternal && settings.ignoreInternal &&
     utils.hasTag('internal')
@@ -2579,11 +2675,71 @@ const iterate = (
 };
 
 /**
+ * @param {{
+ *   comment?: string,
+ *   lastIndex?: Integer,
+ *   selector?: string,
+ *   isFunctionContext?: boolean,
+ * }} info
+ * @param {string} indent
+ * @param {JsdocBlockWithInline} jsdoc
+ * @param {RuleConfig} ruleConfig
+ * @param {import('eslint').Rule.RuleContext} context
+ * @param {import('@es-joy/jsdoccomment').Token} jsdocNode
+ * @param {Node|null} node
+ * @param {Settings} settings
+ * @param {import('eslint').SourceCode} sourceCode
+ * @param {JsdocVisitor} iterator
+ * @param {StateObject} state
+ * @param {boolean} [iteratingAll]
+ * @returns {void}
+ */
+const iterate = (
+  info,
+  indent, jsdoc,
+  ruleConfig, context, jsdocNode, node, settings,
+  sourceCode, iterator, state, iteratingAll,
+) => {
+  const jsdocNde = /** @type {unknown} */ (jsdocNode);
+  const report = makeReport(
+    context,
+    /** @type {import('estree').Node} */
+    (jsdocNde),
+    jsdoc,
+  );
+
+  const isSharing = sharesBlocks(ruleConfig);
+  const reused = (isSharing && freeUtils.pop()) || makeUtils();
+  try {
+    reused.set({
+      context,
+      indent,
+      iteratingAll,
+      jsdoc,
+      jsdocNode: /** @type {import('eslint').AST.Token} */ (jsdocNde),
+      node,
+      report,
+      ruleConfig,
+      settings,
+      sourceCode,
+    });
+    checkBlock(
+      info, indent, jsdoc, ruleConfig, context, jsdocNode, node, settings, sourceCode, iterator, state, report, reused.utils,
+    );
+  } finally {
+    if (isSharing) {
+      freeUtils.push(reused);
+    }
+  }
+};
+
+/**
  * @param {string[]} lines
  * @param {import('estree').Comment} jsdocNode
+ * @param {RuleConfig} ruleConfig
  * @returns {[indent: string, jsdoc: JsdocBlockWithInline]}
  */
-const getIndentAndJSDoc = function (lines, jsdocNode) {
+const getIndentAndJSDoc = function (lines, jsdocNode, ruleConfig) {
   const sourceLine = lines[
     /** @type {import('estree').SourceLocation} */
     (jsdocNode.loc).start.line - 1
@@ -2599,7 +2755,7 @@ const getIndentAndJSDoc = function (lines, jsdocNode) {
     (jsdocNode.loc).start.column,
   );
 
-  const jsdc = parseComment(jsdocNode, '');
+  const jsdc = getBlock(jsdocNode, ruleConfig);
 
   return [
     indnt, jsdc,
@@ -2690,6 +2846,48 @@ const matchesContext = (node, selector, sourceCode) => {
 };
 
 /**
+ * Whether the file has no JSDoc block, and the rule only checks blocks.
+ * @param {import('eslint').SourceCode} sourceCode
+ * @param {RuleConfig} ruleConfig
+ * @returns {boolean}
+ */
+const hasNothingToCheck = (sourceCode, ruleConfig) => {
+  return !ruleConfig.exit && !ruleConfig.nonComment &&
+    !getJsdocBlocks(sourceCode).length;
+};
+
+/**
+ * Whether a rule needs no listener for a file. The contexts of the user are
+ *   always given to ESLint, which reports an invalid selector.
+ * @param {import('eslint').Rule.RuleContext} context
+ * @param {Settings} settings
+ * @param {RuleConfig} ruleConfig
+ * @returns {boolean}
+ */
+const canSkipFile = ({
+  options,
+  sourceCode,
+}, settings, ruleConfig) => {
+  return Boolean(sourceCode) && !options[0]?.contexts && !settings.contexts &&
+    hasNothingToCheck(sourceCode, ruleConfig);
+};
+
+/**
+ * Removes the listeners for the types of nodes which have no block in the
+ *   file: they would do nothing.
+ * @param {import('eslint').Rule.RuleListener} listeners
+ * @param {Set<string>} commentedTypes
+ * @returns {void}
+ */
+const removeIdleListeners = (listeners, commentedTypes) => {
+  for (const selector of Object.keys(listeners)) {
+    if ((/^[A-Z]\w*$/v).test(selector) && !commentedTypes.has(selector)) {
+      Reflect.deleteProperty(listeners, selector);
+    }
+  }
+};
+
+/**
  * Create an eslint rule that iterates over all JSDocs, regardless of whether
  * they are attached to a function-like node.
  * @param {JsdocVisitor} iterator
@@ -2725,21 +2923,12 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
       lines,
     } = sourceCode;
 
-    const utils = getBasicUtils(context, /** @type {Settings} */ (settings));
     for (const jsdocNode of jsdocNodes) {
-      const jsdocNde = /** @type {unknown} */ (jsdocNode);
-      if (!(/^\/\*\*\s/v).test(sourceCode.getText(
-        /** @type {import('estree').Node} */
-        (jsdocNde),
-      ))) {
-        continue;
-      }
-
       const [
         indent,
         jsdoc,
       ] = getIndentAndJSDoc(
-        lines, jsdocNode,
+        lines, jsdocNode, ruleConfig,
       );
 
       if (additiveCommentContexts) {
@@ -2863,7 +3052,7 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
         context,
         settings: settngs,
         state,
-        utils,
+        utils: getBasicUtils(context, settngs),
       });
     }
   };
@@ -2882,8 +3071,8 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
         return {};
       }
 
-      settings = getSettings(context);
-      if (!settings) {
+      settings = getSharedSettings(context, ruleConfig);
+      if (!settings || hasNothingToCheck(sourceCode, ruleConfig)) {
         return {};
       }
 
@@ -2981,7 +3170,9 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
           for (const [
             node,
             commentNode,
-          ] of getNodeComments(sourceCode, /** @type {Settings} */ (settings))) {
+          ] of ruleConfig.nonComment ?
+              getNodeComments(sourceCode, /** @type {Settings} */ (settings)) :
+              getCommentedNodes(sourceCode, /** @type {Settings} */ (settings))) {
             visitNode(node, commentNode);
           }
         },
@@ -2995,10 +3186,7 @@ const iterateAllJsdocs = (iterator, ruleConfig, contexts, additiveCommentContext
             ], /** @type {StateObject} */ (state));
           }
 
-          const allComments = /** @type {import('estree').Comment[]} */ (
-            sourceCode.getAllComments()
-          );
-          const untrackedJSdoc = allComments.filter((node) => {
+          const untrackedJSdoc = getJsdocBlocks(sourceCode).filter((node) => {
             return !trackedJsdocs.has(node);
           });
 
@@ -3032,7 +3220,7 @@ const checkFile = (iterator, ruleConfig) => {
         // @ts-expect-error ESLint < 10
         sourceCode = context.getSourceCode(),
       } = context;
-      const settings = getSettings(context);
+      const settings = getSharedSettings(context, ruleConfig);
       if (!settings) {
         return {};
       }
@@ -3102,14 +3290,18 @@ export default function iterateJsdoc (iterator, ruleConfig) {
      *   a listener with parser callback function.
      */
     create (ctx) {
-      const context = ruleConfig.modifyContext ?
-        ruleConfig.modifyContext(ctx) :
-        ctx;
-
-      const settings = getSettings(context);
+      const settings = getSharedSettings(ctx, ruleConfig);
       if (!settings) {
         return {};
       }
+
+      if (canSkipFile(ctx, settings, ruleConfig)) {
+        return {};
+      }
+
+      const context = ruleConfig.modifyContext ?
+        ruleConfig.modifyContext(ctx) :
+        ctx;
 
       /**
        * @type {Context[]|undefined}
@@ -3165,10 +3357,12 @@ export default function iterateJsdoc (iterator, ruleConfig) {
 
       /** @type {Partial<StateObject>} */
       const state = {};
+      let commentByNode;
 
       /** @type {CheckJsdoc} */
       const checkJsdoc = (info, handler, node) => {
-        const jsdocNode = getJSDocComment(sourceCode, node, settings);
+        commentByNode ??= getCommentByNode(sourceCode, settings);
+        const jsdocNode = commentByNode.get(node);
         if (!jsdocNode) {
           return;
         }
@@ -3180,6 +3374,7 @@ export default function iterateJsdoc (iterator, ruleConfig) {
           lines,
           /** @type {import('estree').Comment} */
           (jsdocNode),
+          ruleConfig,
         );
 
         if (
@@ -3233,6 +3428,10 @@ export default function iterateJsdoc (iterator, ruleConfig) {
           }, null);
         }
       }
+
+      removeIdleListeners(
+        contextObject, getCommentedTypes(sourceCode, settings),
+      );
 
       if (typeof ruleConfig.exit === 'function') {
         contextObject['Program:exit'] = () => {

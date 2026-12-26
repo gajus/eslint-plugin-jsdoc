@@ -1,7 +1,8 @@
 import iterateJsdoc from '../iterateJsdoc.js';
-import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
-  parse as parseType,
+  parseReadOnlyType,
+} from '../jsdocUtils.js';
+import {
   traverse,
 } from '@es-joy/jsdoccomment';
 
@@ -18,16 +19,10 @@ export default iterateJsdoc(({
    */
   const checkType = (tag) => {
     const potentialType = tag.type;
-    let parsedType;
-    try {
-      parsedType = parseType(
-        /** @type {string} */ (potentialType),
-        'typescript',
-        {
-          computedPropertyParser,
-        },
-      );
-    } catch {
+    const parsedType = parseReadOnlyType(
+      /** @type {string} */ (potentialType), 'typescript', 'strict',
+    );
+    if (!parsedType) {
       return;
     }
 

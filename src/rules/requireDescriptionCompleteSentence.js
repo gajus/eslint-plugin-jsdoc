@@ -1,4 +1,7 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import {
+  releaseParsedBlock,
+} from '../sharedBlocks.js';
 import escapeStringRegexp from 'escape-string-regexp';
 
 const otherDescriptiveTags = new Set([
@@ -201,6 +204,7 @@ const validateDescription = (
      * @returns {void}
      */
     const report = (msg, fixer, tagObj) => {
+      releaseParsedBlock(jsdocNode);
       if ('line' in tagObj) {
         /**
          * @type {{

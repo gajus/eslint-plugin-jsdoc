@@ -1,17 +1,20 @@
 import getDefaultTagStructureForMode from './getDefaultTagStructureForMode.js';
 import {
+  getParsedBlock,
+} from './sharedBlocks.js';
+import {
   closureTags,
   jsdocTags,
   typeScriptTags,
 } from './tagNames.js';
 import computedPropertyParser from './utils/computedPropertyParser.js';
+import getCached from './utils/getCached.js';
 import WarnSettings from './WarnSettings.js';
 import {
   generate,
 } from '@es-joy/escodegen';
 import {
   parse,
-  parseComment,
   stringify,
   tryParse,
 } from '@es-joy/jsdoccomment';
@@ -60,6 +63,50 @@ const parseTypeIfValid = (type, mode) => {
     failed.add(type);
     return null;
   }
+};
+
+/**
+ * The types parsed for reading only, for each way of parsing (`null` if it
+ *   does not parse): the rules, and many tags, have the same few types.
+ * @type {Map<string, Map<string, import('jsdoc-type-pratt-parser').RootResult|null>>}
+ */
+const readOnlyTypes = new Map();
+
+/**
+ * Parses a type which is not to be changed, as it is shared: use
+ *   `parseTypeIfValid` for one to change.
+ * @param {string} type
+ * @param {ParserMode} mode
+ * @param {"strict"|"classContext"|"try"} kind
+ * @returns {import('jsdoc-type-pratt-parser').RootResult|null}
+ */
+const parseReadOnlyType = (type, mode, kind) => {
+  const key = `${kind} ${mode}`;
+  let types = readOnlyTypes.get(key);
+  if (!types) {
+    types = new Map();
+    readOnlyTypes.set(key, types);
+  }
+
+  return getCached(types, type, () => {
+    const options = kind === 'classContext' ? {
+      classContext: true,
+      computedPropertyParser,
+    } : {
+      computedPropertyParser,
+    };
+    try {
+      if (mode === 'permissive') {
+        return tryParse(type, undefined, options);
+      }
+
+      return kind === 'try' ? tryParse(type, [
+        mode,
+      ], options) : parse(type, mode, options);
+    } catch {
+      return null;
+    }
+  });
 };
 
 /**
@@ -717,7 +764,7 @@ const getTagDescription = (tg, returnArray) => {
  *   replacement?: string|undefined;
  * }}
  */
-const getPreferredTagNameSimple = (
+const findPreferredTagName = (
   name,
   mode,
   tagPreference = {},
@@ -778,6 +825,50 @@ const getPreferredTagNameSimple = (
   return name;
 };
 
+/** @type {TagNamePreference} */
+const noPreference = {};
+const knownModes = new Set([
+  'closure', 'jsdoc', 'permissive', 'typescript',
+]);
+
+/**
+ * The preferred names found, for each `tagNamePreference` setting and mode.
+ * @type {WeakMap<object, Map<string, Map<string, any>>>}
+ */
+const preferredTagNames = new WeakMap();
+
+/** @type {typeof findPreferredTagName} */
+const getPreferredTagNameSimple = (name, mode, tagNamePreference, context) => {
+  const tagPreference = tagNamePreference ?? noPreference;
+  // An unknown mode is reported each time
+  if (!mode || !knownModes.has(mode)) {
+    return findPreferredTagName(name, mode, tagPreference, context);
+  }
+
+  let byMode = preferredTagNames.get(tagPreference);
+  if (!byMode) {
+    byMode = new Map();
+    preferredTagNames.set(tagPreference, byMode);
+  }
+
+  let byName = byMode.get(mode);
+  if (!byName) {
+    byName = new Map();
+    byMode.set(mode, byName);
+  }
+
+  let preferred = byName.get(name);
+  if (preferred === undefined) {
+    preferred = findPreferredTagName(name, mode, tagPreference, context);
+    byName.set(name, preferred);
+  }
+
+  return preferred;
+};
+
+/** @type {WeakMap<object, Set<string>>} */
+const validTagNamesCache = new WeakMap();
+
 /**
  * @param {import('eslint').Rule.RuleContext} context
  * @param {ParserMode|undefined} mode
@@ -793,11 +884,13 @@ const isValidTag = (
 ) => {
   const tagNames = getTagNamesForMode(mode, context);
 
-  const validTagNames = Object.keys(tagNames).concat(Object.values(tagNames).flat());
-  const additionalTags = definedTags;
-  const allTags = validTagNames.concat(additionalTags);
+  let validTagNames = validTagNamesCache.get(tagNames);
+  if (!validTagNames) {
+    validTagNames = new Set(Object.keys(tagNames).concat(Object.values(tagNames).flat()));
+    validTagNamesCache.set(tagNames, validTagNames);
+  }
 
-  return allTags.includes(name);
+  return validTagNames.has(name) || definedTags.includes(name);
 };
 
 /**
@@ -966,12 +1059,13 @@ const getInlineTags = (jsdoc) => {
         }
       }
 
-      inlineTag.line = line;
-
-      return inlineTag;
+      return {
+        ...inlineTag,
+        line,
+      };
     }),
     ...jsdoc.tags.flatMap((tag) => {
-      for (const inlineTag of tag.inlineTags) {
+      return tag.inlineTags.map((inlineTag) => {
         /** @type {import('./iterateJsdoc.js').Integer} */
         let line = 0;
         for (const {
@@ -986,18 +1080,11 @@ const getInlineTags = (jsdoc) => {
           }
         }
 
-        inlineTag.line = line;
-      }
-
-      return (
-        /**
-         * @type {import('comment-parser').Spec & {
-         *   inlineTags: import('@es-joy/jsdoccomment').JsdocInlineTagNoType[]
-         * }}
-         */ (
-          tag
-        ).inlineTags
-      );
+        return {
+          ...inlineTag,
+          line,
+        };
+      });
     }),
   ];
 };
@@ -1053,20 +1140,12 @@ const mayBeUndefinedTypeTag = (tag, mode) => {
     return true;
   }
 
-  let parsedTypes;
-  try {
-    parsedTypes = tryParse(
-      tagType,
-      mode === 'permissive' ? undefined : [
-        mode,
-      ],
-      {
-        computedPropertyParser,
-      },
-    );
-  } catch {
-    // Ignore
+  // Only a union needs a look inside
+  if (!tagType.includes('|')) {
+    return false;
   }
+
+  const parsedTypes = parseReadOnlyType(tagType, mode, 'try');
 
   if (
     // We do not traverse deeply as it could be, e.g., `Promise<void>`
@@ -1236,33 +1315,30 @@ const isNameOrNamepathDefiningTag = (tag, tagMap = tagStructure) => {
 };
 
 /**
- * The parsed JSDoc blocks of each file (and fix pass), keyed by its
- * `SourceCode` object. Rules such as `no-undefined-types` and
- * `require-returns-check` ask for all blocks of the file once per JSDoc
- * block they check, so without this, every comment of the file was parsed
- * again for each block (quadratic time on larger files).
- * @type {WeakMap<import('eslint').SourceCode, import('@es-joy/jsdoccomment').JsdocBlockWithInline[]>}
+ * The JSDoc comments of each file (and fix pass), keyed by its `SourceCode`
+ *   object, as rules such as `no-undefined-types` ask for all blocks of the
+ *   file once per JSDoc block they check.
+ * @type {WeakMap<import('eslint').SourceCode, import('estree').Comment[]>}
  */
-const jsdocCommentBlocksCache = new WeakMap();
+const jsdocCommentsCache = new WeakMap();
 
 /**
  * @param {import('eslint').SourceCode} sourceCode
- * @returns {import('@es-joy/jsdoccomment').JsdocBlockWithInline[]}
+ * @returns {import('@es-joy/jsdoccomment').JsdocBlockWithInline[]} Not to be
+ *   changed, as the rules share them
  */
 const getJSDocCommentBlocks = (sourceCode) => {
-  let blocks = jsdocCommentBlocksCache.get(sourceCode);
-  if (!blocks) {
-    blocks = sourceCode.getAllComments()
-      .filter((comment) => {
-        return (/^\*[^*]/v).test(comment.value);
-      })
-      .map((commentNode) => {
-        return parseComment(commentNode, '');
-      });
-    jsdocCommentBlocksCache.set(sourceCode, blocks);
+  let comments = jsdocCommentsCache.get(sourceCode);
+  if (!comments) {
+    comments = sourceCode.getAllComments().filter((comment) => {
+      return (/^\*[^*]/v).test(comment.value);
+    });
+    jsdocCommentsCache.set(sourceCode, comments);
   }
 
-  return blocks;
+  return comments.map((comment) => {
+    return getParsedBlock(comment);
+  });
 };
 
 /**
@@ -1282,18 +1358,40 @@ const isDocumentNamepathDefiningTag = (tag) => {
 };
 
 /**
+ * @type {WeakMap<object, Map<import('./getDefaultTagStructureForMode.js').TagStructure, import('comment-parser').Spec[]>>}
+ */
+const documentTagsCache = new WeakMap();
+
+/**
  * @param {import('eslint').SourceCode} sourceCode
  * @returns {import('comment-parser').Spec[]}
  */
 const getDocumentNamepathDefiningTags = (sourceCode) => {
-  return getJSDocCommentBlocks(sourceCode)
-    .flatMap((doc) => {
-      return doc.tags.filter(({
-        tag,
-      }) => {
-        return isDocumentNamepathDefiningTag(tag);
+  let byStructure = documentTagsCache.get(sourceCode);
+  if (!byStructure) {
+    byStructure = new Map();
+    documentTagsCache.set(sourceCode, byStructure);
+  }
+
+  let tags = byStructure.get(tagStructure);
+  if (!tags) {
+    // Copies, as a fixer may change the block later
+    tags = getJSDocCommentBlocks(sourceCode)
+      .flatMap((doc) => {
+        return doc.tags.filter(({
+          tag,
+        }) => {
+          return isDocumentNamepathDefiningTag(tag);
+        }).map((tag) => {
+          return {
+            ...tag,
+          };
+        });
       });
-    });
+    byStructure.set(tagStructure, tags);
+  }
+
+  return tags;
 };
 
 /**
@@ -2593,8 +2691,10 @@ export {
   isSetter,
   isValidTag,
   mayBeUndefinedTypeTag,
+  noPreference,
   overrideTagStructure,
   parseClosureTemplateTag,
+  parseReadOnlyType,
   parseTypeIfValid,
   pathDoesNotBeginWith,
   rewireByParsedType,
