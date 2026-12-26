@@ -498,6 +498,108 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * @def
          * @xyz
          * @abc
+         * @ghi
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Tag groups do not have the expected whitespace',
+        },
+        {
+          line: 4,
+          message: 'Tag groups do not have the expected whitespace',
+        },
+        {
+          line: 5,
+          message: 'Tag groups do not have the expected whitespace',
+        },
+      ],
+      options: [
+        {
+          tagSequence: [
+            {
+              tags: [
+                'def',
+              ],
+            },
+            {
+              tags: [
+                'xyz',
+              ],
+            },
+            {
+              tags: [
+                'abc',
+              ],
+            },
+            {
+              tags: [
+                'ghi',
+              ],
+            },
+          ],
+        },
+      ],
+      output: `
+        /**
+         * @def
+         *
+         * @xyz
+         * @abc
+         * @ghi
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @def
+         *
+         * @xyz
+         *
+         * @abc
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Intra-group tags have unexpected whitespace',
+        },
+        {
+          line: 5,
+          message: 'Intra-group tags have unexpected whitespace',
+        },
+      ],
+      options: [
+        {
+          tagSequence: [
+            {
+              tags: [
+                'def', 'xyz', 'abc',
+              ],
+            },
+          ],
+        },
+      ],
+      output: `
+        /**
+         * @def
+         * @xyz
+         * @abc
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @def
+         * @xyz
+         * @abc
          */
         function quux () {}
       `,
