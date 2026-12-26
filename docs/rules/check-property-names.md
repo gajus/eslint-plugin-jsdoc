@@ -4,6 +4,7 @@
 
 * [Fixer](#user-content-check-property-names-fixer)
 * [Options](#user-content-check-property-names-options)
+    * [`disallowedRootTypes`](#user-content-check-property-names-options-disallowedroottypes)
     * [`enableFixer`](#user-content-check-property-names-options-enablefixer)
 * [Context and settings](#user-content-check-property-names-context-and-settings)
 * [Failing examples](#user-content-check-property-names-failing-examples)
@@ -29,6 +30,14 @@ be removed even if it has a different type or description).
 
 A single options object has the following properties.
 
+<a name="user-content-check-property-names-options-disallowedroottypes"></a>
+<a name="check-property-names-options-disallowedroottypes"></a>
+### <code>disallowedRootTypes</code>
+
+List exact, case-sensitive types to reject on a root with documented
+properties. For example, ["string"] rejects a string root with a child
+path but still allows string leaves. The default is an empty list.
+
 <a name="user-content-check-property-names-options-enablefixer"></a>
 <a name="check-property-names-options-enablefixer"></a>
 ### <code>enableFixer</code>
@@ -48,7 +57,7 @@ be removed even if it has a different type or description).
 |||
 |---|---|
 |Context|Everywhere|
-|Options|`enableFixer`|
+|Options|`disallowedRootTypes`, `enableFixer`|
 |Tags|`property`|
 |Aliases|`prop`|
 |Recommended|true|
@@ -60,6 +69,43 @@ be removed even if it has a different type or description).
 The following patterns are considered problems:
 
 ````ts
+/**
+ * @typedef {object} First
+ * @prop {number} cfg
+ * @typedef {object} Second
+ * @prop {string} cfg.name
+ */
+// Settings: {"jsdoc":{"tagNamePreference":{"property":"prop","typedef":{"message":"No typedefs"}}}}
+// "jsdoc/check-property-names": ["error"|"warn", {"disallowedRootTypes":["number"]}]
+// Message: No typedefs
+
+/**
+ * @typedef {object} Options
+ * @property {number} cfg
+ * @property {string} cfg.name
+ */
+// Settings: {"jsdoc":{"tagNamePreference":{"typedef":false}}}
+// "jsdoc/check-property-names": ["error"|"warn", {"disallowedRootTypes":["number"]}]
+// Message: Unexpected tag `@typedef`
+
+/**
+ * @typedef {object} Options
+ * @property {boolean} cfg
+ * @see related
+ * @property {string} cfg.name
+ * @property {boolean} cfg.ok
+ */
+// "jsdoc/check-property-names": ["error"|"warn", {"disallowedRootTypes":["boolean","string"]}]
+// Message: @property "cfg" with documented properties must not have type "boolean".
+
+/**
+ * @typedef {object} Options
+ * @property {MyType} cfg
+ * @property {string} cfg[].name
+ */
+// "jsdoc/check-property-names": ["error"|"warn", {"disallowedRootTypes":["MyType"]}]
+// Message: @property "cfg" with documented properties must not have type "MyType".
+
 /**
  * @typedef (SomeType) SomeTypedef
  * @property Foo.Bar
@@ -214,6 +260,35 @@ function quux ({foo, bar}, baz) {
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @typedef {object} First
+ * @property {boolean} cfg
+ * @typedef {object} Second
+ * @property {string} cfg.name
+ */
+// "jsdoc/check-property-names": ["error"|"warn", {"disallowedRootTypes":["boolean"]}]
+
+/**
+ * @typedef {object} Options
+ * @property {boolean} cfg
+ * @property {string} cfg.name
+ */
+
+/**
+ * @typedef {object} Options
+ * @property {string} title
+ * @property {object} cfg
+ * @property {string} cfg.name
+ */
+// "jsdoc/check-property-names": ["error"|"warn", {"disallowedRootTypes":["string"]}]
+
+/**
+ * @typedef {object} Options
+ * @property {Array<string>} cfg
+ * @property {number} cfg.length
+ */
+// "jsdoc/check-property-names": ["error"|"warn", {"disallowedRootTypes":["string"]}]
+
 /**
  *
  */

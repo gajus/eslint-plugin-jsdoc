@@ -7,6 +7,76 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        /**
+         * @param {boolean} cfg
+         * @param {number} cfg.id
+         * @param {number} stale.port
+         */
+        function render (cfg) {}
+      `,
+      errors: [
+        {
+          line: 5,
+          message: '@param path declaration ("stale.port") root node name ("stale") does not match previous real parameter name ("cfg").',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'boolean',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {boolean} cfg
+         * @see related
+         * @param {string} cfg.name
+         * @param {boolean} cfg.ok
+         */
+        function render (cfg) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@param "cfg" with documented properties must not have type "boolean".',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'boolean',
+            'string',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {MyType} cfg
+         * @param {string} cfg[].name
+         */
+        function render (cfg) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@param "cfg" with documented properties must not have type "MyType".',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'MyType',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
         export abstract class Repository<T> {
           /**
            * Finds an entity.
@@ -2214,6 +2284,65 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @param {boolean} cfg
+         * @param {string} cfg.name
+         */
+        function render (cfg) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {string} title
+         * @param {object} cfg
+         * @param {string} cfg.name
+         */
+        function render (title, cfg) {}
+      `,
+      options: [
+        {
+          disallowedRootTypes: [
+            'string',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {Array<string>} cfg
+         * @param {number} cfg.length
+         */
+        function render (cfg) {}
+      `,
+      options: [
+        {
+          disallowedRootTypes: [
+            'string',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {string} cfg
+         * @param {number} cfg.length
+         */
+        function render (cfg) {}
+      `,
+      options: [
+        {
+          checkDestructured: false,
+          disallowedRootTypes: [
+            'string',
+          ],
+        },
+      ],
+    },
     {
       code: `
         /**

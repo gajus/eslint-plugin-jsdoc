@@ -2,6 +2,119 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        /**
+         * @typedef {object} First
+         * @prop {number} cfg
+         * @typedef {object} Second
+         * @prop {string} cfg.name
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'No typedefs',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'number',
+          ],
+        },
+      ],
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            property: 'prop',
+            typedef: {
+              message: 'No typedefs',
+            },
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @typedef {object} Options
+         * @property {number} cfg
+         * @property {string} cfg.name
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Unexpected tag `@typedef`',
+        },
+        {
+          line: 4,
+          message: '@property "cfg" with documented properties must not have type "number".',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'number',
+          ],
+        },
+      ],
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            typedef: false,
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @typedef {object} Options
+         * @property {boolean} cfg
+         * @see related
+         * @property {string} cfg.name
+         * @property {boolean} cfg.ok
+         */
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@property "cfg" with documented properties must not have type "boolean".',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'boolean',
+            'string',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @typedef {object} Options
+         * @property {MyType} cfg
+         * @property {string} cfg[].name
+         */
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@property "cfg" with documented properties must not have type "MyType".',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'MyType',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
           /**
            * @typedef (SomeType) SomeTypedef
            * @property Foo.Bar
@@ -370,6 +483,65 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @typedef {object} First
+         * @property {boolean} cfg
+         * @typedef {object} Second
+         * @property {string} cfg.name
+         */
+      `,
+      options: [
+        {
+          disallowedRootTypes: [
+            'boolean',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @typedef {object} Options
+         * @property {boolean} cfg
+         * @property {string} cfg.name
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @typedef {object} Options
+         * @property {string} title
+         * @property {object} cfg
+         * @property {string} cfg.name
+         */
+      `,
+      options: [
+        {
+          disallowedRootTypes: [
+            'string',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @typedef {object} Options
+         * @property {Array<string>} cfg
+         * @property {number} cfg.length
+         */
+      `,
+      options: [
+        {
+          disallowedRootTypes: [
+            'string',
+          ],
+        },
+      ],
+    },
     {
       code: `
           /**
