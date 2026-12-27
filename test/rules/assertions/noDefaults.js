@@ -200,6 +200,73 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @default {
+           *   retries: 3
+           * }
+           */
+          function request () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Default values are not permitted on @default.',
+        },
+      ],
+      output: `
+          /**
+           * @default
+           */
+          function request () {}
+      `,
+    },
+    {
+      code: `
+          /**
+           * @defaultvalue
+           *   3
+           *
+           * @returns {number} The retry count.
+           */
+          function retries () { return 3; }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Default values are not permitted on @defaultvalue.',
+        },
+      ],
+      output: `
+          /**
+           * @defaultvalue
+           *
+           * @returns {number} The retry count.
+           */
+          function retries () { return 3; }
+      `,
+    },
+    {
+      code: `
+          /**
+           * @default
+           *   true */
+          function enabled () { return true; }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Default values are not permitted on @default.',
+        },
+      ],
+      output: `
+          /**
+           * @default
+           */
+          function enabled () { return true; }
+      `,
+    },
+    {
+      code: `
+          /**
            * @default {}
            */
           const a = {};
@@ -413,6 +480,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
           noOptionalParamNames: true,
         },
       ],
+    },
+    {
+      code: `
+          /**
+           * @defaultvalue
+           *
+           * @returns {number} The retry count.
+           */
+          function retries () { return 3; }
+      `,
     },
     {
       code: `

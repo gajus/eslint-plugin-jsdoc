@@ -148,6 +148,29 @@ function quux (foo) {
 // Message: Defaults are not permitted on @param.
 
 /**
+ * @default {
+ *   retries: 3
+ * }
+ */
+function request () {}
+// Message: Default values are not permitted on @default.
+
+/**
+ * @defaultvalue
+ *   3
+ *
+ * @returns {number} The retry count.
+ */
+function retries () { return 3; }
+// Message: Default values are not permitted on @defaultvalue.
+
+/**
+ * @default
+ *   true */
+function enabled () { return true; }
+// Message: Default values are not permitted on @default.
+
+/**
  * @default {}
  */
 const a = {};
@@ -239,6 +262,13 @@ function quux (foo) {
 
 }
 // "jsdoc/no-defaults": ["error"|"warn", {"noOptionalParamNames":true}]
+
+/**
+ * @defaultvalue
+ *
+ * @returns {number} The retry count.
+ */
+function retries () { return 3; }
 
 /**
  * @default
