@@ -689,6 +689,17 @@ let x;
 let x;
 // "jsdoc/type-formatting": ["error"|"warn", {"objectFieldSeparator":"comma"}]
 // Message: Inconsistent comma separator usage
+
+/** @param {{a: string, b: number}} cfg */\r
+function quux (cfg) {}
+// "jsdoc/type-formatting": ["error"|"warn", {"objectFieldIndent":"  ","objectFieldSeparator":"linebreak"}]
+// Message: Inconsistent linebreak separator usage
+
+/**\r
+ * @param {Array<string>}\r
+ *   foo The foo */\r
+function quux (foo) {}
+// Message: Array bracket style should be square
 ````
 
 
