@@ -10,6 +10,7 @@ import {
   releaseParsedBlock,
   sharesBlocks,
 } from './sharedBlocks.js';
+import getFileKey from './utils/getFileKey.js';
 import {
   commentHandler,
   getJSDocComment,
@@ -641,6 +642,7 @@ const hasTagInFence = (source) => {
  *   hasNonCommentBeforeTag: {
  *     [key: string]: boolean|number
  *   },
+ *   fileTypes?: import('./rules/noUndefinedTypes.js').FileTypes,
  *   foundTypedefValues: string[]
  * }} StateObject
  */
@@ -845,10 +847,10 @@ const nodeCommentsCache = new WeakMap();
  * @returns {[import('eslint').Rule.Node, import('estree').Comment|null][]}
  */
 const getNodeComments = (sourceCode, settings) => {
-  let byMinLines = nodeCommentsCache.get(sourceCode);
+  let byMinLines = nodeCommentsCache.get(getFileKey(sourceCode));
   if (!byMinLines) {
     byMinLines = new Map();
-    nodeCommentsCache.set(sourceCode, byMinLines);
+    nodeCommentsCache.set(getFileKey(sourceCode), byMinLines);
   }
 
   let byMaxLines = byMinLines.get(settings.minLines);
@@ -2449,7 +2451,7 @@ const getSharedSettings = (context, ruleConfig) => {
     return getSettings(context);
   }
 
-  const cached = settingsCache.get(sourceCode);
+  const cached = settingsCache.get(getFileKey(sourceCode));
   if (cached?.contextSettings === contextSettings) {
     jsdocUtils.setTagStructure(cached.settings.mode, cached.settings.structuredTags);
     return cached.settings;
@@ -2457,7 +2459,7 @@ const getSharedSettings = (context, ruleConfig) => {
 
   const settings = getSettings(context);
   if (settings) {
-    settingsCache.set(sourceCode, {
+    settingsCache.set(getFileKey(sourceCode), {
       contextSettings,
       settings,
     });

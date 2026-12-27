@@ -9,6 +9,7 @@ import {
 } from './tagNames.js';
 import computedPropertyParser from './utils/computedPropertyParser.js';
 import getCached from './utils/getCached.js';
+import getFileKey from './utils/getFileKey.js';
 import WarnSettings from './WarnSettings.js';
 import {
   generate,
@@ -1315,10 +1316,9 @@ const isNameOrNamepathDefiningTag = (tag, tagMap = tagStructure) => {
 };
 
 /**
- * The JSDoc comments of each file (and fix pass), keyed by its `SourceCode`
- *   object, as rules such as `no-undefined-types` ask for all blocks of the
+ * The JSDoc comments of each file (and fix pass), as rules such as `no-undefined-types` ask for all blocks of the
  *   file once per JSDoc block they check.
- * @type {WeakMap<import('eslint').SourceCode, import('estree').Comment[]>}
+ * @type {WeakMap<object, import('estree').Comment[]>}
  */
 const jsdocCommentsCache = new WeakMap();
 
@@ -1328,12 +1328,12 @@ const jsdocCommentsCache = new WeakMap();
  *   changed, as the rules share them
  */
 const getJSDocCommentBlocks = (sourceCode) => {
-  let comments = jsdocCommentsCache.get(sourceCode);
+  let comments = jsdocCommentsCache.get(getFileKey(sourceCode));
   if (!comments) {
     comments = sourceCode.getAllComments().filter((comment) => {
       return (/^\*[^*]/v).test(comment.value);
     });
-    jsdocCommentsCache.set(sourceCode, comments);
+    jsdocCommentsCache.set(getFileKey(sourceCode), comments);
   }
 
   return comments.map((comment) => {
@@ -1367,10 +1367,10 @@ const documentTagsCache = new WeakMap();
  * @returns {import('comment-parser').Spec[]}
  */
 const getDocumentNamepathDefiningTags = (sourceCode) => {
-  let byStructure = documentTagsCache.get(sourceCode);
+  let byStructure = documentTagsCache.get(getFileKey(sourceCode));
   if (!byStructure) {
     byStructure = new Map();
-    documentTagsCache.set(sourceCode, byStructure);
+    documentTagsCache.set(getFileKey(sourceCode), byStructure);
   }
 
   let tags = byStructure.get(tagStructure);
@@ -2124,14 +2124,14 @@ const getTagsByType = (context, mode, tags) => {
 const crlfByFile = new WeakMap();
 
 /**
- * @param {import('eslint').SourceCode|{text: string}} sourceCode
+ * @param {{ast?: object, text: string}} sourceCode
  * @returns {boolean}
  */
 const usesCrlf = (sourceCode) => {
-  let crlf = crlfByFile.get(sourceCode);
+  let crlf = crlfByFile.get(getFileKey(sourceCode));
   if (crlf === undefined) {
     crlf = sourceCode.text.includes('\r\n');
-    crlfByFile.set(sourceCode, crlf);
+    crlfByFile.set(getFileKey(sourceCode), crlf);
   }
 
   return crlf;
