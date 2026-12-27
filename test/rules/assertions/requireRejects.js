@@ -462,6 +462,27 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * Waits, and then fails.
+         */
+        function quux () {
+          return new Promise(function (this: void, resolve, reject) {
+            setTimeout(() => reject(new Error('abc')), 1000);
+          });
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
   ],
   valid: [
     {
@@ -758,6 +779,21 @@ export default /** @type {import('../index.js').TestCases} */ ({
           });
         }
       `,
+    },
+    {
+      code: `
+        /**
+         * The \`this\` parameter is not an argument, so \`resolve\` is still the first.
+         */
+        function quux () {
+          return new Promise(function (this: void, resolve, reject) {
+            setTimeout(() => resolve(), 1000);
+          });
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
     },
   ],
 });

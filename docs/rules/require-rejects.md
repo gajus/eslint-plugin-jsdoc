@@ -316,6 +316,16 @@ const quux = (emitter) => new Promise((res, rej) => {
   });
 });
 // Message: Promise-rejecting function requires `@rejects` tag
+
+/**
+ * Waits, and then fails.
+ */
+function quux () {
+  return new Promise(function (this: void, resolve, reject) {
+    setTimeout(() => reject(new Error('abc')), 1000);
+  });
+}
+// Message: Promise-rejecting function requires `@rejects` tag
 ````
 
 
@@ -537,6 +547,15 @@ function quux () {
         reject(new Error('abc'));
       });
     }, resolve);
+  });
+}
+
+/**
+ * The `this` parameter is not an argument, so `resolve` is still the first.
+ */
+function quux () {
+  return new Promise(function (this: void, resolve, reject) {
+    setTimeout(() => resolve(), 1000);
   });
 }
 ````
