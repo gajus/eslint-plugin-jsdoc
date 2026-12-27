@@ -89,6 +89,10 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./src/index.cjs"
+      },
       "types": "./dist/index.d.ts",
       "default": "./src/index.js"
     },
@@ -148,7 +152,7 @@
     "tsc": "tsc",
     "tsc:ts7": "npx -y -p typescript@^7 -c \"tsc\"",
     "tsc-build": "tsc -p tsconfig-prod.json",
-    "build": "rimraf ./dist && mkdir dist && pnpm tsc-build && cp src/rules.d.ts dist/rules.d.ts",
+    "build": "rimraf ./dist && mkdir dist && pnpm tsc-build && cp src/rules.d.ts src/index.d.cts dist/",
     "attw": "attw --profile esm-only --pack .",
     "check-docs": "node ./src/bin/generateDocs.js --check",
     "create-docs": "pnpm run create-options && node ./src/bin/generateDocs.js && pnpm ruleTypes",
