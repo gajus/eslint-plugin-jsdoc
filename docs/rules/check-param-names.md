@@ -189,7 +189,11 @@ List types to reject on a top-level root with documented properties.
 Matching is case-sensitive and ignores surrounding whitespace inside
 the braces. For example, ["string"] rejects a string root cfg when
 cfg.name is documented. It allows string leaves and does not check
-cfg.sub even when cfg.sub.a is documented. The default is an empty list. This check requires `checkDestructured` (on by default).
+cfg.sub even when cfg.sub.a is documented. The rule alone defaults to an empty list.
+JavaScript presets (including `typescript-flavor`) reject `string`,
+`boolean` and `number`. TypeScript and TSDoc presets leave this list empty.
+Set `disallowedRootTypes` to `[]` to keep only the other checks.
+This check requires `checkDestructured` (on by default).
 
 <a name="user-content-check-param-names-options-duplicateparams"></a>
 <a name="check-param-names-options-duplicateparams"></a>

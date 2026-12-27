@@ -178,7 +178,10 @@ export default iterateJsdoc(({
 Matching is case-sensitive and ignores surrounding whitespace inside
 the braces. For example, ["string"] rejects a string root cfg when
 cfg.name is documented. It allows string leaves and does not check
-cfg.sub even when cfg.sub.a is documented. The default is an empty list.`,
+cfg.sub even when cfg.sub.a is documented. The rule alone defaults to an empty list.
+Presets that enable this rule reject \`string\`, \`boolean\` and \`number\`,
+including in TypeScript and TSDoc.
+Set \`disallowedRootTypes\` to \`[]\` to keep only the other checks.`,
             items: {
               minLength: 1,
               type: 'string',

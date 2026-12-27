@@ -286,6 +286,19 @@ index.rules = {
 shareBlocks(Object.values(index.rules));
 
 /**
+ * @param {boolean} [skip]
+ */
+const rootTypeOptions = (skip = false) => {
+  return {
+    disallowedRootTypes: skip ? [] : [
+      'string',
+      'boolean',
+      'number',
+    ],
+  };
+};
+
+/**
  * @param {"warn"|"error"} warnOrError
  * @param {string} [flatName]
  * @returns {import('eslint').Linter.Config}
@@ -308,8 +321,12 @@ const createRecommendedRuleset = (warnOrError, flatName) => {
       'jsdoc/check-examples': 'off',
       'jsdoc/check-indentation': 'off',
       'jsdoc/check-line-alignment': 'off',
-      'jsdoc/check-param-names': warnOrError,
-      'jsdoc/check-property-names': warnOrError,
+      'jsdoc/check-param-names': [
+        warnOrError, rootTypeOptions(),
+      ],
+      'jsdoc/check-property-names': [
+        warnOrError, rootTypeOptions(),
+      ],
       'jsdoc/check-syntax': 'off',
       'jsdoc/check-tag-names': warnOrError,
       'jsdoc/check-template-names': 'off',
@@ -398,6 +415,10 @@ const createRecommendedTypeScriptRuleset = (warnOrError, flatName) => {
     rules: {
       ...ruleset.rules,
       /* eslint-disable @stylistic/indent -- Extra indent to avoid use by auto-rule-editing */
+        // A severity alone would inherit options from an earlier JS config.
+        'jsdoc/check-param-names': [
+          warnOrError, rootTypeOptions(true),
+        ],
         'jsdoc/check-tag-names': [
           warnOrError, {
             typed: true,
@@ -585,35 +606,39 @@ const createContentsTypescriptRuleset = createStandaloneRulesetFactory(contentsR
 
 const createContentsTypescriptFlavorRuleset = createStandaloneRulesetFactory(contentsRules);
 
-const logicalRules = [
-  'jsdoc/check-access',
-  'jsdoc/check-param-names',
-  'jsdoc/check-property-names',
-  'jsdoc/check-syntax',
-  'jsdoc/check-tag-names',
-  'jsdoc/check-template-names',
-  'jsdoc/check-types',
-  'jsdoc/check-values',
-  'jsdoc/empty-tags',
-  'jsdoc/escape-inline-tags',
-  'jsdoc/implements-on-classes',
-  'jsdoc/require-returns-check',
-  'jsdoc/require-yields-check',
-  'jsdoc/no-bad-blocks',
-  'jsdoc/no-defaults',
-  'jsdoc/no-types',
-  'jsdoc/valid-types',
-];
-
-// Without `no-undefined-types`, as TypeScript reports undefined types (as in
-//   `recommended-typescript` and `recommended-typescript-flavor`)
-const createLogicalTypescriptRuleset = createStandaloneRulesetFactory(logicalRules);
-
-// Without `no-types`: JavaScript files with TypeScript-flavored JSDoc have
-//   their types only in the JSDoc (as `recommended-typescript-flavor`)
-const createLogicalTypescriptFlavorRuleset = createStandaloneRulesetFactory(logicalRules.filter((ruleName) => {
-  return ruleName !== 'jsdoc/no-types';
-}));
+/**
+ * @param {"warn"|"error"} warnOrError
+ * @param {string} flatName
+ * @param {boolean} typescript
+ */
+const createLogicalRuleset = (warnOrError, flatName, typescript) => {
+  return createStandaloneRulesetFactory([
+    'jsdoc/check-access',
+    [
+      'jsdoc/check-param-names', rootTypeOptions(typescript),
+    ],
+    [
+      'jsdoc/check-property-names', rootTypeOptions(),
+    ],
+    'jsdoc/check-syntax',
+    'jsdoc/check-tag-names',
+    'jsdoc/check-template-names',
+    'jsdoc/check-types',
+    'jsdoc/check-values',
+    'jsdoc/empty-tags',
+    'jsdoc/escape-inline-tags',
+    'jsdoc/implements-on-classes',
+    'jsdoc/require-returns-check',
+    'jsdoc/require-yields-check',
+    'jsdoc/no-bad-blocks',
+    'jsdoc/no-defaults',
+    // TypeScript-flavored JavaScript has its types only in the JSDoc.
+    ...(typescript ? [
+      'jsdoc/no-types',
+    ] : []),
+    'jsdoc/valid-types',
+  ])(warnOrError, flatName);
+};
 
 const requirementsRules = [
   'jsdoc/require-example',
@@ -693,10 +718,10 @@ index.configs['flat/contents-typescript'] = createContentsTypescriptRuleset('war
 index.configs['flat/contents-typescript-error'] = createContentsTypescriptRuleset('error', 'flat/contents-typescript-error');
 index.configs['flat/contents-typescript-flavor'] = createContentsTypescriptFlavorRuleset('warn', 'flat/contents-typescript-flavor');
 index.configs['flat/contents-typescript-flavor-error'] = createContentsTypescriptFlavorRuleset('error', 'flat/contents-typescript-flavor-error');
-index.configs['flat/logical-typescript'] = createLogicalTypescriptRuleset('warn', 'flat/logical-typescript');
-index.configs['flat/logical-typescript-error'] = createLogicalTypescriptRuleset('error', 'flat/logical-typescript-error');
-index.configs['flat/logical-typescript-flavor'] = createLogicalTypescriptFlavorRuleset('warn', 'flat/logical-typescript-flavor');
-index.configs['flat/logical-typescript-flavor-error'] = createLogicalTypescriptFlavorRuleset('error', 'flat/logical-typescript-flavor-error');
+index.configs['flat/logical-typescript'] = createLogicalRuleset('warn', 'flat/logical-typescript', true);
+index.configs['flat/logical-typescript-error'] = createLogicalRuleset('error', 'flat/logical-typescript-error', true);
+index.configs['flat/logical-typescript-flavor'] = createLogicalRuleset('warn', 'flat/logical-typescript-flavor', false);
+index.configs['flat/logical-typescript-flavor-error'] = createLogicalRuleset('error', 'flat/logical-typescript-flavor-error', false);
 index.configs['flat/requirements-typescript'] = createRequirementsTypeScriptRuleset('warn', 'flat/requirements-typescript');
 index.configs['flat/requirements-typescript-error'] = createRequirementsTypeScriptRuleset('error', 'flat/requirements-typescript-error');
 index.configs['flat/requirements-typescript-flavor'] = createRequirementsTypeScriptFlavorRuleset('warn', 'flat/requirements-typescript-flavor');
@@ -852,13 +877,13 @@ index.configs['examples-and-default-expressions'] = /** @type {import('eslint').
 
 index.configs['flat/recommended-mixed'] = [
   {
-    ...index.configs['flat/recommended-typescript-flavor'],
+    ...createRecommendedTypeScriptFlavorRuleset('warn', 'flat/recommended-typescript-flavor'),
     files: [
       '**/*.{js,jsx,cjs,mjs}',
     ],
   },
   {
-    ...index.configs['flat/recommended-typescript'],
+    ...createRecommendedTypeScriptRuleset('warn', 'flat/recommended-typescript'),
     files: [
       '**/*.{ts,tsx,cts,mts}',
     ],

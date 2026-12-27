@@ -419,6 +419,124 @@ describe('flat config names', () => {
   });
 });
 
+describe('disallowedRootTypes in configs', () => {
+  const param = 'jsdoc/check-param-names';
+  const property = 'jsdoc/check-property-names';
+  const code = `
+/**
+ * @typedef {object} Options
+ * @property {number} cfg
+ * @property {string} cfg.id
+ */
+
+/**
+ * @param {boolean} cfg
+ * @param {string} cfg.id
+ */
+function render (cfg) {}
+`;
+
+  /**
+   * @param {import('eslint').Linter.Config[]} preset
+   * @param {string} filename
+   * @param {string} [source]
+   */
+  const lint = (preset, filename, source = code) => {
+    return new Linter().verify(source, preset, filename).map(({
+      ruleId,
+    }) => {
+      return ruleId;
+    }).filter((ruleId) => {
+      return !ruleId || ruleId === param || ruleId === property;
+    });
+  };
+
+  it('sets the root types and severity in each preset family', () => {
+    const types = [
+      'string', 'boolean', 'number',
+    ];
+    for (const [
+      name,
+      config,
+    ] of Object.entries(configs)) {
+      if (Array.isArray(config) || !/^(?:flat\/)?(?:recommended|all|logical)/v.test(name)) {
+        continue;
+      }
+
+      const severity = name.endsWith('-error') ? 'error' : 'warn';
+      const ts = name.includes('-tsdoc') ||
+        name.includes('-typescript') && !name.includes('-flavor');
+      expect(config.rules?.[param], name).to.deep.equal([
+        severity, {
+          disallowedRootTypes: ts ? [] : types,
+        },
+      ]);
+      expect(config.rules?.[property], name).to.deep.equal([
+        severity, {
+          disallowedRootTypes: types,
+        },
+      ]);
+    }
+  });
+
+  it('checks both roots in JS and only properties in TS', () => {
+    const mixed = configs['flat/recommended-mixed'];
+    expect(lint(mixed, 'file.js')).to.deep.equal([
+      property, param,
+    ]);
+    expect(lint(mixed, 'file.ts')).to.deep.equal([
+      property,
+    ]);
+  });
+
+  it('clears the JS parameter list in TS without disabling path checks', () => {
+    const preset = [
+      configs['flat/recommended'],
+      ...configs['flat/recommended-mixed'],
+    ];
+    expect(lint(preset, 'file.ts')).to.deep.equal([
+      property,
+    ]);
+    expect(lint(preset, 'file.ts', code.replace('param {string} cfg.id', 'param {string} other.id'))).to.deep.equal([
+      property, param,
+    ]);
+  });
+
+  it('lets an empty or custom list replace the preset', () => {
+    const stringRoot = code.replace('{number}', '{string}');
+    expect(lint([
+      configs['flat/recommended'],
+    ], 'file.js', stringRoot)).to.deep.equal([
+      property, param,
+    ]);
+    const preset = jsdoc({
+      config: 'flat/recommended',
+      rules: {
+        [param]: [
+          'warn', {
+            disallowedRootTypes: [],
+          },
+        ],
+        [property]: [
+          'warn', {
+            disallowedRootTypes: [
+              'string',
+            ],
+          },
+        ],
+      },
+    });
+    expect(lint([
+      preset,
+    ], 'file.js')).to.deep.equal([]);
+    expect(lint([
+      preset,
+    ], 'file.js', stringRoot)).to.deep.equal([
+      property,
+    ]);
+  });
+});
+
 describe('`no-types` in configs', () => {
   it('is not turned on by the `typescript-flavor` configs, whose types are in the JSDoc', () => {
     for (const [
