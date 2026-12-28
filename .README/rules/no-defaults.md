@@ -20,7 +20,9 @@ documents the default value of the property.
 
 ## Fixer
 
-Strips the default value.
+Strips the default value. If an `@default` or `@defaultvalue` tag contains
+text after a blank line, the rule reports it without a fix to avoid
+removing documentation.
 
 ## Options
 

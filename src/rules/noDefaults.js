@@ -67,13 +67,19 @@ export default iterateJsdoc(({
   ]);
   for (const tag of defaultTags) {
     if (tag.description.trim()) {
-      utils.reportJSDoc(`Default values are not permitted on @${tag.tag}.`, tag, () => {
-        // Leave blank lines after the value and the closing delimiter in place.
-        const lastValueLine = tag.source.findLastIndex(({
-          tokens,
-        }) => {
-          return Boolean(tokens.description.trim());
-        });
+      const lastValueLine = tag.source.findLastIndex(({
+        tokens,
+      }) => {
+        return Boolean(tokens.description.trim());
+      });
+      // Text after a blank line may be documentation, not part of the value.
+      const hasBlankLine = tag.source.some(({
+        tokens,
+      }, index) => {
+        return index > 0 && index < lastValueLine && !tokens.description.trim();
+      });
+
+      utils.reportJSDoc(`Default values are not permitted on @${tag.tag}.`, tag, hasBlankLine ? null : () => {
         if (lastValueLine > 0) {
           if (tag.source[lastValueLine].tokens.end) {
             utils.moveClosingDelimiterToOwnLine();

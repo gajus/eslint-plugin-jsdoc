@@ -200,6 +200,42 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @default 0
+           *
+           * Rendering is disabled when the value is zero.
+           */
+          function render () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Default values are not permitted on @default.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+          /**
+           * @defaultvalue
+           *   3
+           *
+           * Only network errors are retried.
+           * @returns {number} The retry count.
+           */
+          function retries () { return 3; }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Default values are not permitted on @defaultvalue.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+          /**
            * @default {
            *   retries: 3
            * }

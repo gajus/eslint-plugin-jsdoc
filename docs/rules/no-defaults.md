@@ -31,7 +31,9 @@ documents the default value of the property.
 <a name="no-defaults-fixer"></a>
 ## Fixer
 
-Strips the default value.
+Strips the default value. If an `@default` or `@defaultvalue` tag contains
+text after a blank line, the rule reports it without a fix to avoid
+removing documentation.
 
 <a name="user-content-no-defaults-options"></a>
 <a name="no-defaults-options"></a>
@@ -146,6 +148,24 @@ function quux (foo) {
  */
 // "jsdoc/no-defaults": ["error"|"warn", {"contexts":["any"]}]
 // Message: Defaults are not permitted on @param.
+
+/**
+ * @default 0
+ *
+ * Rendering is disabled when the value is zero.
+ */
+function render () {}
+// Message: Default values are not permitted on @default.
+
+/**
+ * @defaultvalue
+ *   3
+ *
+ * Only network errors are retried.
+ * @returns {number} The retry count.
+ */
+function retries () { return 3; }
+// Message: Default values are not permitted on @defaultvalue.
 
 /**
  * @default {
