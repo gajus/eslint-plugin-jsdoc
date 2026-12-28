@@ -552,6 +552,31 @@ function quux () {}
 // Message: Sentences should start with an uppercase character.
 
 /**
+ * @param foo {@link Bar} foo is.
+ * foo {@link Bar}
+ */
+function quux (foo) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"tags":["param"]}]
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * @param {Bar}
+ * foo {@link Bar} foo is.
+ * foo {@link Bar}
+ */
+function quux (foo) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"tags":["param"]}]
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * @returns {foo} The value.
+ * foo
+ */
+function quux (foo) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"tags":["returns"]}]
+// Message: Sentences should start with an uppercase character.
+
+/**
  * Creates the store.
  * @param opts the options of {@link Store
  * the store} to create.

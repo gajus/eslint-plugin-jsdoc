@@ -1303,6 +1303,107 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param foo {@link Bar} foo is.
+         * foo {@link Bar}
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      options: [
+        {
+          tags: [
+            'param',
+          ],
+        },
+      ],
+      output: `
+        /**
+         * @param foo {@link Bar} foo is.
+         * Foo {@link Bar}.
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {Bar}
+         * foo {@link Bar} foo is.
+         * foo {@link Bar}
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      options: [
+        {
+          tags: [
+            'param',
+          ],
+        },
+      ],
+      output: `
+        /**
+         * @param {Bar}
+         * foo {@link Bar} foo is.
+         * Foo {@link Bar}.
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {foo} The value.
+         * foo
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      options: [
+        {
+          tags: [
+            'returns',
+          ],
+        },
+      ],
+      output: `
+        /**
+         * @returns {foo} The value.
+         * Foo.
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * Creates the store.
          * @param opts the options of {@link Store
          * the store} to create.

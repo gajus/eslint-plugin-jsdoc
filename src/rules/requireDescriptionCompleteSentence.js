@@ -125,11 +125,12 @@ const capitalize = (str) => {
  * @param {boolean} newlineBeforeCapsAssumesBadSentenceEnd
  * @param {import('../iterateJsdoc.js').Integer} fromLine The line of the
  *   comment where the description starts
+ * @param {string} [tagStart] Pattern of the tag's text before the description
  * @returns {boolean}
  */
 const validateDescription = (
   description, reportOrig, jsdocNode, abbreviationsRegex,
-  sourceCode, tag, newlineBeforeCapsAssumesBadSentenceEnd, fromLine,
+  sourceCode, tag, newlineBeforeCapsAssumesBadSentenceEnd, fromLine, tagStart,
 ) => {
   if (!description || (/^\n+$/v).test(description)) {
     return false;
@@ -178,8 +179,10 @@ const validateDescription = (
 
       for (const sentence of extractSentences(
         paragraph, abbreviationsRegex, placeholder,
-      ).map((text) => {
-        return text.replace(/^[\0\s]+/v, '');
+      ).map((text, idx) => {
+        // Only the first sentence may start with a line break, and then it is
+        //   not reported
+        return text.replace(idx ? /^[\0\s]+/v : /^\0+/v, '');
       }).filter((sentence_) => {
         return !(/^\s*$/v).test(sentence_) && !isCapitalized(sentence_) &&
           !isTable(sentence_);
@@ -194,7 +197,7 @@ const validateDescription = (
           }).join(`(?:${removed})[\\s*]*`);
 
         if ('tag' in tag && tag.tag) {
-          const reg = new RegExp(`(@${escapeStringRegexp(tag.tag)}.*)(${beginning})`, 'v');
+          const reg = new RegExp(`(${tagStart}.*)(${beginning})`, 'v');
 
           let found = false;
           after = after.replace(reg, (_$0, $1, $2) => {
@@ -207,7 +210,7 @@ const validateDescription = (
           if (!found) {
             const afterLines = after.split('\n');
             const tagText = afterLines.slice(0, tag.source.length).join('\n').replace(
-              new RegExp(`((?:[.?!]|\\*)\\s*)(${beginning})`, 'v'),
+              new RegExp(`(${tagStart}[\\s\\S]*?(?:[.?!]|\\*)\\s*)(${beginning})`, 'v'),
               (_$0, $1, $2) => {
                 return $1 + capitalize($2);
               },
@@ -337,6 +340,23 @@ export default iterateJsdoc(({
   };
 
   /**
+   * The text of a tag before its description, which the fixer must not change
+   * @param {import('comment-parser').Spec} tag
+   * @param {boolean} [hasName] Whether that includes a name
+   * @returns {string} The source of a regular expression
+   */
+  const getTagStart = (tag, hasName) => {
+    return tag.source.map(({
+      tokens,
+    }) => {
+      return escapeStringRegexp(
+        tokens.tag + tokens.postTag + tokens.type + tokens.postType +
+          (hasName ? tokens.name : ''),
+      );
+    }).filter(Boolean).join('[\\s*]*');
+  };
+
+  /**
    * The description of a tag, without the `\r` that each of its lines keeps
    *   in a file with CRLF line endings (which would hide the end of a line
    *   and of a paragraph)
@@ -389,7 +409,7 @@ export default iterateJsdoc(({
 
   utils.forEachPreferredTag('description', (matchingJsdocTag) => {
     const desc = `${matchingJsdocTag.name} ${getTagDescription(matchingJsdocTag)}`.trim();
-    validateDescription(desc, report, jsdocNode, abbreviationsRegex, sourceCode, matchingJsdocTag, newlineBeforeCapsAssumesBadSentenceEnd, getTagLine(matchingJsdocTag));
+    validateDescription(desc, report, jsdocNode, abbreviationsRegex, sourceCode, matchingJsdocTag, newlineBeforeCapsAssumesBadSentenceEnd, getTagLine(matchingJsdocTag), getTagStart(matchingJsdocTag));
   }, true);
 
   const {
@@ -411,13 +431,13 @@ export default iterateJsdoc(({
   tagsWithNames.some((tag) => {
     const desc = getTagDescription(tag).replace(/^- /v, '').trimEnd();
 
-    return validateDescription(desc, report, jsdocNode, abbreviationsRegex, sourceCode, tag, newlineBeforeCapsAssumesBadSentenceEnd, getTagLine(tag));
+    return validateDescription(desc, report, jsdocNode, abbreviationsRegex, sourceCode, tag, newlineBeforeCapsAssumesBadSentenceEnd, getTagLine(tag), getTagStart(tag, true));
   });
 
   tagsWithoutNames.some((tag) => {
     const desc = `${tag.name} ${getTagDescription(tag)}`.trim();
 
-    return validateDescription(desc, report, jsdocNode, abbreviationsRegex, sourceCode, tag, newlineBeforeCapsAssumesBadSentenceEnd, getTagLine(tag));
+    return validateDescription(desc, report, jsdocNode, abbreviationsRegex, sourceCode, tag, newlineBeforeCapsAssumesBadSentenceEnd, getTagLine(tag), getTagStart(tag));
   });
 }, {
   iterateAllJsdocs: true,
