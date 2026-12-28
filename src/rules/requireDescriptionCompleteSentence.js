@@ -20,19 +20,25 @@ const extractParagraphs = (text) => {
   return text.split(/(?<![;:])\n\n+/v);
 };
 
+// Stands for a removed inline tag or abbreviation
+const placeholder = '\0';
+
 /**
  * @param {string} text
  * @param {string|RegExp} abbreviationsRegex
+ * @param {string} [replacement]
  * @returns {string[]}
  */
-const extractSentences = (text, abbreviationsRegex) => {
-  const txt = text
+const extractSentences = (text, abbreviationsRegex, replacement = '') => {
+  const noInlineTags = text
     // Remove all {} tags, except those starting a sentence (which may start
     //   with one)
-    .replaceAll(/(?<!^|[.?!]\s+)\{[\s\S]*?\}\s*/gv, '')
+    .replaceAll(/(?<!^|[.?!]\s+)\{[\s\S]*?\}\s*/gv, replacement);
 
-    // Remove custom abbreviations
-    .replace(abbreviationsRegex, '');
+  // Remove custom abbreviations
+  const txt = abbreviationsRegex ?
+    noInlineTags.replace(abbreviationsRegex, replacement) :
+    noInlineTags;
 
   const sentenceEndGrouping = /([.?!])(?:\s+|$)/gv;
 
@@ -148,22 +154,37 @@ const validateDescription = (
         });
       }
 
-      for (const sentence of sentences.filter((sentence_) => {
+      const removed = [
+        '\\{[^\\}]*\\}',
+        ...abbreviationsRegex instanceof RegExp ? [
+          abbreviationsRegex.source,
+        ] : [],
+      ].join('|');
+
+      for (const sentence of extractSentences(
+        paragraph, abbreviationsRegex, placeholder,
+      ).map((text) => {
+        return text.replace(/^[\0\s]+/v, '');
+      }).filter((sentence_) => {
         return !(/^\s*$/v).test(sentence_) && !isCapitalized(sentence_) &&
           !isTable(sentence_);
       })) {
         // The whole first line of the sentence, which is only found at the
         //   sentence (a single word may also be a tag's name or type, or
-        //   start a wrapped line of another sentence)
-        const beginning = sentence.split('\n')[0];
+        //   start a wrapped line of another sentence), allowing for the
+        //   inline tags and abbreviations which `extractSentences` removed
+        const beginning = sentence.split('\n')[0].split(placeholder)
+          .map((text) => {
+            return escapeStringRegexp(text);
+          }).join(`(?:${removed})[\\s*]*`);
 
         if ('tag' in tag && tag.tag) {
-          const reg = new RegExp(`(@${escapeStringRegexp(tag.tag)}.*)${escapeStringRegexp(beginning)}`, 'v');
+          const reg = new RegExp(`(@${escapeStringRegexp(tag.tag)}.*)(${beginning})`, 'v');
 
           let found = false;
-          after = after.replace(reg, (_$0, $1) => {
+          after = after.replace(reg, (_$0, $1, $2) => {
             found = true;
-            return $1 + capitalize(beginning);
+            return $1 + capitalize($2);
           });
 
           // A sentence starting on a later line of the tag (a wrapped line or
@@ -171,9 +192,9 @@ const validateDescription = (
           if (!found) {
             const afterLines = after.split('\n');
             const tagText = afterLines.slice(0, tag.source.length).join('\n').replace(
-              new RegExp('((?:[.?!]|\\*)\\s*)' + escapeStringRegexp(beginning), 'v'),
-              (_$0, $1) => {
-                return $1 + capitalize(beginning);
+              new RegExp(`((?:[.?!]|\\*)\\s*)(${beginning})`, 'v'),
+              (_$0, $1, $2) => {
+                return $1 + capitalize($2);
               },
             );
             after = [
@@ -182,8 +203,8 @@ const validateDescription = (
             ].join('\n');
           }
         } else {
-          after = after.replace(new RegExp('((?:[.?!]|\\*|\\})\\s*)' + escapeStringRegexp(beginning), 'v'), (_$0, $1) => {
-            return $1 + capitalize(beginning);
+          after = after.replace(new RegExp(`((?:[.?!]|\\*|\\})\\s*)(${beginning})`, 'v'), (_$0, $1, $2) => {
+            return $1 + capitalize($2);
           });
         }
       }

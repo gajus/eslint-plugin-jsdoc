@@ -538,10 +538,42 @@ function quux () {}
 // Message: Sentences should start with an uppercase character.
 
 /**
+ * numeric id for built-ins ({@link FONT_FAMILY}), qualified name.
+ */
+const a = 1;
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * Creates the store. it returns a {@link Store} which
+ * `{ id, label }` entries are added to.
+ */
+function quux () {}
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * Creates the store.
+ * @param opts the options of {@link Store
+ * the store} to create.
+ * @returns the store, see {@link Store}
+ * for its options.
+ */
+function quux (opts) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"tags":["param","returns"]}]
+// Message: Sentences should start with an uppercase character.
+
+/**
  * Desc. use e.g. this one.
  */
 function quux () {}
 // "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g."]}]
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * Desc. e.g. this one, or i.e.
+ * that one.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g.","i.e."]}]
 // Message: Sentences should start with an uppercase character.
 
 /**
