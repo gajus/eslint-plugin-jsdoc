@@ -418,6 +418,71 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * Reads a file.
+         */
+        function quux (path) {
+          return new Promise((resolve, reject) => {
+            fs.readFile(path, (err, text) => {
+              if (err) {
+                reject(err);
+                return;
+              }
+              resolve(text);
+            });
+          });
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * Waits for the event, but not forever.
+         */
+        const quux = (emitter) => new Promise((res, rej) => {
+          const timer = setTimeout(() => rej(new Error('timeout')), 1000);
+          emitter.once('done', () => {
+            clearTimeout(timer);
+            res();
+          });
+        });
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * Waits, and then fails.
+         */
+        function quux () {
+          return new Promise(function (this: void, resolve, reject) {
+            setTimeout(() => reject(new Error('abc')), 1000);
+          });
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
   ],
   valid: [
     {
@@ -656,6 +721,79 @@ export default /** @type {import('../index.js').TestCases} */ ({
           return save;
         }
       `,
+    },
+    {
+      code: `
+        /**
+         * @rejects {Error}
+         */
+        function quux () {
+          return new Promise((resolve, reject) => {
+            setTimeout(() => reject(new Error('abc')), 1000);
+          });
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * The rejection is not the one of the returned promise.
+         */
+        function quux () {
+          return new Promise((resolve) => {
+            setTimeout(() => {
+              resolve();
+              return Promise.reject(new Error('abc'));
+            }, 1000);
+          });
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * The callback has a \`reject\` of its own.
+         */
+        function quux () {
+          return new Promise((resolve, reject) => {
+            ask((accept, reject) => {
+              reject('no');
+              resolve();
+            });
+          });
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * The inner promise has a \`reject\` of its own.
+         */
+        function quux () {
+          return new Promise((resolve, reject) => {
+            retry(() => {
+              return new Promise((resolve, reject) => {
+                reject(new Error('abc'));
+              });
+            }, resolve);
+          });
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * The \`this\` parameter is not an argument, so \`resolve\` is still the first.
+         */
+        function quux () {
+          return new Promise(function (this: void, resolve, reject) {
+            setTimeout(() => resolve(), 1000);
+          });
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
     },
   ],
 });

@@ -288,6 +288,44 @@ function quux (conn) {
   }
 }
 // Message: Promise-rejecting function requires `@rejects` tag
+
+/**
+ * Reads a file.
+ */
+function quux (path) {
+  return new Promise((resolve, reject) => {
+    fs.readFile(path, (err, text) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      resolve(text);
+    });
+  });
+}
+// Message: Promise-rejecting function requires `@rejects` tag
+
+/**
+ * Waits for the event, but not forever.
+ */
+const quux = (emitter) => new Promise((res, rej) => {
+  const timer = setTimeout(() => rej(new Error('timeout')), 1000);
+  emitter.once('done', () => {
+    clearTimeout(timer);
+    res();
+  });
+});
+// Message: Promise-rejecting function requires `@rejects` tag
+
+/**
+ * Waits, and then fails.
+ */
+function quux () {
+  return new Promise(function (this: void, resolve, reject) {
+    setTimeout(() => reject(new Error('abc')), 1000);
+  });
+}
+// Message: Promise-rejecting function requires `@rejects` tag
 ````
 
 
@@ -464,6 +502,61 @@ export function createSaver() {
   }
 
   return save;
+}
+
+/**
+ * @rejects {Error}
+ */
+function quux () {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => reject(new Error('abc')), 1000);
+  });
+}
+
+/**
+ * The rejection is not the one of the returned promise.
+ */
+function quux () {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve();
+      return Promise.reject(new Error('abc'));
+    }, 1000);
+  });
+}
+
+/**
+ * The callback has a `reject` of its own.
+ */
+function quux () {
+  return new Promise((resolve, reject) => {
+    ask((accept, reject) => {
+      reject('no');
+      resolve();
+    });
+  });
+}
+
+/**
+ * The inner promise has a `reject` of its own.
+ */
+function quux () {
+  return new Promise((resolve, reject) => {
+    retry(() => {
+      return new Promise((resolve, reject) => {
+        reject(new Error('abc'));
+      });
+    }, resolve);
+  });
+}
+
+/**
+ * The `this` parameter is not an argument, so `resolve` is still the first.
+ */
+function quux () {
+  return new Promise(function (this: void, resolve, reject) {
+    setTimeout(() => resolve(), 1000);
+  });
 }
 ````
 
