@@ -91,9 +91,11 @@ export default iterateJsdoc(({
       const isMultiline = tag.source.slice(1).some(({
         tokens: {
           description,
+          name,
+          type,
         },
       }) => {
-        return description.trim();
+        return type || name || description.trim();
       });
 
       utils.reportJSDoc(`@${tag.tag} should be empty.`, tag, isMultiline ? null : fix, true);

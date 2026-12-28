@@ -183,6 +183,20 @@ function quux () {}
 // Message: @public should be empty.
 
 /**
+ * @internal
+ * {@link Foo} bar
+ */
+function quux () {}
+// Message: @internal should be empty.
+
+/**
+ * @internal {Foo}
+ * bar
+ */
+function quux () {}
+// Message: @internal should be empty.
+
+/**
  * @internal extra text
  * on two lines
  * @async extra text

@@ -300,6 +300,38 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @internal
+         * {@link Foo} bar
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@internal should be empty.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        /**
+         * @internal {Foo}
+         * bar
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@internal should be empty.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        /**
          * @internal extra text
          * on two lines
          * @async extra text
