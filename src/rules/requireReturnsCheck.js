@@ -1,12 +1,10 @@
 import iterateJsdoc from '../iterateJsdoc.js';
 import {
   getDocumentNamepathDefiningTags,
+  getTopLevelUnionMembers,
   parseReadOnlyType,
   strictNativeTypes,
 } from '../jsdocUtils.js';
-import {
-  traverse,
-} from '@es-joy/jsdoccomment';
 
 /**
  * @type {Partial<Record<import('../jsdocUtils.js').ParserMode, import('jsdoc-type-pratt-parser').ParseMode[]>>}
@@ -54,16 +52,6 @@ const canSkip = (utils, settings) => {
     utils.isConstructor() ||
     utils.classHasTag('interface') ||
     settings.mode === 'closure' && utils.classHasTag('record');
-};
-
-/**
- * @param {import('jsdoc-type-pratt-parser').RootResult} parsedType
- * @returns {import('jsdoc-type-pratt-parser').RootResult}
- */
-const getReturnTypeLevelNode = (parsedType) => {
-  return parsedType.type === 'JsdocTypeParenthesis' ?
-    parsedType.element :
-    parsedType;
 };
 
 /**
@@ -156,47 +144,17 @@ export default iterateJsdoc(({
       return false;
     }
 
-    const returnTypeLevelNode = getReturnTypeLevelNode(parsedType);
-    let returnIsUndefined = false;
-    traverse(returnTypeLevelNode, (nde, parentNode) => {
-      const isReturnLevelNode = !parentNode ||
-        returnTypeLevelNode.type === 'JsdocTypeUnion' && parentNode === returnTypeLevelNode;
-      if (!isReturnLevelNode) {
-        return;
-      }
-
-      const {
-        type: nodeType,
-      } = /** @type {import('jsdoc-type-pratt-parser').RootResult} */ (nde);
-
-      if (nodeType === 'JsdocTypeUndefined') {
-        returnIsUndefined = true;
-        return;
-      }
-
-      if (nodeType !== 'JsdocTypeName') {
-        return;
-      }
-
-      const {
-        value,
-      } = /** @type {import('jsdoc-type-pratt-parser').NameResult} */ (nde);
-
-      if (value === 'void') {
-        returnIsUndefined = true;
-        return;
+    return getTopLevelUnionMembers(parsedType).some((part) => {
+      if (part.type !== 'JsdocTypeName') {
+        return false;
       }
 
       const referencedTypedef = getDocumentNamepathDefiningTags(sourceCode).find((typedefTag) => {
-        return typedefTag.name === value;
+        return typedefTag.name === part.value;
       });
 
-      if (referencedTypedef && utils.mayBeUndefinedTypeTag(referencedTypedef)) {
-        returnIsUndefined = true;
-      }
+      return Boolean(referencedTypedef && utils.mayBeUndefinedTypeTag(referencedTypedef));
     });
-
-    return returnIsUndefined;
   };
 
   if (returnNever && utils.hasValueOrExecutorHasNonEmptyResolveValue(false)) {

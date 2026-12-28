@@ -146,6 +146,12 @@ export interface Rules {
     | [
         {
           /**
+           * If set to `true`, `@param` may document a parameter which is only in a comment
+           * of the function signature, as projects do with unused parameters (e.g.,
+           * `update (/* frame * /) {}`). Defaults to `false`.
+           */
+          allowCommentedOutParams?: boolean;
+          /**
            * If set to `true`, this option will allow extra `@param` definitions (e.g.,
            * representing future expected or virtual params) to be present without needing
            * their presence within the function signature. Other inconsistencies between

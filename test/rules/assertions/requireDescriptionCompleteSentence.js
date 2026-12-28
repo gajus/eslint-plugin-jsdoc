@@ -1511,6 +1511,26 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux (name) {}
       `,
     },
+    {
+      code: `
+        /**
+         * https://example.com describes the format
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * https://example.com describes the format.
+         */
+        function quux () {}
+      `,
+    },
   ],
   valid: [
     {
@@ -2207,6 +2227,34 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * @param opts The options. {@link Options} lists them.
          */
         function quux (opts) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * https://tc39.es/ecma262/#sec-tostring
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Converts a value to a string.
+         *
+         * https://tc39.es/ecma262/#sec-tostring
+         * https://tc39.es/ecma262/#sec-toprimitive
+         * @param foo https://example.com/foo
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Reads the page. https://example.com describes its format.
+         */
+        function quux () {}
       `,
     },
   ],
