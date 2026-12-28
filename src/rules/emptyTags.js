@@ -86,7 +86,17 @@ export default iterateJsdoc(({
         );
       };
 
-      utils.reportJSDoc(`@${tag.tag} should be empty.`, tag, fix, true);
+      // Text which goes on below the line of the tag is often a misplaced
+      //   description, so it is left for the user to move or remove
+      const isMultiline = tag.source.slice(1).some(({
+        tokens: {
+          description,
+        },
+      }) => {
+        return description.trim();
+      });
+
+      utils.reportJSDoc(`@${tag.tag} should be empty.`, tag, isMultiline ? null : fix, true);
     }
   }
 }, {
