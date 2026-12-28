@@ -285,6 +285,20 @@ function * quux () {
 function * quux () {}
 
 /**
+ * @yields {string | (number | undefined)}
+ */
+function * quux () {
+  yield;
+}
+
+/**
+ * @yields {(string | undefined)}
+ */
+function * quux () {
+  yield;
+}
+
+/**
  * @yields { void } Foo.
  */
 function quux () {}
@@ -541,6 +555,14 @@ function * quux () {
  */
 function * quux (foo) {
 
+}
+// "jsdoc/require-yields-check": ["error"|"warn", {"next":true}]
+
+/**
+ * @next {string | (number | undefined)}
+ */
+function * quux () {
+  yield 'value';
 }
 // "jsdoc/require-yields-check": ["error"|"warn", {"next":true}]
 

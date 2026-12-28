@@ -100,6 +100,16 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @returns {Array<string | (number | undefined)>} The matching values.
+ */
+function lookup(found) {
+  if (found) {
+    return ['found'];
+  }
+}
+// Message: JSDoc @returns declaration present but return expression not available in function.
+
+/**
  * @returns
  */
 function quux (foo) {
@@ -1130,6 +1140,28 @@ function getTrue() {
 function maybeTrue() {
   if (Math.random() > 0.5) {
     return true;
+  }
+}
+
+/**
+ * @returns {string | (number | undefined)} The matching value, if found.
+ */
+function lookup(found) {
+  if (found) {
+    return 'found';
+  }
+}
+
+/**
+ * @typedef {string | (number | undefined)} T
+ */
+
+/**
+ * @returns {T}
+ */
+function lookup(found) {
+  if (found) {
+    return 'found';
   }
 }
 
