@@ -1,4 +1,5 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import getArgumentParams from '../utils/getArgumentParams.js';
 
 /**
  * Checks if a Promise executor calls its second parameter, be it directly or
@@ -8,12 +9,7 @@ import iterateJsdoc from '../iterateJsdoc.js';
  * @returns {boolean}
  */
 const callsRejector = (executor, scopeManager) => {
-  // TypeScript allows a leading `this` parameter, which is not an argument
-  const [
-    firstParam,
-  ] = executor.params;
-  const hasThisParam = firstParam?.type === 'Identifier' && firstParam.name === 'this';
-  const rejector = executor.params[hasThisParam ? 2 : 1];
+  const rejector = getArgumentParams(executor.params)[1];
 
   return scopeManager.getDeclaredVariables(executor).some(({
     identifiers,

@@ -605,6 +605,20 @@ function log () {
   console.log(1);
 }
 // Message: JSDoc @returns declaration present but return expression not available in function.
+
+/**
+ * The callback has a `resolve` of its own.
+ * @returns {Promise<number>}
+ */
+function quux () {
+  return new Promise((resolve) => {
+    ask(function (this: Foo, resolve) {
+      resolve(5);
+    });
+  });
+}
+// "jsdoc/require-returns-check": ["error"|"warn", {"exemptAsync":false}]
+// Message: JSDoc @returns declaration present but return expression not available in function.
 ````
 
 
@@ -1442,5 +1456,15 @@ function quux (kind) {
     return 'other';
   }
 }
+
+/**
+ * @returns {Promise<number>}
+ */
+function quux () {
+  return new Promise(function (this: void, resolve) {
+    resolve(5);
+  });
+}
+// "jsdoc/require-returns-check": ["error"|"warn", {"exemptAsync":false}]
 ````
 

@@ -973,6 +973,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * The callback has a \`resolve\` of its own.
+         * @returns {Promise<number>}
+         */
+        function quux () {
+          return new Promise((resolve) => {
+            ask(function (this: Foo, resolve) {
+              resolve(5);
+            });
+          });
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'JSDoc @returns declaration present but return expression not available in function.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          exemptAsync: false,
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -2148,6 +2177,26 @@ export default /** @type {import('../index.js').TestCases} */ ({
             }
           }
       `,
+    },
+    {
+      code: `
+        /**
+         * @returns {Promise<number>}
+         */
+        function quux () {
+          return new Promise(function (this: void, resolve) {
+            resolve(5);
+          });
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          exemptAsync: false,
+        },
+      ],
     },
   ],
 });

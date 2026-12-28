@@ -2471,6 +2471,27 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       },
     },
+    {
+      code: `
+        /**
+         * Waits.
+         */
+        function quux () {
+          return new Promise(function (this: void, resolve) {
+            resolve(5);
+          });
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @returns declaration.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
   ],
   valid: [
     {
@@ -3577,6 +3598,53 @@ export default /** @type {import('../index.js').TestCases} */ ({
           enableFixer: true,
         },
       ],
+    },
+    {
+      code: `
+        /**
+         * Resolves without a value.
+         */
+        function quux () {
+          return new Promise(function (this: void, resolve) {
+            resolve();
+          });
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        /**
+         * The executor has no \`resolve\`.
+         */
+        function quux () {
+          return new Promise(function (this: void) {
+            foo.bar(5);
+          });
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        /**
+         * The callback has a \`resolve\` of its own.
+         */
+        function quux () {
+          return new Promise((resolve) => {
+            ask(function (this: Foo, resolve) {
+              resolve(5);
+            });
+          });
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
     },
   ],
 });

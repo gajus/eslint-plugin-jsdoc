@@ -980,6 +980,16 @@ function quux () {
 }
 // Settings: {"jsdoc":{"tagNamePreference":{"virtual":"virtual"}}}
 // Message: Missing JSDoc @returns declaration.
+
+/**
+ * Waits.
+ */
+function quux () {
+  return new Promise(function (this: void, resolve) {
+    resolve(5);
+  });
+}
+// Message: Missing JSDoc @returns declaration.
 ````
 
 
@@ -1602,5 +1612,34 @@ function one () {
   return 1;
 }
 // "jsdoc/require-returns": ["error"|"warn", {"enableFixer":true}]
+
+/**
+ * Resolves without a value.
+ */
+function quux () {
+  return new Promise(function (this: void, resolve) {
+    resolve();
+  });
+}
+
+/**
+ * The executor has no `resolve`.
+ */
+function quux () {
+  return new Promise(function (this: void) {
+    foo.bar(5);
+  });
+}
+
+/**
+ * The callback has a `resolve` of its own.
+ */
+function quux () {
+  return new Promise((resolve) => {
+    ask(function (this: Foo, resolve) {
+      resolve(5);
+    });
+  });
+}
 ````
 
