@@ -574,6 +574,15 @@ export function other () {
  * }} */
 let x;
 // Message: Inline `import()` found; prefer `@import`
+
+/** @type {import('foo')} */\r
+let foo;
+// Message: Inline `import()` found; prefer `@import`
+
+\r
+/** @type {import('foo')} */\r
+let foo;
+// Message: Inline `import()` found; prefer `@import`
 ````
 
 

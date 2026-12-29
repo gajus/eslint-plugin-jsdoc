@@ -1748,6 +1748,32 @@ export default {
       ],
       output: '/** @type {{a: string}}\r\n */\r\nlet x;\r\n',
     },
+    {
+      code: '/** @param {{a: string, b: number}} cfg */\r\nfunction quux (cfg) {}\r\n',
+      errors: [
+        {
+          line: 1,
+          message: 'Inconsistent linebreak separator usage',
+        },
+      ],
+      options: [
+        {
+          objectFieldIndent: '  ',
+          objectFieldSeparator: 'linebreak',
+        },
+      ],
+      output: '/** @param {{\r\n *   a: string\r\n *   b: number\r\n * }} cfg */\r\nfunction quux (cfg) {}\r\n',
+    },
+    {
+      code: '/**\r\n * @param {Array<string>}\r\n *   foo The foo */\r\nfunction quux (foo) {}\r\n',
+      errors: [
+        {
+          line: 2,
+          message: 'Array bracket style should be square',
+        },
+      ],
+      output: '/**\r\n * @param {string[]} foo The foo */\r\nfunction quux (foo) {}\r\n',
+    },
   ],
   valid: [
     {

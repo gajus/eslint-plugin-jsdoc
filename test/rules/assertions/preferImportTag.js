@@ -1641,6 +1641,26 @@ let linter;
       ],
       output: '/** @import * as foo from \'foo\'; */\n/** @type {{a: foo.Bar}}\n */\nlet x;\n',
     },
+    {
+      code: '/** @type {import(\'foo\')} */\r\nlet foo;\r\n',
+      errors: [
+        {
+          line: 1,
+          message: 'Inline `import()` found; prefer `@import`',
+        },
+      ],
+      output: '/** @import * as foo from \'foo\'; */\r\n/** @type {foo} */\r\nlet foo;\r\n',
+    },
+    {
+      code: '\r\n/** @type {import(\'foo\')} */\r\nlet foo;\r\n',
+      errors: [
+        {
+          line: 2,
+          message: 'Inline `import()` found; prefer `@import`',
+        },
+      ],
+      output: '\r\n/** @import * as foo from \'foo\'; */\r\n/** @type {foo} */\r\nlet foo;\r\n',
+    },
   ],
   valid: [
     {

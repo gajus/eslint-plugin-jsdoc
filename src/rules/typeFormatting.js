@@ -103,7 +103,7 @@ export default iterateJsdoc(({
     }
 
     const fix = () => {
-      rewireByParsedType(jsdoc, tag, parsedType, indent, typeBracketSpacing);
+      rewireByParsedType(jsdoc, tag, parsedType, indent, typeBracketSpacing, utils.newLineEnd);
     };
 
     /** @type {string[]} */

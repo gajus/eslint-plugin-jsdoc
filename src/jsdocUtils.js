@@ -2420,8 +2420,9 @@ const strictNativeTypes = [
  * @param {import('jsdoc-type-pratt-parser').RootResult} parsedType
  * @param {string} indent
  * @param {string} typeBracketSpacing
+ * @param {string} newLineEnd The `lineEnd` of an added line (`\r` in a CRLF file)
  */
-const rewireByParsedType = (jsdoc, tag, parsedType, indent, typeBracketSpacing = '') => {
+const rewireByParsedType = (jsdoc, tag, parsedType, indent, typeBracketSpacing = '', newLineEnd = '') => {
   const typeLines = stringify(parsedType, generate).split('\n');
   const firstTypeLine = typeLines.shift();
   const lastTypeLine = typeLines.pop();
@@ -2456,6 +2457,7 @@ const rewireByParsedType = (jsdoc, tag, parsedType, indent, typeBracketSpacing =
           // The name and description may start on a later line
           description: nameAndDesc[0].tokens.description,
           end: nameAndDesc[0].tokens.end,
+          lineEnd: nameAndDesc[0].tokens.lineEnd,
           name: nameAndDesc[0].tokens.name,
           postName: nameAndDesc[0].tokens.postName,
           postType: ' ',
@@ -2565,6 +2567,17 @@ const rewireByParsedType = (jsdoc, tag, parsedType, indent, typeBracketSpacing =
         type: lastTypeLine + typeBracketSpacing + '}',
       },
     });
+  }
+
+  // A type split out of a one-line block has no line break to copy
+  if (newLineEnd) {
+    for (const {
+      tokens,
+    } of src) {
+      if (!tokens.end) {
+        tokens.lineEnd = newLineEnd;
+      }
+    }
   }
 
   tag.source = src;

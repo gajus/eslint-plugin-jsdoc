@@ -3,6 +3,7 @@ import iterateJsdoc, {
 } from '../iterateJsdoc.js';
 import {
   rewireByParsedType,
+  usesCrlf,
 } from '../jsdocUtils.js';
 import computedPropertyParser from '../utils/computedPropertyParser.js';
 import getFileKey from '../utils/getFileKey.js';
@@ -301,6 +302,8 @@ export default iterateJsdoc(({
    */
   const createImportInserter = (importText) => {
     return (fixer) => {
+      const lineBreak = usesCrlf(sourceCode) ? '\r\n' : '\n';
+
       // A hashbang (`#!`) must stay on the first line
       const hashbang = (/^#!.*(?:\r\n|\n)/v).exec(sourceCode.text);
       if (hashbang) {
@@ -308,7 +311,7 @@ export default iterateJsdoc(({
           [
             0, hashbang[0].length,
           ],
-          `${importText}${hashbang[0].endsWith('\r\n') ? '\r\n' : '\n'}`,
+          `${importText}${lineBreak}`,
         );
       }
 
@@ -320,7 +323,7 @@ export default iterateJsdoc(({
         return fixer.insertTextBefore(
           // @ts-expect-error - Comment is compatible with Node in practice
           commentNodes[0],
-          `${importText}\n${indent}`,
+          `${importText}${lineBreak}${indent}`,
         );
       }
 
@@ -335,25 +338,26 @@ export default iterateJsdoc(({
       // For ESLint 10+, handle the changed Program node range
       const sourceText = sourceCode.getText();
       const hasCode = programNode.body && programNode.body.length > 0;
-      const leadingMatch = hasCode ? sourceText.match(/^(\n[ \t]*)/v) : null;
+      const leadingMatch = hasCode ? sourceText.match(/^(\r?\n)[ \t]*/v) : null;
       if (leadingMatch) {
-        const leading = leadingMatch[1];
+        const [
+          leading,
+          firstBreak,
+        ] = leadingMatch;
         return fixer.replaceTextRange(
           [
             leading.length, leading.length,
           ],
-          `${importText}\n${leading.slice(1)}`,
+          `${importText}${lineBreak}${leading.slice(firstBreak.length)}`,
         );
       }
 
-      const startsWithNewline = sourceText[0] === '\n';
+      const leadingBreak = (/^\r?\n/v).exec(sourceText);
       return fixer.replaceTextRange(
-        startsWithNewline ? [
-          0, 1,
-        ] : [
-          0, 0,
+        [
+          0, leadingBreak ? leadingBreak[0].length : 0,
         ],
-        `${importText}\n`,
+        `${importText}${lineBreak}`,
       );
       /* c8 ignore end -- ESLint < 10 */
     };
@@ -494,7 +498,7 @@ export default iterateJsdoc(({
           }
 
           // Over all the lines of the type, which may be several
-          rewireByParsedType(jsdoc, tag, parsedType, indent);
+          rewireByParsedType(jsdoc, tag, parsedType, indent, '', utils.newLineEnd);
         };
       };
 
