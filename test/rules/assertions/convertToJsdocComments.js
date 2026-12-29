@@ -81,6 +81,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
       output: '/**\n * Adds two numbers.\n */\nfunction add (a, b) {}\n/**\n * The x.\n */\nconst x = 1; \n',
     },
     {
+      code: 'function quux () {\n\tconst a = 1; // The a\n}\n',
+      errors: [
+        {
+          line: 2,
+          message: 'Line comments should be JSDoc-style.',
+        },
+      ],
+      output: 'function quux () {\n\t/**\n\t * The a\n\t */\n\tconst a = 1; \n}\n',
+    },
+    {
       code: 'const a = 1; // The a\r\nconst b = 2;\r\n',
       errors: [
         {

@@ -455,7 +455,7 @@ export default {
         const insertion = getCommentOpening(indent, [
           /** @type {Token} */ (commentToAdd),
         ], inlineCommentBlock) +
-            `*/${lineBreak.repeat((lines || 1) - 1)}${lines ? `${lineBreak}${indent.slice(1)}` : ' '}`;
+            `*/${lineBreak.repeat((lines || 1) - 1)}${lines ? `${lineBreak}${indent.slice(0, -1)}` : ' '}`;
 
         const declaration = /** @type {import('eslint').Rule.Node} */ (
           node.type === 'VariableDeclarator' ? node.parent : node
