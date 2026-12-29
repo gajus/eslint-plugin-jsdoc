@@ -39,7 +39,8 @@ Similarly, `@internal` will still be checked for content by this rule even with
 <a name="fixer"></a>
 ## Fixer
 
-Strips content if present for the above-mentioned tags.
+Strips content if present for the above-mentioned tags, unless it continues on
+the lines below the tag, as it may be a misplaced description.
 
 <a name="user-content-options"></a>
 <a name="options"></a>
@@ -173,6 +174,35 @@ async function quux () {}
  * @async {Promise<void>} */
 async function quux () {}
 // Message: @async should be empty.
+
+/**
+ * @public
+ * The element tree.
+ */
+function quux () {}
+// Message: @public should be empty.
+
+/**
+ * @internal
+ * {@link Foo} bar
+ */
+function quux () {}
+// Message: @internal should be empty.
+
+/**
+ * @internal {Foo}
+ * bar
+ */
+function quux () {}
+// Message: @internal should be empty.
+
+/**
+ * @internal extra text
+ * on two lines
+ * @async extra text
+ */
+async function quux () {}
+// Message: @internal should be empty.
 
 /** @private A */
 const a = "a";
