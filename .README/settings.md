@@ -17,7 +17,8 @@
 
 One can use `minLines` and `maxLines` to indicate how many line breaks
 (if any) will be checked to find a JSDoc comment block before the given
-code block. These settings default to `0` and `1` respectively.
+code block. `minLines` defaults to `0`, and `maxLines` to `1`, or to
+`minLines` if that is higher.
 
 In conjunction with the `require-jsdoc` rule, these settings can
 be enforced so as to report problems if a JSDoc block is not found within

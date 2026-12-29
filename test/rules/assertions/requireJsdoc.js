@@ -5595,6 +5595,21 @@ function quux (foo) {
   valid: [
     {
       code: `
+        /**
+         *
+         */
+
+        function quux (foo) {
+
+        }`,
+      settings: {
+        jsdoc: {
+          minLines: 2,
+        },
+      },
+    },
+    {
+      code: `
         export interface Store {
           /**
            * Documented.

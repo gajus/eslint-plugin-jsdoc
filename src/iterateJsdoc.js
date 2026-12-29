@@ -2371,13 +2371,16 @@ const freeUtils = [];
  * @returns {Settings|false}
  */
 const getSettings = (context) => {
+  const minLines = Number(context.settings.jsdoc?.minLines ?? 0);
+
   /* eslint-disable perfectionist/sort-objects */
   const settings = {
     // All rules
     ignorePrivate: Boolean(context.settings.jsdoc?.ignorePrivate),
     ignoreInternal: Boolean(context.settings.jsdoc?.ignoreInternal),
-    maxLines: Number(context.settings.jsdoc?.maxLines ?? 1),
-    minLines: Number(context.settings.jsdoc?.minLines ?? 0),
+    // No block could be found with a `maxLines` below `minLines`
+    maxLines: Number(context.settings.jsdoc?.maxLines ?? Math.max(1, minLines)),
+    minLines,
     skipInvokedExpressionsForCommentFinding:
       Boolean(context.settings.jsdoc?.skipInvokedExpressionsForCommentFinding),
 
