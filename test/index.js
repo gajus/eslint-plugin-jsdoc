@@ -453,7 +453,7 @@ function render (cfg) {}
 
   it('sets the root types and severity in each preset family', () => {
     const types = [
-      'string', 'boolean', 'number',
+      'string', 'boolean', 'number', 'void', 'undefined', 'null',
     ];
     for (const [
       name,
@@ -487,6 +487,21 @@ function render (cfg) {}
     expect(lint(mixed, 'file.ts')).to.deep.equal([
       property,
     ]);
+  });
+
+  it('rejects void, undefined and null roots with documented properties', () => {
+    const mixed = configs['flat/recommended-mixed'];
+    for (const type of [
+      'void', 'undefined', 'null',
+    ]) {
+      const source = code.replace('{number}', `{${type}}`).replace('{boolean}', `{${type}}`);
+      expect(lint(mixed, 'file.js', source), type).to.deep.equal([
+        property, param,
+      ]);
+      expect(lint(mixed, 'file.ts', source), type).to.deep.equal([
+        property,
+      ]);
+    }
   });
 
   it('clears the JS parameter list in TS without disabling path checks', () => {

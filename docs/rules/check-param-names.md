@@ -6,6 +6,7 @@
 * [Suggestions](#user-content-check-param-names-suggestions)
 * [Destructuring](#user-content-check-param-names-destructuring)
 * [Options](#user-content-check-param-names-options)
+    * [`allowCommentedOutParams`](#user-content-check-param-names-options-allowcommentedoutparams)
     * [`allowExtraTrailingParamDocs`](#user-content-check-param-names-options-allowextratrailingparamdocs)
     * [`badParamNames`](#user-content-check-param-names-options-badparamnames)
     * [`badParamOrder`](#user-content-check-param-names-options-badparamorder)
@@ -85,6 +86,14 @@ may appear that there is an actual property named `extra`.
 ## Options
 
 A single options object has the following properties.
+
+<a name="user-content-check-param-names-options-allowcommentedoutparams"></a>
+<a name="check-param-names-options-allowcommentedoutparams"></a>
+### <code>allowCommentedOutParams</code>
+
+If set to `true`, `@param` may document a parameter which is only in a comment
+of the function signature, as projects do with unused parameters (e.g.,
+`update (/* frame */) {}`). Defaults to `false`.
 
 <a name="user-content-check-param-names-options-allowextratrailingparamdocs"></a>
 <a name="check-param-names-options-allowextratrailingparamdocs"></a>
@@ -191,7 +200,8 @@ the braces. For example, ["string"] rejects a string root cfg when
 cfg.name is documented. It allows string leaves and does not check
 cfg.sub even when cfg.sub.a is documented. The rule alone defaults to an empty list.
 JavaScript presets (including `typescript-flavor`) reject `string`,
-`boolean` and `number`. TypeScript and TSDoc presets leave this list empty.
+`boolean`, `number`, `void`, `undefined` and `null`. TypeScript and TSDoc
+presets leave this list empty.
 Set `disallowedRootTypes` to `[]` to keep only the other checks.
 This check requires `checkDestructured` (on by default).
 
@@ -236,7 +246,7 @@ are present and can therefore be documented. Defaults to `false`.
 |||
 |---|---|
 |Context|`ArrowFunctionExpression`, `FunctionDeclaration`, `FunctionExpression`|
-|Options|`allowExtraTrailingParamDocs`, `badParamNames`, `badParamOrder`, `checkDestructured`, `checkRestProperty`, `checkTypesPattern`, `disableExtraPropertyReporting`, `disableMissingParamChecks`, `disallowedRootTypes`, `duplicateParams`, `enableFixer`, `extraParams`, `useDefaultObjectProperties`|
+|Options|`allowCommentedOutParams`, `allowExtraTrailingParamDocs`, `badParamNames`, `badParamOrder`, `checkDestructured`, `checkRestProperty`, `checkTypesPattern`, `disableExtraPropertyReporting`, `disableMissingParamChecks`, `disallowedRootTypes`, `duplicateParams`, `enableFixer`, `extraParams`, `useDefaultObjectProperties`|
 |Tags|`param`|
 |Aliases|`arg`, `argument`|
 |Recommended|true|
@@ -1061,6 +1071,29 @@ function quux (id: string, patch: { a?: string }) {
 function quux ($$payload) {}
 // "jsdoc/check-param-names": ["error"|"warn", {"badParamNames":true}]
 // Message: Expected @param names to be "$$payload". Got "payload".
+
+/**
+ * @param {number} time The time in seconds.
+ * @param {object} frame The frame.
+ */
+function update (time /*, camera */) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"allowCommentedOutParams":true}]
+// Message: @param "frame" does not match an existing function parameter.
+
+/**
+ * @param {object} options The options.
+ */
+function render ({scale} /* options */) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"allowCommentedOutParams":true}]
+// Message: Missing @param "options.scale"
+
+/**
+ * @param {number} time The time in seconds.
+ * @param {object} frame The frame.
+ */
+const update = time => (/* frame */ time);
+// "jsdoc/check-param-names": ["error"|"warn", {"allowCommentedOutParams":true}]
+// Message: @param "frame" does not match an existing function parameter.
 ````
 
 
@@ -1639,5 +1672,56 @@ export function quux(this: {count: number}, a: string) {}
 function quux (id: string, patch: { a?: string }) {
 }
 // "jsdoc/check-param-names": ["error"|"warn", {"disableMissingParamChecks":true}]
+
+/**
+ * @param {object} frame The frame.
+ */
+function update (/* frame */) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"allowCommentedOutParams":true}]
+
+/**
+ * @param {object} renderer The renderer.
+ * @param {number} time The time in seconds.
+ * @param {object} frame The frame.
+ * @param {number} frame.id The ID of the frame.
+ * @param {boolean} [force] Whether to update anyway.
+ */
+function update (renderer, /* time, frame, */ force) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"allowCommentedOutParams":true}]
+
+class Clock {
+  /**
+   * @param {number} time The time in seconds.
+   * @param {object} frame The frame.
+   */
+  update (
+    time,
+    // frame,
+  ) {}
+}
+// "jsdoc/check-param-names": ["error"|"warn", {"allowCommentedOutParams":true}]
+
+interface Clock {
+  /**
+   * @param time The time in seconds.
+   * @param frame The frame.
+   */
+  update: <T extends (x: string) => void>(time: number /*, frame?: Frame */) => void;
+}
+// "jsdoc/check-param-names": ["error"|"warn", {"allowCommentedOutParams":true}]
+
+/**
+ * @param time The time in seconds.
+ */
+declare function update (/* time: number */): (x: string) => void;
+// "jsdoc/check-param-names": ["error"|"warn", {"allowCommentedOutParams":true}]
+
+interface Clock {
+  /**
+   * @param time The time in seconds.
+   */
+  update(/* time: number */);
+}
+// "jsdoc/check-param-names": ["error"|"warn", {"allowCommentedOutParams":true}]
 ````
 

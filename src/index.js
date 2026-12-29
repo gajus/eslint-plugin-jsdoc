@@ -294,6 +294,9 @@ const rootTypeOptions = (skip = false) => {
       'string',
       'boolean',
       'number',
+      'void',
+      'undefined',
+      'null',
     ],
   };
 };

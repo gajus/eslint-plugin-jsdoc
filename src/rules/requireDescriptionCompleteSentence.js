@@ -73,11 +73,22 @@ const isNewLinePrecededByAPeriod = (text) => {
 };
 
 /**
+ * A URL at the start of a sentence keeps its lowercase scheme.
  * @param {string} str
  * @returns {boolean}
  */
 const isCapitalized = (str) => {
-  return str[0] === str[0].toUpperCase();
+  return str[0] === str[0].toUpperCase() || /^[a-z][a-z\d+.\-]*:\/\//v.test(str);
+};
+
+/**
+ * @param {string} paragraph
+ * @returns {boolean} Whether each line is only a URL, so there is no sentence
+ */
+const hasOnlyUrls = (paragraph) => {
+  return paragraph.trim().split('\n').every((line) => {
+    return /^\s*[a-z][a-z\d+.\-]*:\/\/\S+\s*$/v.test(line);
+  });
 };
 
 /**
@@ -123,6 +134,10 @@ const validateDescription = (
   const paragraphs = extractParagraphs(descriptionNoHeadings).filter(Boolean);
 
   return paragraphs.some((paragraph, parIdx) => {
+    if (hasOnlyUrls(paragraph)) {
+      return false;
+    }
+
     const sentences = extractSentences(paragraph, abbreviationsRegex);
 
     const fix = /** @type {import('eslint').Rule.ReportFixer} */ (fixer) => {

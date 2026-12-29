@@ -15,6 +15,7 @@ Requires that block description, explicit `@description`, and
 * Text within inline tags `{...}` or within triple backticks are not checked for sentence divisions.
 * Periods after items within the `abbreviations` option array are not treated
   as sentence endings.
+* A sentence may start with a URL, and a paragraph with only URLs is not checked.
 
 ## Fixer
 

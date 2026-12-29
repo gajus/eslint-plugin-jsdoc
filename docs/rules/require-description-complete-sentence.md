@@ -25,6 +25,7 @@ Requires that block description, explicit `@description`, and
 * Text within inline tags `{...}` or within triple backticks are not checked for sentence divisions.
 * Periods after items within the `abbreviations` option array are not treated
   as sentence endings.
+* A sentence may start with a URL, and a paragraph with only URLs is not checked.
 
 <a name="user-content-require-description-complete-sentence-fixer"></a>
 <a name="require-description-complete-sentence-fixer"></a>
@@ -579,6 +580,12 @@ function quux () {}
  */
 function quux (name) {}
 // Message: Sentences must end with a period.
+
+/**
+ * https://example.com describes the format
+ */
+function quux () {}
+// Message: Sentences must end with a period.
 ````
 
 
@@ -1031,5 +1038,24 @@ function quux () {}
  * @param opts The options. {@link Options} lists them.
  */
 function quux (opts) {}
+
+/**
+ * https://tc39.es/ecma262/#sec-tostring
+ */
+function quux () {}
+
+/**
+ * Converts a value to a string.
+ *
+ * https://tc39.es/ecma262/#sec-tostring
+ * https://tc39.es/ecma262/#sec-toprimitive
+ * @param foo https://example.com/foo
+ */
+function quux (foo) {}
+
+/**
+ * Reads the page. https://example.com describes its format.
+ */
+function quux () {}
 ````
 

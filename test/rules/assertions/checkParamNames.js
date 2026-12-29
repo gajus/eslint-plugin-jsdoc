@@ -2304,6 +2304,87 @@ export default /** @type {import('../index.js').TestCases} */ ({
           function quux ($$payload) {}
       `,
     },
+    {
+      code: `
+          /**
+           * @param {number} time The time in seconds.
+           * @param {object} frame The frame.
+           */
+          function update (time /*, camera */) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@param "frame" does not match an existing function parameter.',
+          suggestions: [
+            {
+              desc: 'Remove the extra @param "frame".',
+              output: `
+          /**
+           * @param {number} time The time in seconds.
+           */
+          function update (time /*, camera */) {}
+      `,
+            },
+          ],
+        },
+      ],
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @param {object} options The options.
+           */
+          function render ({scale} /* options */) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing @param "options.scale"',
+        },
+      ],
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @param {number} time The time in seconds.
+           * @param {object} frame The frame.
+           */
+          const update = time => (/* frame */ time);
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@param "frame" does not match an existing function parameter.',
+          suggestions: [
+            {
+              desc: 'Remove the extra @param "frame".',
+              output: `
+          /**
+           * @param {number} time The time in seconds.
+           */
+          const update = time => (/* frame */ time);
+      `,
+            },
+          ],
+        },
+      ],
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -3280,6 +3361,108 @@ export default /** @type {import('../index.js').TestCases} */ ({
       options: [
         {
           disableMissingParamChecks: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @param {object} frame The frame.
+           */
+          function update (/* frame */) {}
+      `,
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @param {object} renderer The renderer.
+           * @param {number} time The time in seconds.
+           * @param {object} frame The frame.
+           * @param {number} frame.id The ID of the frame.
+           * @param {boolean} [force] Whether to update anyway.
+           */
+          function update (renderer, /* time, frame, */ force) {}
+      `,
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          class Clock {
+            /**
+             * @param {number} time The time in seconds.
+             * @param {object} frame The frame.
+             */
+            update (
+              time,
+              // frame,
+            ) {}
+          }
+      `,
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          interface Clock {
+            /**
+             * @param time The time in seconds.
+             * @param frame The frame.
+             */
+            update: <T extends (x: string) => void>(time: number /*, frame?: Frame */) => void;
+          }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @param time The time in seconds.
+           */
+          declare function update (/* time: number */): (x: string) => void;
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          interface Clock {
+            /**
+             * @param time The time in seconds.
+             */
+            update(/* time: number */);
+          }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          allowCommentedOutParams: true,
         },
       ],
     },

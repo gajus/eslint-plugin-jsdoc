@@ -411,6 +411,26 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @yields {string | (number | undefined)}
+           */
+          function * quux () {
+            yield;
+          }
+      `,
+    },
+    {
+      code: `
+          /**
+           * @yields {(string | undefined)}
+           */
+          function * quux () {
+            yield;
+          }
+      `,
+    },
+    {
+      code: `
+          /**
            * @yields { void } Foo.
            */
           function quux () {}
@@ -758,6 +778,21 @@ export default /** @type {import('../index.js').TestCases} */ ({
            */
           function * quux (foo) {
 
+          }
+      `,
+      options: [
+        {
+          next: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @next {string | (number | undefined)}
+           */
+          function * quux () {
+            yield 'value';
           }
       `,
       options: [

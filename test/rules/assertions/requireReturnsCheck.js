@@ -6,6 +6,24 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+      /**
+       * @returns {Array<string | (number | undefined)>} The matching values.
+       */
+      function lookup(found) {
+        if (found) {
+          return ['found'];
+        }
+      }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'JSDoc @returns declaration present but return expression not available in function.',
+        },
+      ],
+    },
+    {
+      code: `
           /**
            * @returns
            */
@@ -1735,6 +1753,34 @@ export default /** @type {import('../index.js').TestCases} */ ({
       function maybeTrue() {
         if (Math.random() > 0.5) {
           return true;
+        }
+      }
+      `,
+    },
+    {
+      code: `
+      /**
+       * @returns {string | (number | undefined)} The matching value, if found.
+       */
+      function lookup(found) {
+        if (found) {
+          return 'found';
+        }
+      }
+      `,
+    },
+    {
+      code: `
+      /**
+       * @typedef {string | (number | undefined)} T
+       */
+
+      /**
+       * @returns {T}
+       */
+      function lookup(found) {
+        if (found) {
+          return 'found';
         }
       }
       `,
