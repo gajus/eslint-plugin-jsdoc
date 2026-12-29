@@ -1,3 +1,5 @@
+import getArgumentParams from './getArgumentParams.js';
+
 /**
  * @typedef {import('estree').Node|
  *   import('@typescript-eslint/types').TSESTree.Node} ESTreeOrTypeScriptNode
@@ -398,7 +400,7 @@ const hasNonEmptyResolverCall = (node, resolverName) => {
     case 'FunctionExpression': {
     // Shadowing
       if (/** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
-        node.params[0]
+        getArgumentParams(node.params)[0]
       )?.name === resolverName) {
         return false;
       }
@@ -649,14 +651,18 @@ const hasValueOrExecutorHasNonEmptyResolveValue = (node, anyPromiseAsReturn, all
         ).arguments[0]
       ) || {};
 
-    if (!params?.length) {
+    const [
+      resolver,
+    ] = getArgumentParams(params ?? []);
+
+    if (!resolver) {
       return false;
     }
 
     const {
       name: resolverName,
     } = /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
-      params[0]
+      resolver
     );
 
     return hasNonEmptyResolverCall(body, resolverName);

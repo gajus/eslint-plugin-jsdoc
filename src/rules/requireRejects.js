@@ -1,14 +1,42 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import getArgumentParams from '../utils/getArgumentParams.js';
+
+/**
+ * Checks if a Promise executor calls its second parameter, be it directly or
+ * in a nested function such as a callback
+ * @param {import('estree').ArrowFunctionExpression|import('estree').FunctionExpression} executor
+ * @param {import('eslint').Scope.ScopeManager} scopeManager
+ * @returns {boolean}
+ */
+const callsRejector = (executor, scopeManager) => {
+  const rejector = getArgumentParams(executor.params)[1];
+
+  return scopeManager.getDeclaredVariables(executor).some(({
+    identifiers,
+    references,
+  }) => {
+    return identifiers[0] === rejector && references.some(({
+      identifier,
+    }) => {
+      const parent = /** @type {import('estree').CallExpression} */ (
+        /** @type {import('eslint').Rule.Node} */ (identifier).parent
+      );
+
+      return parent.type === 'CallExpression' && parent.callee === identifier;
+    });
+  });
+};
 
 /**
  * Checks if a node or its children contain Promise rejection patterns
  * @param {import('eslint').Rule.Node} node
+ * @param {import('eslint').Scope.ScopeManager} scopeManager
  * @param {boolean} [innerFunction]
  * @param {boolean} [isAsync]
  * @returns {boolean}
  */
 // eslint-disable-next-line complexity -- Temporary
-const hasRejectValue = (node, innerFunction, isAsync) => {
+const hasRejectValue = (node, scopeManager, innerFunction, isAsync) => {
   if (!node) {
     return false;
   }
@@ -22,16 +50,16 @@ const hasRejectValue = (node, innerFunction, isAsync) => {
       if (innerFunction) {
         // Preserve the enclosing function's async context when checking nested
         //   functions, at any depth
-        return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.body), true, isAsync);
+        return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.body), scopeManager, true, isAsync);
       }
 
       // This is the top-level function we're checking
-      return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.body), true, node.async);
+      return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.body), scopeManager, true, node.async);
     }
 
     case 'BlockStatement': {
       return node.body.some((bodyNode) => {
-        return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (bodyNode), innerFunction, isAsync);
+        return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (bodyNode), scopeManager, innerFunction, isAsync);
       });
     }
 
@@ -68,15 +96,15 @@ const hasRejectValue = (node, innerFunction, isAsync) => {
     case 'WhileStatement':
 
     case 'WithStatement': {
-      return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.body), innerFunction, isAsync);
+      return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.body), scopeManager, innerFunction, isAsync);
     }
 
     case 'ExpressionStatement': {
-      return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.expression), innerFunction, isAsync);
+      return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.expression), scopeManager, innerFunction, isAsync);
     }
 
     case 'IfStatement': {
-      return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.consequent), innerFunction, isAsync) || hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.alternate), innerFunction, isAsync);
+      return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.consequent), scopeManager, innerFunction, isAsync) || hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.alternate), scopeManager, innerFunction, isAsync);
     }
 
     case 'NewExpression': {
@@ -85,7 +113,8 @@ const hasRejectValue = (node, innerFunction, isAsync) => {
         const executor = node.arguments[0];
         if (executor.type === 'ArrowFunctionExpression' || executor.type === 'FunctionExpression') {
           // Check if the executor has reject() calls
-          return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (executor.body), false, false);
+          return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (executor.body), scopeManager, false, false) ||
+            callsRejector(executor, scopeManager);
         }
       }
 
@@ -94,7 +123,7 @@ const hasRejectValue = (node, innerFunction, isAsync) => {
 
     case 'ReturnStatement': {
       if (node.argument) {
-        return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.argument), innerFunction, isAsync);
+        return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.argument), scopeManager, innerFunction, isAsync);
       }
 
       return false;
@@ -104,7 +133,7 @@ const hasRejectValue = (node, innerFunction, isAsync) => {
       return node.cases.some(
         (someCase) => {
           return someCase.consequent.some((nde) => {
-            return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (nde), innerFunction, isAsync);
+            return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (nde), scopeManager, innerFunction, isAsync);
           });
         },
       );
@@ -118,9 +147,9 @@ const hasRejectValue = (node, innerFunction, isAsync) => {
     // A rejection in the `try` block escapes only when there is no `catch`; one
     //   in the `catch` or `finally` block always does.
     case 'TryStatement': {
-      return (!node.handler && hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.block), innerFunction, isAsync)) ||
-        hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.handler && node.handler.body), innerFunction, isAsync) ||
-        hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.finalizer), innerFunction, isAsync);
+      return (!node.handler && hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.block), scopeManager, innerFunction, isAsync)) ||
+        hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.handler && node.handler.body), scopeManager, innerFunction, isAsync) ||
+        hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.finalizer), scopeManager, innerFunction, isAsync);
     }
 
     default: {
@@ -147,6 +176,7 @@ const canSkip = (utils) => {
 export default iterateJsdoc(({
   node,
   report,
+  sourceCode,
   utils,
 }) => {
   if (canSkip(utils)) {
@@ -181,7 +211,7 @@ export default iterateJsdoc(({
 
     // For async functions, check for throw statements
     // For regular functions, check for Promise.reject or reject calls
-    return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node));
+    return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node), sourceCode.scopeManager);
   };
 
   if (shouldReport()) {

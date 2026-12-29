@@ -7,6 +7,98 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        /**
+         * @param { string } cfg
+         * @param {number} cfg.id
+         */
+        function render (cfg) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@param "cfg" with documented properties must not have type "string".',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'string',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {boolean} cfg
+         * @param {number} cfg.id
+         * @param {number} stale.port
+         */
+        function render (cfg) {}
+      `,
+      errors: [
+        {
+          line: 5,
+          message: '@param path declaration ("stale.port") root node name ("stale") does not match previous real parameter name ("cfg").',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'boolean',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {boolean} cfg
+         * @see related
+         * @param {string} cfg.name
+         * @param {boolean} cfg.ok
+         */
+        function render (cfg) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@param "cfg" with documented properties must not have type "boolean".',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'boolean',
+            'string',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {MyType} cfg
+         * @param {string} cfg[].name
+         */
+        function render (cfg) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@param "cfg" with documented properties must not have type "MyType".',
+        },
+      ],
+      options: [
+        {
+          disallowedRootTypes: [
+            'MyType',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
         export abstract class Repository<T> {
           /**
            * Finds an entity.
@@ -2212,8 +2304,148 @@ export default /** @type {import('../index.js').TestCases} */ ({
           function quux ($$payload) {}
       `,
     },
+    {
+      code: `
+          /**
+           * @param {number} time The time in seconds.
+           * @param {object} frame The frame.
+           */
+          function update (time /*, camera */) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@param "frame" does not match an existing function parameter.',
+          suggestions: [
+            {
+              desc: 'Remove the extra @param "frame".',
+              output: `
+          /**
+           * @param {number} time The time in seconds.
+           */
+          function update (time /*, camera */) {}
+      `,
+            },
+          ],
+        },
+      ],
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @param {object} options The options.
+           */
+          function render ({scale} /* options */) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing @param "options.scale"',
+        },
+      ],
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @param {number} time The time in seconds.
+           * @param {object} frame The frame.
+           */
+          const update = time => (/* frame */ time);
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@param "frame" does not match an existing function parameter.',
+          suggestions: [
+            {
+              desc: 'Remove the extra @param "frame".',
+              output: `
+          /**
+           * @param {number} time The time in seconds.
+           */
+          const update = time => (/* frame */ time);
+      `,
+            },
+          ],
+        },
+      ],
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @param {boolean} cfg
+         * @param {string} cfg.name
+         */
+        function render (cfg) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {string} title
+         * @param {object} cfg
+         * @param {string} cfg.name
+         */
+        function render (title, cfg) {}
+      `,
+      options: [
+        {
+          disallowedRootTypes: [
+            'string',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {Array<string>} cfg
+         * @param {number} cfg.length
+         */
+        function render (cfg) {}
+      `,
+      options: [
+        {
+          disallowedRootTypes: [
+            'string',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {string} cfg
+         * @param {number} cfg.length
+         */
+        function render (cfg) {}
+      `,
+      options: [
+        {
+          checkDestructured: false,
+          disallowedRootTypes: [
+            'string',
+          ],
+        },
+      ],
+    },
     {
       code: `
         /**
@@ -3129,6 +3361,108 @@ export default /** @type {import('../index.js').TestCases} */ ({
       options: [
         {
           disableMissingParamChecks: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @param {object} frame The frame.
+           */
+          function update (/* frame */) {}
+      `,
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @param {object} renderer The renderer.
+           * @param {number} time The time in seconds.
+           * @param {object} frame The frame.
+           * @param {number} frame.id The ID of the frame.
+           * @param {boolean} [force] Whether to update anyway.
+           */
+          function update (renderer, /* time, frame, */ force) {}
+      `,
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          class Clock {
+            /**
+             * @param {number} time The time in seconds.
+             * @param {object} frame The frame.
+             */
+            update (
+              time,
+              // frame,
+            ) {}
+          }
+      `,
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          interface Clock {
+            /**
+             * @param time The time in seconds.
+             * @param frame The frame.
+             */
+            update: <T extends (x: string) => void>(time: number /*, frame?: Frame */) => void;
+          }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @param time The time in seconds.
+           */
+          declare function update (/* time: number */): (x: string) => void;
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          allowCommentedOutParams: true,
+        },
+      ],
+    },
+    {
+      code: `
+          interface Clock {
+            /**
+             * @param time The time in seconds.
+             */
+            update(/* time: number */);
+          }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          allowCommentedOutParams: true,
         },
       ],
     },

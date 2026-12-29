@@ -25,6 +25,7 @@ Requires that block description, explicit `@description`, and
 * Text within inline tags `{...}` or within triple backticks are not checked for sentence divisions.
 * Periods after items within the `abbreviations` option array are not treated
   as sentence endings.
+* A sentence may start with a URL, and a paragraph with only URLs is not checked.
 
 <a name="user-content-require-description-complete-sentence-fixer"></a>
 <a name="require-description-complete-sentence-fixer"></a>
@@ -538,10 +539,67 @@ function quux () {}
 // Message: Sentences should start with an uppercase character.
 
 /**
+ * numeric id for built-ins ({@link FONT_FAMILY}), qualified name.
+ */
+const a = 1;
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * Creates the store. it returns a {@link Store} which
+ * `{ id, label }` entries are added to.
+ */
+function quux () {}
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * @param foo {@link Bar} foo is.
+ * foo {@link Bar}
+ */
+function quux (foo) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"tags":["param"]}]
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * @param {Bar}
+ * foo {@link Bar} foo is.
+ * foo {@link Bar}
+ */
+function quux (foo) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"tags":["param"]}]
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * @returns {foo} The value.
+ * foo
+ */
+function quux (foo) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"tags":["returns"]}]
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * Creates the store.
+ * @param opts the options of {@link Store
+ * the store} to create.
+ * @returns the store, see {@link Store}
+ * for its options.
+ */
+function quux (opts) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"tags":["param","returns"]}]
+// Message: Sentences should start with an uppercase character.
+
+/**
  * Desc. use e.g. this one.
  */
 function quux () {}
 // "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g."]}]
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * Desc. e.g. this one, or i.e.
+ * that one.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g.","i.e."]}]
 // Message: Sentences should start with an uppercase character.
 
 /**
@@ -578,6 +636,12 @@ function quux () {}
  * @param {string} name The name without the '$' prefix
  */
 function quux (name) {}
+// Message: Sentences must end with a period.
+
+/**
+ * https://example.com describes the format
+ */
+function quux () {}
 // Message: Sentences must end with a period.
 ````
 
@@ -1031,5 +1095,24 @@ function quux () {}
  * @param opts The options. {@link Options} lists them.
  */
 function quux (opts) {}
+
+/**
+ * https://tc39.es/ecma262/#sec-tostring
+ */
+function quux () {}
+
+/**
+ * Converts a value to a string.
+ *
+ * https://tc39.es/ecma262/#sec-tostring
+ * https://tc39.es/ecma262/#sec-toprimitive
+ * @param foo https://example.com/foo
+ */
+function quux (foo) {}
+
+/**
+ * Reads the page. https://example.com describes its format.
+ */
+function quux () {}
 ````
 

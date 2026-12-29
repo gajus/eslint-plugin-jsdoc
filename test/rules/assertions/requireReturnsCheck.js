@@ -6,6 +6,24 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+      /**
+       * @returns {Array<string | (number | undefined)>} The matching values.
+       */
+      function lookup(found) {
+        if (found) {
+          return ['found'];
+        }
+      }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'JSDoc @returns declaration present but return expression not available in function.',
+        },
+      ],
+    },
+    {
+      code: `
           /**
            * @returns
            */
@@ -955,6 +973,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * The callback has a \`resolve\` of its own.
+         * @returns {Promise<number>}
+         */
+        function quux () {
+          return new Promise((resolve) => {
+            ask(function (this: Foo, resolve) {
+              resolve(5);
+            });
+          });
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'JSDoc @returns declaration present but return expression not available in function.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          exemptAsync: false,
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -1742,6 +1789,34 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * @returns {string | (number | undefined)} The matching value, if found.
+       */
+      function lookup(found) {
+        if (found) {
+          return 'found';
+        }
+      }
+      `,
+    },
+    {
+      code: `
+      /**
+       * @typedef {string | (number | undefined)} T
+       */
+
+      /**
+       * @returns {T}
+       */
+      function lookup(found) {
+        if (found) {
+          return 'found';
+        }
+      }
+      `,
+    },
+    {
+      code: `
+      /**
        * @param {string} name
        *
        * @typedef {void | { loadTime: number; runTime: number; totalTime: number }} PerfResult
@@ -2102,6 +2177,26 @@ export default /** @type {import('../index.js').TestCases} */ ({
             }
           }
       `,
+    },
+    {
+      code: `
+        /**
+         * @returns {Promise<number>}
+         */
+        function quux () {
+          return new Promise(function (this: void, resolve) {
+            resolve(5);
+          });
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          exemptAsync: false,
+        },
+      ],
     },
   ],
 });

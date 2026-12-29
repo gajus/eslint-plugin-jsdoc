@@ -22,7 +22,7 @@ be removed even if it has a different type or description).
 |||
 |---|---|
 |Context|Everywhere|
-|Options|`enableFixer`|
+|Options|`disallowedRootTypes`, `enableFixer`|
 |Tags|`property`|
 |Aliases|`prop`|
 |Recommended|true|

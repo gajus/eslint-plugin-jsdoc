@@ -1,4 +1,5 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import reportDisallowedRootTypes from '../utils/reportDisallowedRootTypes.js';
 
 /**
  * @param {import('../jsdocUtils.js').ParamNameInfo} parameter
@@ -31,6 +32,85 @@ const getSimpleParameterName = (parameter) => {
  */
 const isPropertyOf = (name, root) => {
   return name.startsWith(`${root}.`) || name.startsWith(`${root}[].`);
+};
+
+/**
+ * @param {import('eslint').AST.Token} token
+ * @returns {boolean}
+ */
+const isOpeningParenthesis = ({
+  type,
+  value,
+}) => {
+  return type === 'Punctuator' && value === '(';
+};
+
+/**
+ * @param {import('eslint').AST.Token} token
+ * @returns {boolean}
+ */
+const isClosingParenthesis = ({
+  type,
+  value,
+}) => {
+  return type === 'Punctuator' && value === ')';
+};
+
+/**
+ * The names of the parameters which are only in a comment of the signature, as
+ *   `b` and `c` in `function f (a /*, b, c *\/) {}`. A comment beside a
+ *   parameter, with no comma between them, is about that parameter.
+ * @param {import('@typescript-eslint/types').TSESTree.Node} node
+ * @param {import('eslint').SourceCode} sourceCode
+ * @returns {string[]}
+ */
+const getCommentedOutParamNames = (node, sourceCode) => {
+  const func = /** @type {import('@typescript-eslint/types').TSESTree.FunctionDeclaration} */ (
+    // A property is only checked if it has a function type
+    node.type === 'TSPropertySignature' ?
+      /** @type {import('@typescript-eslint/types').TSESTree.TSTypeAnnotation} */ (node.typeAnnotation).typeAnnotation :
+      node
+  );
+  const {
+    body,
+    params,
+    returnType,
+    typeParameters,
+  } = func;
+  const afterParams = /** @type {import('estree').Node|undefined} */ (returnType ?? body);
+  const opening = typeParameters ?
+    sourceCode.getTokenAfter(/** @type {import('estree').Node} */ (/** @type {unknown} */ (typeParameters)), isOpeningParenthesis) :
+    sourceCode.getFirstToken(/** @type {import('eslint').Rule.Node} */ (func), isOpeningParenthesis);
+  const closing = afterParams ?
+    sourceCode.getTokenBefore(afterParams, isClosingParenthesis) :
+    sourceCode.getLastToken(/** @type {import('eslint').Rule.Node} */ (func), isClosingParenthesis);
+
+  // An arrow function may have no parentheses (`a => (b)`)
+  if (!opening || !closing || opening.range[0] > closing.range[0]) {
+    return [];
+  }
+
+  // The signature with `\0` for the actual parameters
+  const signature = sourceCode.getTokensBetween(opening, closing, {
+    includeComments: true,
+  }).map(({
+    range,
+    value,
+  }) => {
+    const [
+      start,
+      end,
+    ] = /** @type {[number, number]} */ (range);
+
+    return params.some((param) => {
+      return param.range[0] <= start && end <= param.range[1];
+    }) ? '\0' : value;
+  }).join(' ');
+
+  return signature.split(',').flatMap((part) => {
+    // `name`, `...name`, `name = default` and `name?: type`, but not a text
+    return part.match(/^\s*(?:\.{3})?([\p{ID_Start}$_][\p{ID_Continue}$]*)\s*(?:(?:=|\??:)[^\0]*)?$/v)?.[1] ?? [];
+  });
 };
 
 const contentKeys = /** @type {const} */ ([
@@ -174,6 +254,7 @@ const makeParamOrderFix = (
  * @param {boolean} checkDestructured
  * @param {boolean} checkRestProperty
  * @param {RegExp} checkTypesRegex
+ * @param {string[]} commentedOutParamNames
  * @param {boolean} disableExtraPropertyReporting
  * @param {boolean} disableMissingParamChecks
  * @param {boolean} duplicateParams
@@ -193,6 +274,7 @@ const validateParameterNames = (
   checkDestructured,
   checkRestProperty,
   checkTypesRegex,
+  commentedOutParamNames,
   disableExtraPropertyReporting,
   disableMissingParamChecks,
   duplicateParams,
@@ -203,7 +285,9 @@ const validateParameterNames = (
   const paramTags = Object.entries(jsdoc.tags).filter(([
     , tag,
   ]) => {
-    return tag.tag === targetTagName;
+    return tag.tag === targetTagName && !commentedOutParamNames.some((name) => {
+      return tag.name.trim() === name || isPropertyOf(tag.name, name);
+    });
   });
   const paramTagsNonNested = paramTags.filter(([
     , tag,
@@ -721,9 +805,11 @@ export default iterateJsdoc(({
   jsdoc,
   node,
   report,
+  sourceCode,
   utils,
 }) => {
   const {
+    allowCommentedOutParams = false,
     allowExtraTrailingParamDocs,
     badParamNames = false,
     badParamOrder = true,
@@ -732,6 +818,7 @@ export default iterateJsdoc(({
     checkTypesPattern = '/^(?:[oO]bject|[aA]rray|PlainObject|Generic(?:Object|Array))$/',
     disableExtraPropertyReporting = false,
     disableMissingParamChecks = false,
+    disallowedRootTypes = [],
     duplicateParams = true,
     enableFixer = false,
     extraParams = false,
@@ -773,6 +860,7 @@ export default iterateJsdoc(({
     checkDestructured,
     checkRestProperty,
     checkTypesRegex,
+    allowCommentedOutParams ? getCommentedOutParamNames(nde, sourceCode) : [],
     disableExtraPropertyReporting,
     disableMissingParamChecks,
     duplicateParams,
@@ -788,9 +876,15 @@ export default iterateJsdoc(({
     return;
   }
 
-  validateParameterNamesDeep(
+  const pathError = validateParameterNamesDeep(
     targetTagName, allowExtraTrailingParamDocs, jsdocParameterNamesDeep, jsdoc, report,
   );
+
+  if (!pathError && disallowedRootTypes.length) {
+    reportDisallowedRootTypes(
+      jsdocParameterNamesDeep, disallowedRootTypes, jsdoc, report,
+    );
+  }
 }, {
   contextDefaults: allowedNodes,
   meta: {
@@ -804,6 +898,12 @@ export default iterateJsdoc(({
       {
         additionalProperties: false,
         properties: {
+          allowCommentedOutParams: {
+            description: `If set to \`true\`, \`@param\` may document a parameter which is only in a comment
+of the function signature, as projects do with unused parameters (e.g.,
+\`update (/* frame */) {}\`). Defaults to \`false\`.`,
+            type: 'boolean',
+          },
           allowExtraTrailingParamDocs: {
             description: `If set to \`true\`, this option will allow extra \`@param\` definitions (e.g.,
 representing future expected or virtual params) to be present without needing
@@ -882,6 +982,23 @@ that are available and actually used in the function.`,
           disableMissingParamChecks: {
             description: 'Whether to avoid checks for missing `@param` definitions. Defaults to `false`. Change to `true` if you want to be able to omit properties.',
             type: 'boolean',
+          },
+          disallowedRootTypes: {
+            description: `List types to reject on a top-level root with documented properties.
+Matching is case-sensitive and ignores surrounding whitespace inside
+the braces. For example, ["string"] rejects a string root cfg when
+cfg.name is documented. It allows string leaves and does not check
+cfg.sub even when cfg.sub.a is documented. The rule alone defaults to an empty list.
+JavaScript presets (including \`typescript-flavor\`) reject \`string\`,
+\`boolean\`, \`number\`, \`void\`, \`undefined\` and \`null\`. TypeScript and TSDoc
+presets leave this list empty.
+Set \`disallowedRootTypes\` to \`[]\` to keep only the other checks.
+This check requires \`checkDestructured\` (on by default).`,
+            items: {
+              minLength: 1,
+              type: 'string',
+            },
+            type: 'array',
           },
           duplicateParams: {
             description: 'Whether to report duplicate `@param` definitions. Defaults to `true`.',

@@ -14,6 +14,7 @@ const isAccessor = (node) => {
 
 export default iterateJsdoc(({
   context,
+  jsdoc,
   node,
   utils,
 }) => {
@@ -66,7 +67,28 @@ export default iterateJsdoc(({
   ]);
   for (const tag of defaultTags) {
     if (tag.description.trim()) {
-      utils.reportJSDoc(`Default values are not permitted on @${tag.tag}.`, tag, () => {
+      const lastValueLine = tag.source.findLastIndex(({
+        tokens,
+      }) => {
+        return Boolean(tokens.description.trim());
+      });
+      // Text after a blank line may be documentation, not part of the value.
+      const hasBlankLine = tag.source.some(({
+        tokens,
+      }, index) => {
+        return index > 0 && index < lastValueLine && !tokens.description.trim();
+      });
+
+      utils.reportJSDoc(`Default values are not permitted on @${tag.tag}.`, tag, hasBlankLine ? null : () => {
+        if (lastValueLine > 0) {
+          if (tag.source[lastValueLine].tokens.end) {
+            utils.moveClosingDelimiterToOwnLine();
+          }
+
+          jsdoc.source.splice(jsdoc.source.indexOf(tag.source[0]) + 1, lastValueLine);
+          tag.source.splice(1, lastValueLine);
+        }
+
         utils.changeTag(tag, {
           description: '',
           postTag: '',

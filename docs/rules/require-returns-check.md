@@ -100,6 +100,16 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @returns {Array<string | (number | undefined)>} The matching values.
+ */
+function lookup(found) {
+  if (found) {
+    return ['found'];
+  }
+}
+// Message: JSDoc @returns declaration present but return expression not available in function.
+
+/**
  * @returns
  */
 function quux (foo) {
@@ -594,6 +604,20 @@ function quux (kind) {
 function log () {
   console.log(1);
 }
+// Message: JSDoc @returns declaration present but return expression not available in function.
+
+/**
+ * The callback has a `resolve` of its own.
+ * @returns {Promise<number>}
+ */
+function quux () {
+  return new Promise((resolve) => {
+    ask(function (this: Foo, resolve) {
+      resolve(5);
+    });
+  });
+}
+// "jsdoc/require-returns-check": ["error"|"warn", {"exemptAsync":false}]
 // Message: JSDoc @returns declaration present but return expression not available in function.
 ````
 
@@ -1134,6 +1158,28 @@ function maybeTrue() {
 }
 
 /**
+ * @returns {string | (number | undefined)} The matching value, if found.
+ */
+function lookup(found) {
+  if (found) {
+    return 'found';
+  }
+}
+
+/**
+ * @typedef {string | (number | undefined)} T
+ */
+
+/**
+ * @returns {T}
+ */
+function lookup(found) {
+  if (found) {
+    return 'found';
+  }
+}
+
+/**
  * @param {string} name
  *
  * @typedef {void | { loadTime: number; runTime: number; totalTime: number }} PerfResult
@@ -1410,5 +1456,15 @@ function quux (kind) {
     return 'other';
   }
 }
+
+/**
+ * @returns {Promise<number>}
+ */
+function quux () {
+  return new Promise(function (this: void, resolve) {
+    resolve(5);
+  });
+}
+// "jsdoc/require-returns-check": ["error"|"warn", {"exemptAsync":false}]
 ````
 
