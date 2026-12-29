@@ -283,6 +283,82 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        /**
+         * @public
+         * The element tree.
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@public should be empty.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        /**
+         * @internal
+         * {@link Foo} bar
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@internal should be empty.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        /**
+         * @internal {Foo}
+         * bar
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@internal should be empty.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        /**
+         * @internal extra text
+         * on two lines
+         * @async extra text
+         */
+        async function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@internal should be empty.',
+        },
+        {
+          line: 5,
+          message: '@async should be empty.',
+        },
+      ],
+      output: `
+        /**
+         * @internal extra text
+         * on two lines
+         * @async
+         */
+        async function quux () {}
+      `,
+    },
+    {
+      code: `
         /** @private A */
         const a = "a";
       `,

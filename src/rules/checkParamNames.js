@@ -1,4 +1,5 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import reportDisallowedRootTypes from '../utils/reportDisallowedRootTypes.js';
 
 /**
  * @param {import('../jsdocUtils.js').ParamNameInfo} parameter
@@ -817,6 +818,7 @@ export default iterateJsdoc(({
     checkTypesPattern = '/^(?:[oO]bject|[aA]rray|PlainObject|Generic(?:Object|Array))$/',
     disableExtraPropertyReporting = false,
     disableMissingParamChecks = false,
+    disallowedRootTypes = [],
     duplicateParams = true,
     enableFixer = false,
     extraParams = false,
@@ -874,9 +876,15 @@ export default iterateJsdoc(({
     return;
   }
 
-  validateParameterNamesDeep(
+  const pathError = validateParameterNamesDeep(
     targetTagName, allowExtraTrailingParamDocs, jsdocParameterNamesDeep, jsdoc, report,
   );
+
+  if (!pathError && disallowedRootTypes.length) {
+    reportDisallowedRootTypes(
+      jsdocParameterNamesDeep, disallowedRootTypes, jsdoc, report,
+    );
+  }
 }, {
   contextDefaults: allowedNodes,
   meta: {
@@ -974,6 +982,23 @@ that are available and actually used in the function.`,
           disableMissingParamChecks: {
             description: 'Whether to avoid checks for missing `@param` definitions. Defaults to `false`. Change to `true` if you want to be able to omit properties.',
             type: 'boolean',
+          },
+          disallowedRootTypes: {
+            description: `List types to reject on a top-level root with documented properties.
+Matching is case-sensitive and ignores surrounding whitespace inside
+the braces. For example, ["string"] rejects a string root cfg when
+cfg.name is documented. It allows string leaves and does not check
+cfg.sub even when cfg.sub.a is documented. The rule alone defaults to an empty list.
+JavaScript presets (including \`typescript-flavor\`) reject \`string\`,
+\`boolean\`, \`number\`, \`void\`, \`undefined\` and \`null\`. TypeScript and TSDoc
+presets leave this list empty.
+Set \`disallowedRootTypes\` to \`[]\` to keep only the other checks.
+This check requires \`checkDestructured\` (on by default).`,
+            items: {
+              minLength: 1,
+              type: 'string',
+            },
+            type: 'array',
           },
           duplicateParams: {
             description: 'Whether to report duplicate `@param` definitions. Defaults to `true`.',
