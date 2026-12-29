@@ -229,6 +229,9 @@ includeCode
 
 Auto-removes types that are redundant with the [`typed` option](#user-content-typed).
 
+The text of a removed tag is kept. If another tag comes before it, the text
+would become a part of that tag, so there is no fix then.
+
 For `@property` and `@prop` tags flagged by that option, the fixer can instead
 move each description onto the matching property. This happens when every
 such tag has the form `@prop NAME - description`, `NAME` is a property of the
@@ -376,6 +379,46 @@ The following patterns are considered problems:
 let a;
 // "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
 // Message: '@type' is redundant when using a type system.
+
+/** @override Runs it again. */
+function quux () {}
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@override' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.
+
+/**
+ * Prior description.
+ * @method
+ * Updates the resources.
+ */
+function quux () {}
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@method' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.
+
+/**
+ * @module elements/XView - A container.
+ *
+ * Attributes: none.
+ */
+export const a = 1;
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@module' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.
+
+/**
+ * @template
+ * The type.
+ */
+let a;
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@template' without a name is redundant when using a type system.
+
+/**
+ * @param foo The foo.
+ * @override
+ * Runs it again.
+ */
+function quux (foo) {}
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@override' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.
 
 class A {
   /**
