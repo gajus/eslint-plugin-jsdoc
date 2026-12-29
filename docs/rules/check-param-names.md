@@ -15,6 +15,7 @@
     * [`checkTypesPattern`](#user-content-check-param-names-options-checktypespattern)
     * [`disableExtraPropertyReporting`](#user-content-check-param-names-options-disableextrapropertyreporting)
     * [`disableMissingParamChecks`](#user-content-check-param-names-options-disablemissingparamchecks)
+    * [`disallowedRootTypes`](#user-content-check-param-names-options-disallowedroottypes)
     * [`duplicateParams`](#user-content-check-param-names-options-duplicateparams)
     * [`enableFixer`](#user-content-check-param-names-options-enablefixer)
     * [`extraParams`](#user-content-check-param-names-options-extraparams)
@@ -189,6 +190,21 @@ that are available and actually used in the function.
 
 Whether to avoid checks for missing `@param` definitions. Defaults to `false`. Change to `true` if you want to be able to omit properties.
 
+<a name="user-content-check-param-names-options-disallowedroottypes"></a>
+<a name="check-param-names-options-disallowedroottypes"></a>
+### <code>disallowedRootTypes</code>
+
+List types to reject on a top-level root with documented properties.
+Matching is case-sensitive and ignores surrounding whitespace inside
+the braces. For example, ["string"] rejects a string root cfg when
+cfg.name is documented. It allows string leaves and does not check
+cfg.sub even when cfg.sub.a is documented. The rule alone defaults to an empty list.
+JavaScript presets (including `typescript-flavor`) reject `string`,
+`boolean`, `number`, `void`, `undefined` and `null`. TypeScript and TSDoc
+presets leave this list empty.
+Set `disallowedRootTypes` to `[]` to keep only the other checks.
+This check requires `checkDestructured` (on by default).
+
 <a name="user-content-check-param-names-options-duplicateparams"></a>
 <a name="check-param-names-options-duplicateparams"></a>
 ### <code>duplicateParams</code>
@@ -230,7 +246,7 @@ are present and can therefore be documented. Defaults to `false`.
 |||
 |---|---|
 |Context|`ArrowFunctionExpression`, `FunctionDeclaration`, `FunctionExpression`|
-|Options|`allowCommentedOutParams`, `allowExtraTrailingParamDocs`, `badParamNames`, `badParamOrder`, `checkDestructured`, `checkRestProperty`, `checkTypesPattern`, `disableExtraPropertyReporting`, `disableMissingParamChecks`, `duplicateParams`, `enableFixer`, `extraParams`, `useDefaultObjectProperties`|
+|Options|`allowCommentedOutParams`, `allowExtraTrailingParamDocs`, `badParamNames`, `badParamOrder`, `checkDestructured`, `checkRestProperty`, `checkTypesPattern`, `disableExtraPropertyReporting`, `disableMissingParamChecks`, `disallowedRootTypes`, `duplicateParams`, `enableFixer`, `extraParams`, `useDefaultObjectProperties`|
 |Tags|`param`|
 |Aliases|`arg`, `argument`|
 |Recommended|true|
@@ -242,6 +258,41 @@ are present and can therefore be documented. Defaults to `false`.
 The following patterns are considered problems:
 
 ````ts
+/**
+ * @param { string } cfg
+ * @param {number} cfg.id
+ */
+function render (cfg) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"disallowedRootTypes":["string"]}]
+// Message: @param "cfg" with documented properties must not have type "string".
+
+/**
+ * @param {boolean} cfg
+ * @param {number} cfg.id
+ * @param {number} stale.port
+ */
+function render (cfg) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"disallowedRootTypes":["boolean"]}]
+// Message: @param path declaration ("stale.port") root node name ("stale") does not match previous real parameter name ("cfg").
+
+/**
+ * @param {boolean} cfg
+ * @see related
+ * @param {string} cfg.name
+ * @param {boolean} cfg.ok
+ */
+function render (cfg) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"disallowedRootTypes":["boolean","string"]}]
+// Message: @param "cfg" with documented properties must not have type "boolean".
+
+/**
+ * @param {MyType} cfg
+ * @param {string} cfg[].name
+ */
+function render (cfg) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"disallowedRootTypes":["MyType"]}]
+// Message: @param "cfg" with documented properties must not have type "MyType".
+
 export abstract class Repository<T> {
   /**
    * Finds an entity.
@@ -1054,6 +1105,34 @@ const update = time => (/* frame */ time);
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @param {boolean} cfg
+ * @param {string} cfg.name
+ */
+function render (cfg) {}
+
+/**
+ * @param {string} title
+ * @param {object} cfg
+ * @param {string} cfg.name
+ */
+function render (title, cfg) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"disallowedRootTypes":["string"]}]
+
+/**
+ * @param {Array<string>} cfg
+ * @param {number} cfg.length
+ */
+function render (cfg) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"disallowedRootTypes":["string"]}]
+
+/**
+ * @param {string} cfg
+ * @param {number} cfg.length
+ */
+function render (cfg) {}
+// "jsdoc/check-param-names": ["error"|"warn", {"checkDestructured":false,"disallowedRootTypes":["string"]}]
+
 /**
  * Renders the button.
  * @param props The props.

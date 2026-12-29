@@ -1,8 +1,13 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import {
+  getJsdocTagsDeep,
+} from '../jsdocUtils.js';
+import reportDisallowedRootTypes from '../utils/reportDisallowedRootTypes.js';
 
 /**
  * @param {string} targetTagName
  * @param {boolean} enableFixer
+ * @param {false|{idx: number}[]} jsdocTypedefs
  * @param {import('comment-parser').Block} jsdoc
  * @param {import('../iterateJsdoc.js').Utils} utils
  * @returns {boolean}
@@ -10,9 +15,9 @@ import iterateJsdoc from '../iterateJsdoc.js';
 const validatePropertyNames = (
   targetTagName,
   enableFixer,
+  jsdocTypedefs,
   jsdoc, utils,
 ) => {
-  const jsdocTypedefs = utils.getJsdocTagsDeep('typedef');
   let propertyTagGroups;
   if (jsdocTypedefs && jsdocTypedefs.length > 1) {
     propertyTagGroups = jsdocTypedefs.map(({
@@ -120,6 +125,7 @@ export default iterateJsdoc(({
   utils,
 }) => {
   const {
+    disallowedRootTypes = [],
     enableFixer = false,
   } = context.options[0] || {};
   const jsdocPropertyNamesDeep = utils.getJsdocTagsDeep('property');
@@ -130,9 +136,11 @@ export default iterateJsdoc(({
   const targetTagName = /** @type {string} */ (utils.getPreferredTagName({
     tagName: 'property',
   }));
+  const jsdocTypedefs = utils.getJsdocTagsDeep('typedef');
   const isError = validatePropertyNames(
     targetTagName,
     enableFixer,
+    jsdocTypedefs,
     jsdoc,
     utils,
   );
@@ -141,9 +149,18 @@ export default iterateJsdoc(({
     return;
   }
 
-  validatePropertyNamesDeep(
+  const pathError = validatePropertyNamesDeep(
     targetTagName, jsdocPropertyNamesDeep, jsdoc, report,
   );
+
+  if (!pathError && disallowedRootTypes.length) {
+    // A blocked @typedef still separates properties, even though the tag
+    // preference lookup reported it and returned false.
+    const boundaries = jsdocTypedefs || getJsdocTagsDeep(jsdoc, 'typedef');
+    reportDisallowedRootTypes(
+      jsdocPropertyNamesDeep, disallowedRootTypes, jsdoc, report, boundaries,
+    );
+  }
 }, {
   iterateAllJsdocs: true,
   meta: {
@@ -156,6 +173,21 @@ export default iterateJsdoc(({
       {
         additionalProperties: false,
         properties: {
+          disallowedRootTypes: {
+            description: `List types to reject on a top-level root with documented properties.
+Matching is case-sensitive and ignores surrounding whitespace inside
+the braces. For example, ["string"] rejects a string root cfg when
+cfg.name is documented. It allows string leaves and does not check
+cfg.sub even when cfg.sub.a is documented. The rule alone defaults to an empty list.
+Presets that enable this rule reject \`string\`, \`boolean\`, \`number\`,
+\`void\`, \`undefined\` and \`null\`, including in TypeScript and TSDoc.
+Set \`disallowedRootTypes\` to \`[]\` to keep only the other checks.`,
+            items: {
+              minLength: 1,
+              type: 'string',
+            },
+            type: 'array',
+          },
           enableFixer: {
             description: `Set to \`true\` to auto-remove \`@property\` duplicates (based on
 identical names).

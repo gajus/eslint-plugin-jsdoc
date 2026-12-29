@@ -231,6 +231,19 @@ export interface Rules {
            */
           disableMissingParamChecks?: boolean;
           /**
+           * List types to reject on a top-level root with documented properties.
+           * Matching is case-sensitive and ignores surrounding whitespace inside
+           * the braces. For example, ["string"] rejects a string root cfg when
+           * cfg.name is documented. It allows string leaves and does not check
+           * cfg.sub even when cfg.sub.a is documented. The rule alone defaults to an empty list.
+           * JavaScript presets (including `typescript-flavor`) reject `string`,
+           * `boolean`, `number`, `void`, `undefined` and `null`. TypeScript and TSDoc
+           * presets leave this list empty.
+           * Set `disallowedRootTypes` to `[]` to keep only the other checks.
+           * This check requires `checkDestructured` (on by default).
+           */
+          disallowedRootTypes?: string[];
+          /**
            * Whether to report duplicate `@param` definitions. Defaults to `true`.
            */
           duplicateParams?: boolean;
@@ -263,6 +276,17 @@ export interface Rules {
     | []
     | [
         {
+          /**
+           * List types to reject on a top-level root with documented properties.
+           * Matching is case-sensitive and ignores surrounding whitespace inside
+           * the braces. For example, ["string"] rejects a string root cfg when
+           * cfg.name is documented. It allows string leaves and does not check
+           * cfg.sub even when cfg.sub.a is documented. The rule alone defaults to an empty list.
+           * Presets that enable this rule reject `string`, `boolean`, `number`,
+           * `void`, `undefined` and `null`, including in TypeScript and TSDoc.
+           * Set `disallowedRootTypes` to `[]` to keep only the other checks.
+           */
+          disallowedRootTypes?: string[];
           /**
            * Set to `true` to auto-remove `@property` duplicates (based on
            * identical names).
