@@ -1230,6 +1230,13 @@ export default /** @type {import('../index.js').TestCases} */ ({
           message: 'Sentences should start with an uppercase character.',
         },
       ],
+      output: `
+        /**
+         * Desc.
+         * @returns {Foo} An instance of {@link Foo}.
+         */
+        function quux () {}
+      `,
     },
     {
       code: `
@@ -1244,6 +1251,194 @@ export default /** @type {import('../index.js').TestCases} */ ({
           message: 'Sentences should start with an uppercase character.',
         },
       ],
+      output: `
+        /**
+         * See {@link Foo} for details.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * numeric id for built-ins ({@link FONT_FAMILY}), qualified name.
+         */
+        const a = 1;
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+      ],
+      output: `
+        /**
+         * Numeric id for built-ins ({@link FONT_FAMILY}), qualified name.
+         */
+        const a = 1;
+      `,
+    },
+    {
+      code: `
+        /**
+         * Creates the store. it returns a {@link Store} which
+         * \`{ id, label }\` entries are added to.
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+      ],
+      output: `
+        /**
+         * Creates the store. It returns a {@link Store} which
+         * \`{ id, label }\` entries are added to.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param foo {@link Bar} foo is.
+         * foo {@link Bar}
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      options: [
+        {
+          tags: [
+            'param',
+          ],
+        },
+      ],
+      output: `
+        /**
+         * @param foo {@link Bar} foo is.
+         * Foo {@link Bar}.
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {Bar}
+         * foo {@link Bar} foo is.
+         * foo {@link Bar}
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      options: [
+        {
+          tags: [
+            'param',
+          ],
+        },
+      ],
+      output: `
+        /**
+         * @param {Bar}
+         * foo {@link Bar} foo is.
+         * Foo {@link Bar}.
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {foo} The value.
+         * foo
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      options: [
+        {
+          tags: [
+            'returns',
+          ],
+        },
+      ],
+      output: `
+        /**
+         * @returns {foo} The value.
+         * Foo.
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Creates the store.
+         * @param opts the options of {@link Store
+         * the store} to create.
+         * @returns the store, see {@link Store}
+         * for its options.
+         */
+        function quux (opts) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Sentences should start with an uppercase character.',
+        },
+        {
+          line: 6,
+          message: 'Sentences should start with an uppercase character.',
+        },
+      ],
+      options: [
+        {
+          tags: [
+            'param', 'returns',
+          ],
+        },
+      ],
+      output: `
+        /**
+         * Creates the store.
+         * @param opts The options of {@link Store
+         * the store} to create.
+         * @returns the store, see {@link Store}
+         * for its options.
+         */
+        function quux (opts) {}
+      `,
     },
     {
       code: `
@@ -1265,6 +1460,41 @@ export default /** @type {import('../index.js').TestCases} */ ({
           ],
         },
       ],
+      output: `
+        /**
+         * Desc. Use e.g. this one.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Desc. e.g. this one, or i.e.
+         * that one.
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+      ],
+      options: [
+        {
+          abbreviations: [
+            'e.g.', 'i.e.',
+          ],
+        },
+      ],
+      output: `
+        /**
+         * Desc. e.g. This one, or i.e.
+         * that one.
+         */
+        function quux () {}
+      `,
     },
     {
       code: `
