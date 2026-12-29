@@ -72,7 +72,11 @@ export default iterateJsdoc(({
       return;
     }
 
-    if (!jsdocTag.description.trim()) {
+    // The inline tag of `@returns {@link SomeType}` is parsed as a type, but it is
+    //   the description
+    const hasInlineTag = jsdocTag.type.trim().startsWith('@');
+
+    if (!hasInlineTag && !jsdocTag.description.trim()) {
       report(`Missing JSDoc @${targetTagName} description.`, null, jsdocTag);
     }
   });
