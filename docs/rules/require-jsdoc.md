@@ -1454,6 +1454,15 @@ export class Quux {
 The following patterns are not considered problems:
 
 ````ts
+/**
+ *
+ */
+
+function quux (foo) {
+
+}
+// Settings: {"jsdoc":{"minLines":2}}
+
 export interface Store {
   /**
    * Documented.
