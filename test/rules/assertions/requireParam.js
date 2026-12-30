@@ -2986,6 +2986,90 @@ export default /** @type {import('../index.js').TestCases} */ ({
       code: `
         class A {
           /**
+           * Description.
+           */
+          quux(foo, { bar }) {
+          }
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "foo" declaration.',
+        },
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "root0" declaration for the destructured parameter `{ bar }`.',
+        },
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "root0.bar" declaration.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'MethodDefinition',
+          ],
+        },
+      ],
+      output: `
+        class A {
+          /**
+           * Description.
+           * @param foo
+           * @param root0
+           * @param root0.bar
+           */
+          quux(foo, { bar }) {
+          }
+        }
+      `,
+    },
+    {
+      code: `
+        interface A {
+          /**
+           * Description.
+           */
+          quux: ({ foo }: B) => void;
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "root0" declaration for the destructured parameter `{ foo }: B`.',
+        },
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "root0.foo" declaration.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          contexts: [
+            'TSPropertySignature',
+          ],
+        },
+      ],
+      output: `
+        interface A {
+          /**
+           * Description.
+           * @param root0
+           * @param root0.foo
+           */
+          quux: ({ foo }: B) => void;
+        }
+      `,
+    },
+    {
+      code: `
+        class A {
+          /**
            * @param root0
            * @param root0.foo
            */

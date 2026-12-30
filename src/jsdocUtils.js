@@ -319,6 +319,26 @@ const getPropertiesFromPropertySignature = (propSignature) => {
 };
 
 /**
+ * The parameters of a function, or of the function which a method, a property
+ * or a property signature holds.
+ * @param {ESTreeOrTypeScriptNode} functionNode
+ * @returns {import('@typescript-eslint/types').TSESTree.Parameter[]}
+ */
+const getFunctionParameters = (functionNode) => {
+  return /** @type {import('@typescript-eslint/types').TSESTree.TSFunctionType} */ (
+    /** @type {import('@typescript-eslint/types').TSESTree.TSPropertySignature} */ (
+      functionNode
+    ).typeAnnotation?.typeAnnotation
+  )?.params ||
+  /** @type {import('@typescript-eslint/types').TSESTree.FunctionDeclaration} */ (
+    functionNode
+  ).params ||
+  /** @type {import('@typescript-eslint/types').TSESTree.MethodDefinition} */ (
+    functionNode
+  ).value?.params || [];
+};
+
+/**
  * @param {ESTreeOrTypeScriptNode|null} functionNode
  * @param {boolean} [checkDefaultObjects]
  * @param {boolean} [ignoreInterfacedParameters]
@@ -606,14 +626,7 @@ const getFunctionParameterNames = (
     return [];
   }
 
-  return (
-    /** @type {import('@typescript-eslint/types').TSESTree.TSFunctionType} */
-    (/** @type {import('@typescript-eslint/types').TSESTree.TSPropertySignature} */ (functionNode)?.typeAnnotation?.typeAnnotation)?.params ||
-    /** @type {import('@typescript-eslint/types').TSESTree.FunctionDeclaration} */ (
-      functionNode
-    ).params || /** @type {import('@typescript-eslint/types').TSESTree.MethodDefinition} */ (
-      functionNode
-    ).value?.params || []).map((param) => {
+  return getFunctionParameters(functionNode).map((param) => {
     return getParamName(param);
   });
 };
@@ -2687,6 +2700,7 @@ export {
   getContextObject,
   getDocumentNamepathDefiningTags,
   getFunctionParameterNames,
+  getFunctionParameters,
   getIndent,
   getInlineTags,
   getJSDocCommentBlocks,
