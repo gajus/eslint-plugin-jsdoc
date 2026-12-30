@@ -1425,6 +1425,18 @@ function foo() {
 }
 
 /**
+ * @returns {number}
+ */
+function foo() {
+  for (let i = 1; true; i++) {
+    const n = Math.random() * i;
+    if (n > 5) {
+      return n;
+    }
+  }
+}
+
+/**
  * Maybe return undefined.
  * @returns {{bar: string, [Symbol.dispose](): void}|void} true, or undefined.
  */
