@@ -525,6 +525,39 @@ const fn = ( lorem, sit ) => {}
 // Message: Expected JSDoc block lines to not be aligned.
 
 /**
+ * @param {string}lorem  Description.
+ */
+const fn = ( lorem ) => {}
+// Message: Expected JSDoc block lines to not be aligned.
+
+/**
+ * @returns  {string}Return description.
+ */
+const fn = () => {}
+// Message: Expected JSDoc block lines to not be aligned.
+
+/**
+ * @see  lorem
+ */
+const fn = () => {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "never",{"tags":["see"]}]
+// Message: Expected JSDoc block lines to not be aligned.
+
+/**
+ * @param lorem Description.
+ */
+const fn = ( lorem ) => {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "never",{"customSpacings":{"postTag":3}}]
+// Message: Expected JSDoc block lines to not be aligned.
+
+/**
+ * @param  lorem Description.
+ */
+const fn = ( lorem ) => {}
+// "jsdoc/check-line-alignment": ["error"|"warn", "never",{"customSpacings":{"postType":2}}]
+// Message: Expected JSDoc block lines to not be aligned.
+
+/**
  * Function description.
  *
  * @param {string} lorem   Description.
