@@ -598,11 +598,9 @@ const getFunctionParameterNames = (
           /** @type {import('@typescript-eslint/types').TSESTree.RestElement} */ (
             param
           // @ts-expect-error Ok
-          ).argument).name ?? param?.argument?.elements?.map(({
-          // @ts-expect-error Ok
-          name,
-        }) => {
-          return name;
+          ).argument).name ?? (param.argument.elements ?? []).flatMap((element) => {
+          // `a`, `a = 1` or `...a`; a hole or a nested pattern has no name
+          return (element?.left ?? element?.argument ?? element)?.name ?? [];
         }),
         restElement: true,
       };
