@@ -441,20 +441,24 @@ export default iterateJsdoc(({
    */
   const removeJsdocFix = (fixer) => {
     const text = sourceCode.text;
-    const lastLineBreakPos = getLineBreakBefore(text, jsdocNode.range[0], false);
-    if (lastLineBreakPos > -1) {
+    const lastLineBreakPos = getLineBreakBefore(text, jsdocNode.range[0]);
+    const textAfter = text.slice(jsdocNode.range[1]);
+    // Code after the block keeps its own line
+    if (lastLineBreakPos > -1 && (/^[ \t]*\r?\n/v).test(textAfter)) {
       return fixer.removeRange([
         lastLineBreakPos, jsdocNode.range[1],
       ]);
     }
 
-    return fixer.removeRange(
-      (/\s/v).test(text.charAt(jsdocNode.range[1])) ?
-        [
-          jsdocNode.range[0], jsdocNode.range[1] + 1,
-        ] :
-        jsdocNode.range,
+    // The line break after the block goes only if no code is before the block
+    const [
+      trailing,
+    ] = /** @type {RegExpExecArray} */ (
+      (text.slice(0, jsdocNode.range[0]).trim() ? /^[ \t]?/v : /^(?:\r?\n|[ \t])?/v).exec(textAfter)
     );
+    return fixer.removeRange([
+      jsdocNode.range[0], jsdocNode.range[1] + trailing.length,
+    ]);
   };
 
   /**

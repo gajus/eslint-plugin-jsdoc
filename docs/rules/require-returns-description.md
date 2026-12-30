@@ -229,6 +229,13 @@ The following patterns are not considered problems:
 
 ````ts
 /**
+ * @returns {@link SomeType}
+ */
+function quux () {
+
+}
+
+/**
  *
  */
 function quux () {

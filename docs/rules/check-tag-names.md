@@ -1052,6 +1052,29 @@ const obj = {
 // "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
 // Message: '@property' is redundant when using a type system.
 
+// The options
+/** @property BASIC */ const obj = {BASIC: 1};
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@property' is redundant when using a type system.
+
+const a = 1 /** @property BASIC */
+const obj = {BASIC: 1};
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@property' is redundant when using a type system.
+
+start();\r
+/**\r
+ * @property BASIC\r
+ */\r
+const obj = {BASIC: 1};
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@property' is redundant when using a type system.
+
+/** @property BASIC */\r
+const obj = {BASIC: 1};
+// "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
+// Message: '@property' is redundant when using a type system.
+
 /** @property BASIC */const obj = {BASIC: 1};
 // "jsdoc/check-tag-names": ["error"|"warn", {"typed":true}]
 // Message: '@property' is redundant when using a type system.
