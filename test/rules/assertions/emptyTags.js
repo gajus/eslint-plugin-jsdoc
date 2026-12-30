@@ -373,6 +373,84 @@ export default /** @type {import('../index.js').TestCases} */ ({
         const a = "a";
       `,
     },
+    {
+      code: `
+        class Foo {
+          /** @readonly @type {Set<string>} */
+          names = new Set();
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@readonly should be empty.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        class Foo {
+          /**
+           * @private @type {Set<string>}
+           */
+          names = new Set();
+        }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@private should be empty.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        class Foo {
+          /** @private The names. @type {Set<string>} */
+          names = new Set();
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@private should be empty.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        class Foo {
+          /** @private {Set<string>} @readonly */
+          names = new Set();
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '@private should be empty.',
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `
+        /** @private See {@link Foo} or mail foo@example.com */
+        const a = "a";
+      `,
+      errors: [
+        {
+          line: 2,
+          message: '@private should be empty.',
+        },
+      ],
+      output: `
+        /** @private */
+        const a = "a";
+      `,
+    },
   ],
   valid: [
     {

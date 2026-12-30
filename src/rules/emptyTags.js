@@ -58,11 +58,14 @@ export default iterateJsdoc(({
       const {
         tokens: {
           delimiter,
+          description: lineDescription,
           end,
           lineEnd,
+          name: lineName,
           postName,
           postType,
           start,
+          type: lineType,
         },
       } = tag.source[0];
       const fix = () => {
@@ -98,7 +101,18 @@ export default iterateJsdoc(({
         return type || name || description.trim();
       });
 
-      utils.reportJSDoc(`@${tag.tag} should be empty.`, tag, isMultiline ? null : fix, true);
+      // TypeScript also reads a tag which follows on the same line (e.g.,
+      //   `@readonly @type {string}`), so removing it could change the types
+      const hasFollowingTag = (/(?:^|\s)@[a-z]/iv).test(
+        lineType + postType + lineName + postName + lineDescription,
+      );
+
+      utils.reportJSDoc(
+        `@${tag.tag} should be empty.`,
+        tag,
+        isMultiline || hasFollowingTag ? null : fix,
+        true,
+      );
     }
   }
 }, {
