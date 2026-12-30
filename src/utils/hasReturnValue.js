@@ -262,7 +262,7 @@ const allBrancheshaveReturnValues = (node, promFilter) => {
       /**
        * @type {import('@typescript-eslint/types').TSESTree.Literal}
        */
-        (node.test).value === true
+        (node.test).value
       ) {
       // If this is an infinite loop, we assume only one branch
       //   is needed to provide a return
