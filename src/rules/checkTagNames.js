@@ -340,19 +340,25 @@ export default iterateJsdoc(({
    * @param {string} message
    * @param {import('comment-parser').Spec} jsdocTag
    * @param {import('../iterateJsdoc.js').Integer} tagIndex
-   * @param {Partial<import('comment-parser').Tokens>} [additionalTagChanges]
    * @returns {void}
    */
-  const reportWithTagRemovalFixer = (message, jsdocTag, tagIndex, additionalTagChanges) => {
-    utils.reportJSDoc(message, jsdocTag, enableFixer ? () => {
+  const reportWithTagRemovalFixer = (message, jsdocTag, tagIndex) => {
+    const text = typedTagsWithoutName.has(jsdocTag.tag) ?
+      `${jsdocTag.name} ${jsdocTag.description}` :
+      jsdocTag.description;
+
+    // The kept text would become a part of a tag before it
+    const canFix = enableFixer && (tagIndex === 0 || !text.trim());
+    utils.reportJSDoc(message, jsdocTag, canFix ? () => {
       removeTagKeepingText({
-        changes: additionalTagChanges,
+        changes: {
+          postTag: '',
+          tag: '',
+        },
         jsdoc,
         tag: jsdocTag,
         tagIndex,
-        text: typedTagsWithoutName.has(jsdocTag.tag) ?
-          `${jsdocTag.name} ${jsdocTag.description}` :
-          jsdocTag.description,
+        text,
         utils,
       });
     } : null, true);
@@ -375,10 +381,6 @@ export default iterateJsdoc(({
         `'@${jsdocTag.tag}' is redundant when using a type system.`,
         jsdocTag,
         tagIndex,
-        {
-          postTag: '',
-          tag: '',
-        },
       );
       return true;
     }

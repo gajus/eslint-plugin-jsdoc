@@ -62,6 +62,131 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        /** @override Runs it again. */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: '\'@override\' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        /** Runs it again. */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Prior description.
+         * @method
+         * Updates the resources.
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '\'@method\' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        /**
+         * Prior description.
+         * Updates the resources.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @module elements/XView - A container.
+         *
+         * Attributes: none.
+         */
+        export const a = 1;
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '\'@module\' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        /**
+         * elements/XView - A container.
+         *
+         * Attributes: none.
+         */
+        export const a = 1;
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template
+         * The type.
+         */
+        let a;
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '\'@template\' without a name is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        /**
+         * The type.
+         */
+        let a;
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param foo The foo.
+         * @override
+         * Runs it again.
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '\'@override\' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+    },
+    {
+      code: `
         class A {
           /**
            * @private Internal.

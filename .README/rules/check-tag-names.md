@@ -215,6 +215,9 @@ includeCode
 
 Auto-removes types that are redundant with the [`typed` option](#typed).
 
+The text of a removed tag is kept. If another tag comes before it, the text
+would become a part of that tag, so there is no fix then.
+
 For `@property` and `@prop` tags flagged by that option, the fixer can instead
 move each description onto the matching property. This happens when every
 such tag has the form `@prop NAME - description`, `NAME` is a property of the
