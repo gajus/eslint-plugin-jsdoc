@@ -2298,7 +2298,7 @@ const hasAccessorPair = (node) => {
       const name =
         /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
           ky
-        ).name;
+        )?.name;
 
       return kind === oppositeKind && name === sourceName;
     })

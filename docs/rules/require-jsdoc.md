@@ -241,6 +241,14 @@ Defaults to `true`.
 The following patterns are considered problems:
 
 ````ts
+class Foo {
+  static {}
+
+  get bar () { return 1; }
+}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"checkGetters":"no-setter","enableFixer":false,"require":{"FunctionDeclaration":false,"MethodDefinition":true}}]
+// Message: Missing JSDoc comment.
+
 export interface Store {
   /**
    * Documented.
