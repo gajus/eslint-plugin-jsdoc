@@ -1067,7 +1067,7 @@ const makeUtils = () => {
         if (!replacement) {
           const text = sourceCode.getText();
           const lastLineBreakPos = jsdocUtils.getLineBreakBefore(
-            text, jsdocNode.range[0], true,
+            text, jsdocNode.range[0],
           );
           const textAfter = text.slice(jsdocNode.range[1]);
           // The whole line goes only if the block is alone on it; code after

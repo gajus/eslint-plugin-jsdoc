@@ -1619,6 +1619,74 @@ const obj = {
 `,
     },
     {
+      code: `// The options
+/** @property BASIC */ const obj = {BASIC: 1};
+`,
+      errors: [
+        {
+          line: 2,
+          message: '\'@property\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `// The options
+const obj = {BASIC: 1};
+`,
+    },
+    {
+      code: `const a = 1 /** @property BASIC */
+const obj = {BASIC: 1};
+`,
+      errors: [
+        {
+          line: 1,
+          message: '\'@property\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `const a = 1 
+const obj = {BASIC: 1};
+`,
+    },
+    {
+      code: 'start();\r\n/**\r\n * @property BASIC\r\n */\r\nconst obj = {BASIC: 1};\r\n',
+      errors: [
+        {
+          line: 3,
+          message: '\'@property\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: 'start();\r\nconst obj = {BASIC: 1};\r\n',
+    },
+    {
+      code: '/** @property BASIC */\r\nconst obj = {BASIC: 1};\r\n',
+      errors: [
+        {
+          line: 1,
+          message: '\'@property\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: 'const obj = {BASIC: 1};\r\n',
+    },
+    {
       code: `/** @property BASIC */const obj = {BASIC: 1};
 `,
       errors: [

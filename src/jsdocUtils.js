@@ -2150,16 +2150,15 @@ const usesCrlf = (sourceCode) => {
 };
 
 /**
- * The position of the line break (its `\r` when `withCr` and it is `\r\n`)
- *   right before `start` when only spaces and tabs are between them, else
- *   -1. Same as `text.slice(0, start).search(/\r?\n[ \t]*$/v)` (or without
- *   `\r?`), without copying the text before `start`.
+ * The position of the line break (its `\r` when it is `\r\n`) right before
+ *   `start` when only spaces and tabs are between them, else -1. Same as
+ *   `text.slice(0, start).search(/\r?\n[ \t]*$/v)`, without copying the text
+ *   before `start`.
  * @param {string} text
  * @param {number} start
- * @param {boolean} withCr
  * @returns {number}
  */
-const getLineBreakBefore = (text, start, withCr) => {
+const getLineBreakBefore = (text, start) => {
   let pos = start;
   while (pos > 0 && (text[pos - 1] === ' ' || text[pos - 1] === '\t')) {
     pos--;
@@ -2169,7 +2168,7 @@ const getLineBreakBefore = (text, start, withCr) => {
     return -1;
   }
 
-  return withCr && text[pos - 2] === '\r' ? pos - 2 : pos - 1;
+  return text[pos - 2] === '\r' ? pos - 2 : pos - 1;
 };
 
 /**
