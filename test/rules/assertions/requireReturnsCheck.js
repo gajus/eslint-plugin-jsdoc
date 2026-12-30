@@ -2141,6 +2141,21 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        /**
+         * @returns {number}
+         */
+        function foo() {
+          for (let i = 1; true; i++) {
+            const n = Math.random() * i;
+            if (n > 5) {
+              return n;
+            }
+          }
+        }
+      `,
+    },
+    {
+      code: `
       /**
        * Maybe return undefined.
        * @returns {{bar: string, [Symbol.dispose](): void}|void} true, or undefined.
