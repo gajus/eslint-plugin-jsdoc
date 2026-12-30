@@ -99,12 +99,12 @@ export default iterateJsdoc(({
     return;
   }
 
-  if (tokenBefore.loc?.end?.line + lines >=
-  /** @type {number} */
-      (blockStart.loc?.start?.line)
-  ) {
-    const startLine = blockStart.loc?.start?.line;
-    const sameLine = tokenBefore.loc?.end?.line === startLine;
+  const startLine = /** @type {number} */ (blockStart.loc?.start?.line);
+  const endLine = /** @type {number} */ (tokenBefore.loc?.end?.line);
+  const lineDiff = startLine - endLine;
+
+  if (lineDiff <= lines) {
+    const sameLine = lineDiff === 0;
 
     if (sameLine && ignoreSameLine) {
       return;
@@ -147,7 +147,7 @@ export default iterateJsdoc(({
       return fixer.insertTextAfter(
         /** @type {import('eslint').AST.Token} */
         (tokenBefore),
-        lineBreak.repeat(lines) +
+        lineBreak.repeat(sameLine ? lines : lines - (lineDiff - 1)) +
         (sameLine ? lineBreak + indent : ''),
       );
     };
