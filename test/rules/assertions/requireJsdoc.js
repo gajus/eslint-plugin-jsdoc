@@ -5619,6 +5619,28 @@ function quux (foo) {
         }
       `,
     },
+    {
+      code: `
+        function quux (...[, b]) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      options: [
+        {
+          exemptEmptyFunctions: true,
+        },
+      ],
+      output: `
+        /**
+         *
+         */
+        function quux (...[, b]) {}
+      `,
+    },
   ],
   valid: [
     {

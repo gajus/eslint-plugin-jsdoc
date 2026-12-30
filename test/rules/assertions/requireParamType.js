@@ -324,6 +324,20 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+          /**
+           * @param b B
+           */
+          function quux (...[, b]) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "b" type.',
+        },
+      ],
+    },
   ],
   valid: [
     {

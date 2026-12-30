@@ -4098,6 +4098,32 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux (foo) {}
       `,
     },
+    {
+      code: `
+        /**
+         * Desc.
+         */
+        function quux (...[, b, c = 1, {d}]) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "b" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "c" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * Desc.
+         * @param b
+         * @param c
+         */
+        function quux (...[, b, c = 1, {d}]) {}
+      `,
+    },
   ],
   valid: [
     {
@@ -5469,6 +5495,24 @@ export default /** @type {import('../index.js').TestCases} */ ({
           },
         },
       },
+    },
+    {
+      code: `
+        /**
+         * @param b B
+         * @param c C
+         * @param d D
+         */
+        function quux (...[, b, c = 1, ...d]) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Desc.
+         */
+        function quux (...{length}) {}
+      `,
     },
   ],
 });

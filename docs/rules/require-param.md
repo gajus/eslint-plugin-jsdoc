@@ -1655,6 +1655,12 @@ function quux (foo, bar) {}
  */
 function quux (foo) {}
 // Message: Missing JSDoc @param "foo" declaration.
+
+/**
+ * Desc.
+ */
+function quux (...[, b, c = 1, {d}]) {}
+// Message: Missing JSDoc @param "b" declaration.
 ````
 
 
@@ -2458,5 +2464,17 @@ function join (a) {}
  */
 function join (a) {}
 // Settings: {"jsdoc":{"tagNamePreference":{"arg":{"message":"Use `@param` for parameters.","replacement":"param"}}}}
+
+/**
+ * @param b B
+ * @param c C
+ * @param d D
+ */
+function quux (...[, b, c = 1, ...d]) {}
+
+/**
+ * Desc.
+ */
+function quux (...{length}) {}
 ````
 

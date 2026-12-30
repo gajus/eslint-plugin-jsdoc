@@ -1451,6 +1451,10 @@ export class Quux {
 }
 // "jsdoc/require-jsdoc": ["error"|"warn", {"exemptOverloadedImplementations":true,"require":{"MethodDefinition":true},"skipInterveningOverloadedDeclarations":false}]
 // Message: Missing JSDoc comment.
+
+function quux (...[, b]) {}
+// "jsdoc/require-jsdoc": ["error"|"warn", {"exemptEmptyFunctions":true}]
+// Message: Missing JSDoc comment.
 ````
 
 

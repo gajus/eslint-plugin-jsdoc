@@ -2385,6 +2385,20 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @param a A
+         */
+        function quux (...[, b]) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected @param name to be "b". Got "a".',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -3465,6 +3479,24 @@ export default /** @type {import('../index.js').TestCases} */ ({
           allowCommentedOutParams: true,
         },
       ],
+    },
+    {
+      code: `
+        /**
+         * @param b B
+         * @param c C
+         * @param d D
+         */
+        function quux (...[, b, c = 1, ...d]) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param b B
+         */
+        function quux (...[{a}, b]) {}
+      `,
     },
   ],
 });

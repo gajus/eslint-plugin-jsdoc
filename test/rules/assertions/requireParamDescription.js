@@ -833,6 +833,20 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+          /**
+           * @param {number} b
+           */
+          function quux (...[, b]) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "b" description.',
+        },
+      ],
+    },
   ],
   valid: [
     {
