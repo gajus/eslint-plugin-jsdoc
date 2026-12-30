@@ -40,7 +40,9 @@ Similarly, `@internal` will still be checked for content by this rule even with
 ## Fixer
 
 Strips content if present for the above-mentioned tags, unless it continues on
-the lines below the tag, as it may be a misplaced description.
+the lines below the tag, as it may be a misplaced description, or has another
+tag on the same line (e.g., `@readonly @type {string}`), as TypeScript reads
+that tag, too.
 
 <a name="user-content-options"></a>
 <a name="options"></a>
@@ -205,6 +207,36 @@ async function quux () {}
 // Message: @internal should be empty.
 
 /** @private A */
+const a = "a";
+// Message: @private should be empty.
+
+class Foo {
+  /** @readonly @type {Set<string>} */
+  names = new Set();
+}
+// Message: @readonly should be empty.
+
+class Foo {
+  /**
+   * @private @type {Set<string>}
+   */
+  names = new Set();
+}
+// Message: @private should be empty.
+
+class Foo {
+  /** @private The names. @type {Set<string>} */
+  names = new Set();
+}
+// Message: @private should be empty.
+
+class Foo {
+  /** @private {Set<string>} @readonly */
+  names = new Set();
+}
+// Message: @private should be empty.
+
+/** @private See {@link Foo} or mail foo@example.com */
 const a = "a";
 // Message: @private should be empty.
 ````

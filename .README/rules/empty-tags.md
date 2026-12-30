@@ -36,7 +36,9 @@ Similarly, `@internal` will still be checked for content by this rule even with
 ## Fixer
 
 Strips content if present for the above-mentioned tags, unless it continues on
-the lines below the tag, as it may be a misplaced description.
+the lines below the tag, as it may be a misplaced description, or has another
+tag on the same line (e.g., `@readonly @type {string}`), as TypeScript reads
+that tag, too.
 
 ## Options
 
