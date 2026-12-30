@@ -490,6 +490,11 @@ function quux () {
 The following patterns are not considered problems:
 
 ````ts
+/** @type {string | null} */
+let x = null;
+
+const x = /** @type {string | undefined} */ (undefined);
+
 /**
  * @param {boolean} a
  */
