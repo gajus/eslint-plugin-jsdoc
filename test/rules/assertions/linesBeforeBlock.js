@@ -42,6 +42,38 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         const a = 1;
+
+        // eslint-disable-next-line no-unused-vars
+        /**
+         * Adds.
+         */
+        function add (x) {}
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Required 2 line(s) before JSDoc block',
+        },
+      ],
+      options: [
+        {
+          lines: 2,
+        },
+      ],
+      output: `
+        const a = 1;
+
+
+        // eslint-disable-next-line no-unused-vars
+        /**
+         * Adds.
+         */
+        function add (x) {}
+      `,
+    },
+    {
+      code: `
+        const a = 1;
         // @ts-ignore
         /* c8 ignore next */
         /**
@@ -75,6 +107,21 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
       output: 'const a = 1;\r\n\r\n/**\r\n * Desc.\r\n */\r\nfunction quux () {}\r\n',
+    },
+    {
+      code: 'const a = 1;\r\n\r\n/**\r\n * Desc.\r\n */\r\nfunction quux () {}\r\n',
+      errors: [
+        {
+          line: 3,
+          message: 'Required 2 line(s) before JSDoc block',
+        },
+      ],
+      options: [
+        {
+          lines: 2,
+        },
+      ],
+      output: 'const a = 1;\r\n\r\n\r\n/**\r\n * Desc.\r\n */\r\nfunction quux () {}\r\n',
     },
     {
       code: `
@@ -154,6 +201,34 @@ export default /** @type {import('../index.js').TestCases} */ ({
       errors: [
         {
           line: 3,
+          message: 'Required 2 line(s) before JSDoc block',
+        },
+      ],
+      options: [
+        {
+          lines: 2,
+        },
+      ],
+      output: `
+        someCode;
+
+
+        /**
+         *
+         */
+      `,
+    },
+    {
+      code: `
+        someCode;
+
+        /**
+         *
+         */
+      `,
+      errors: [
+        {
+          line: 4,
           message: 'Required 2 line(s) before JSDoc block',
         },
       ],
