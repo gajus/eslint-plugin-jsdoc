@@ -103,6 +103,18 @@ is `xyz`).
 The following patterns are considered problems:
 
 ````ts
+/**
+ * @returns {@link Foo} of the instance
+ */
+function quux () {}
+// Message: Sentences must end with a period.
+
+/**
+ * @returns {@link Foo} of the instance. it is new.
+ */
+function quux () {}
+// Message: Sentences should start with an uppercase character.
+
 /**\r
  * Formats.\r
  * @param {{\r
@@ -643,6 +655,24 @@ function quux (name) {}
  */
 function quux () {}
 // Message: Sentences must end with a period.
+
+/**
+ * @returns {@link Foo} - list of things
+ */
+function quux () {}
+// Message: Sentences must end with a period.
+
+/**
+ * @returns {@link Foo}s for it
+ */
+function quux () {}
+// Message: Sentences must end with a period.
+
+/**
+ * @throws {@link Foo}, if it fails
+ */
+function quux () {}
+// Message: Sentences must end with a period.
 ````
 
 
@@ -1112,6 +1142,34 @@ function quux (foo) {}
 
 /**
  * Reads the page. https://example.com describes its format.
+ */
+function quux () {}
+
+/**
+ * @returns {@link Foo} of the instance.
+ */
+function quux () {}
+
+/**
+ * @throws {@link Foo}.
+ */
+function quux () {}
+
+/**
+ * @returns {@link Foo}
+ * @throws {@link Bar}
+ */
+function quux () {}
+
+/**
+ * @deprecated {@link Foo} and {@link Bar} replace it. Use them.
+ */
+function quux () {}
+
+/**
+ * @returns {@link Foo}
+ *
+ * Second paragraph here.
  */
 function quux () {}
 ````
