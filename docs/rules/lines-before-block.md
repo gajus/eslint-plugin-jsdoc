@@ -78,6 +78,16 @@ function add (x) {}
 // Message: Required 1 line(s) before JSDoc block
 
 const a = 1;
+
+// eslint-disable-next-line no-unused-vars
+/**
+ * Adds.
+ */
+function add (x) {}
+// "jsdoc/lines-before-block": ["error"|"warn", {"lines":2}]
+// Message: Required 2 line(s) before JSDoc block
+
+const a = 1;
 // @ts-ignore
 /* c8 ignore next */
 /**
@@ -92,6 +102,15 @@ const a = 1;\r
  */\r
 function quux () {}
 // Message: Required 1 line(s) before JSDoc block
+
+const a = 1;\r
+\r
+/**\r
+ * Desc.\r
+ */\r
+function quux () {}
+// "jsdoc/lines-before-block": ["error"|"warn", {"lines":2}]
+// Message: Required 2 line(s) before JSDoc block
 
 someCode;
 /**
@@ -110,6 +129,14 @@ someCode; /** */
 // Message: Required 1 line(s) before JSDoc block
 
 someCode;
+/**
+ *
+ */
+// "jsdoc/lines-before-block": ["error"|"warn", {"lines":2}]
+// Message: Required 2 line(s) before JSDoc block
+
+someCode;
+
 /**
  *
  */

@@ -206,6 +206,14 @@ The following patterns are considered problems:
  * Desc.
  * foo **/
 // Message: Should be no multiple asterisks on end lines.
+
+/** This is **important** **/
+// Message: Should be no multiple asterisks on end lines.
+
+/**
+ * Desc.
+ * This is *important* * */
+// Message: Should be no multiple asterisks on end lines.
 ````
 
 
@@ -376,5 +384,16 @@ function quux () {}
 /**
  * Desc.
  * foo*/
+
+/** This is **important** */
+
+/**
+ * Desc.
+ * This is *important* */
+
+/**
+ * Desc.
+ * @param a is **important** */
+function quux (a) {}
 ````
 

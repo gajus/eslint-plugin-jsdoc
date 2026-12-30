@@ -981,6 +981,43 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @param {item} list
+         */
+        export function quux (list) {
+          list.forEach((item) => item);
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'The type \'item\' is undefined.',
+        },
+      ],
+    },
+    {
+      code: `
+        class Foo {
+          /**
+           * @returns {result}
+           */
+          quux (bar) {
+            if (bar) {
+              const result = 1;
+              return result;
+            }
+          }
+        }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'The type \'result\' is undefined.',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -2823,6 +2860,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
          */
         function quux (keys) {}
       `,
+    },
+    {
+      code: `
+        class Foo {
+          /** Uses {@link bar}. */
+          quux = (bar) => bar;
+        }
+      `,
+    },
+    {
+      code: `
+        class Foo {
+          /**
+           * @param {T} bar
+           * @returns {T}
+           */
+          quux = <T,>(bar: T): T => bar;
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
     },
   ],
 });
