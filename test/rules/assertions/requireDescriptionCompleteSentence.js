@@ -1732,6 +1732,33 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux () {}
       `,
     },
+    {
+      code: `
+        /**
+         * Reads the index. then reads the value.
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+      ],
+      options: [
+        {
+          abbreviations: [
+            'e.g.', 'ex.',
+          ],
+        },
+      ],
+      output: `
+        /**
+         * Reads the index. Then reads the value.
+         */
+        function quux () {}
+      `,
+    },
   ],
   valid: [
     {
@@ -2500,6 +2527,37 @@ export default /** @type {import('../index.js').TestCases} */ ({
          */
         function quux () {}
       `,
+    },
+    {
+      code: `
+        /**
+         * Gets the start index.
+         * @param foo The items, e.g. the first ones, ex. a list.
+         */
+        function quux (foo) {}
+      `,
+      options: [
+        {
+          abbreviations: [
+            'e.g.', 'ex.',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * Starts the task, т.е. the job.
+         */
+        function quux () {}
+      `,
+      options: [
+        {
+          abbreviations: [
+            'т.е.',
+          ],
+        },
+      ],
     },
   ],
 });
