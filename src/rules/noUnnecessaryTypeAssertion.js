@@ -319,6 +319,16 @@ export default iterateJsdoc(({
 
     const isObjectOrArray = (rawInferredType.flags & ts.TypeFlags.Object) !== 0;
 
+    // `null`, `undefined` and `never` are assignable to wider types (e.g.
+    // `string | null`), so asserting such a type is only redundant if the
+    // assignment also works the other way
+    if ((rawInferredType.flags & (
+      ts.TypeFlags.Never | ts.TypeFlags.Null | ts.TypeFlags.Undefined
+    )) !== 0) {
+      return checker.isTypeAssignableTo(rawInferredType, rawAssertedType) &&
+        checker.isTypeAssignableTo(rawAssertedType, rawInferredType);
+    }
+
     if (!isObjectOrArray) {
       // Primitives and individual literal values ("text" -> string) use unidirectional verification
       return checker.isTypeAssignableTo(rawInferredType, rawAssertedType);

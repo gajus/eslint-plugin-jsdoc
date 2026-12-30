@@ -319,6 +319,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * @returns {@link SomeType}
+           */
+          function quux () {
+
+          }
+      `,
+    },
+    {
+      code: `
+          /**
            *
            */
           function quux () {

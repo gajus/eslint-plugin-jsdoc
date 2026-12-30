@@ -1174,6 +1174,127 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * @param {string}lorem  Description.
+       */
+      const fn = ( lorem ) => {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected JSDoc block lines to not be aligned.',
+        },
+      ],
+      output: `
+      /**
+       * @param {string} lorem Description.
+       */
+      const fn = ( lorem ) => {}
+      `,
+    },
+    {
+      code: `
+      /**
+       * @returns  {string}Return description.
+       */
+      const fn = () => {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected JSDoc block lines to not be aligned.',
+        },
+      ],
+      output: `
+      /**
+       * @returns {string} Return description.
+       */
+      const fn = () => {}
+      `,
+    },
+    {
+      code: `
+      /**
+       * @see  lorem
+       */
+      const fn = () => {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected JSDoc block lines to not be aligned.',
+        },
+      ],
+      options: [
+        'never', {
+          tags: [
+            'see',
+          ],
+        },
+      ],
+      output: `
+      /**
+       * @see lorem
+       */
+      const fn = () => {}
+      `,
+    },
+    {
+      code: `
+      /**
+       * @param lorem Description.
+       */
+      const fn = ( lorem ) => {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected JSDoc block lines to not be aligned.',
+        },
+      ],
+      options: [
+        'never', {
+          customSpacings: {
+            postTag: 3,
+          },
+        },
+      ],
+      output: `
+      /**
+       * @param   lorem Description.
+       */
+      const fn = ( lorem ) => {}
+      `,
+    },
+    {
+      code: `
+      /**
+       * @param  lorem Description.
+       */
+      const fn = ( lorem ) => {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Expected JSDoc block lines to not be aligned.',
+        },
+      ],
+      options: [
+        'never', {
+          customSpacings: {
+            postType: 2,
+          },
+        },
+      ],
+      output: `
+      /**
+       * @param lorem Description.
+       */
+      const fn = ( lorem ) => {}
+      `,
+    },
+    {
+      code: `
+      /**
        * Function description.
        *
        * @param {string} lorem   Description.

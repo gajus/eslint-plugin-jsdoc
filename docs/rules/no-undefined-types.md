@@ -531,6 +531,27 @@ function quux (a, b, c) {}
  * @typedef {{[K in keyof T]: T[K], other: K}} Leaky
  */
 // Message: The type 'K' is undefined.
+
+/**
+ * @param {item} list
+ */
+export function quux (list) {
+  list.forEach((item) => item);
+}
+// Message: The type 'item' is undefined.
+
+class Foo {
+  /**
+   * @returns {result}
+   */
+  quux (bar) {
+    if (bar) {
+      const result = 1;
+      return result;
+    }
+  }
+}
+// Message: The type 'result' is undefined.
 ````
 
 
@@ -1614,5 +1635,18 @@ function quux (a, b, c, d, e) {}
  * @param {{[K in keyof T]: K}} keys The keys.
  */
 function quux (keys) {}
+
+class Foo {
+  /** Uses {@link bar}. */
+  quux = (bar) => bar;
+}
+
+class Foo {
+  /**
+   * @param {T} bar
+   * @returns {T}
+   */
+  quux = <T,>(bar: T): T => bar;
+}
 ````
 
