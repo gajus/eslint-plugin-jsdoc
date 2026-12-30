@@ -126,23 +126,14 @@ const checkNotAlignedPerTag = (utils, tag, customSpacings) => {
 
   /**
    * @param {import('../iterateJsdoc.js').Integer} idx
-   * @param {(notRet: boolean, contentProp: ContentProp) => void} [callbck]
    */
-  const followedBySpace = (idx, callbck) => {
+  const followedBySpace = (idx) => {
     const nextIndex = idx + 1;
 
     return spacerProps.slice(nextIndex).some((spacerProp, innerIdx) => {
       const contentProp = contentProps[nextIndex + innerIdx];
 
-      const spacePropVal = tokens[spacerProp];
-
-      const ret = spacePropVal;
-
-      if (callbck) {
-        callbck(!ret, contentProp);
-      }
-
-      return ret && (callbck || !contentProp);
+      return tokens[spacerProp] && !contentProp;
     });
   };
 
@@ -177,24 +168,22 @@ const checkNotAlignedPerTag = (utils, tag, customSpacings) => {
   }
 
   const fix = () => {
+    /** @type {ContentProp[]} */
+    const allContentProps = [
+      'tag', 'type', 'name', 'description',
+    ];
     for (const [
       idx,
       spacerProp,
     ] of spacerProps.entries()) {
-      const contentProp = contentProps[idx];
-      const contentPropVal = tokens[contentProp];
-
-      if (contentPropVal) {
-        const spacing = customSpacings?.[spacerProp] || 1;
-        tokens[spacerProp] = ''.padStart(spacing, ' ');
-        followedBySpace(idx, (hasSpace, contentPrp) => {
-          if (hasSpace) {
-            tokens[contentPrp] = '';
-          }
+      // Neither a missing part (such as the type) nor the last one has a space
+      //   after it
+      const needsSpace = (idx === 0 || tokens[allContentProps[idx - 1]]) &&
+        allContentProps.slice(idx).some((contentProp) => {
+          return tokens[contentProp];
         });
-      } else {
-        tokens[spacerProp] = '';
-      }
+      const spacing = customSpacings?.[spacerProp] || 1;
+      tokens[spacerProp] = needsSpace ? ''.padStart(spacing, ' ') : '';
     }
 
     if (!hasExactHyphenSpacing) {

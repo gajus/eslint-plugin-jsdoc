@@ -1,4 +1,7 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import {
+  getFunctionParameters,
+} from '../jsdocUtils.js';
 
 /**
  * @typedef {[string, boolean, () => RootNamerReturn]} RootNamerReturn
@@ -159,7 +162,9 @@ export default iterateJsdoc(({
    */
   const getDestructuredText = (paramIdx) => {
     const text = sourceCode.getText(
-      /** @type {import('estree').Function} */ (node).params[paramIdx],
+      /** @type {import('eslint').Rule.Node} */ (
+        getFunctionParameters(/** @type {import('../jsdocUtils.js').ESTreeOrTypeScriptNode} */ (node))[paramIdx]
+      ),
     ).replaceAll(/\s+/gv, ' ');
 
     return text.length > 40 ? `${text.slice(0, 37)}...` : text;

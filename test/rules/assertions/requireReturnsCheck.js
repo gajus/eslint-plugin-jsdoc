@@ -2100,6 +2100,36 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * @returns {number}
          */
         function foo() {
+          while (1) {
+            const n = Math.random();
+            if (n < 0.5) {
+              return n;
+            }
+          }
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {number}
+         */
+        function foo() {
+          do {
+            const n = Math.random();
+            if (n < 0.5) {
+              return n;
+            }
+          } while (1);
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {number}
+         */
+        function foo() {
           for (;;) {
             const n = Math.random();
             if (n < 0.5) {

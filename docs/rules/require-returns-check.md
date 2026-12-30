@@ -1392,6 +1392,30 @@ function foo() {
  * @returns {number}
  */
 function foo() {
+  while (1) {
+    const n = Math.random();
+    if (n < 0.5) {
+      return n;
+    }
+  }
+}
+
+/**
+ * @returns {number}
+ */
+function foo() {
+  do {
+    const n = Math.random();
+    if (n < 0.5) {
+      return n;
+    }
+  } while (1);
+}
+
+/**
+ * @returns {number}
+ */
+function foo() {
   for (;;) {
     const n = Math.random();
     if (n < 0.5) {
