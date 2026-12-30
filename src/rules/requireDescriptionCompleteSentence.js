@@ -114,6 +114,29 @@ const capitalize = (str) => {
 };
 
 /**
+ * The inline tag of `@returns {@link SomeType} of it.` is parsed as a type, but
+ *   it is the start of the description
+ * @param {import('comment-parser').Spec} tag
+ * @returns {boolean}
+ */
+const hasInlineTagAsType = ({
+  type,
+}) => {
+  return type.trim().startsWith('@');
+};
+
+/**
+ * Adds the inline tag which was parsed as a type back to the text after it. An
+ *   inline tag alone is not a sentence, so it needs no period
+ * @param {import('comment-parser').Spec} tag
+ * @param {string} desc
+ * @returns {string}
+ */
+const addInlineTag = (tag, desc) => {
+  return desc && hasInlineTagAsType(tag) ? `{${tag.type}} ${desc}` : desc;
+};
+
+/**
  * @param {string} description
  * @param {import('../iterateJsdoc.js').Report} reportOrig
  * @param {import('eslint').Rule.Node} jsdocNode
@@ -346,11 +369,13 @@ export default iterateJsdoc(({
    * @returns {string} The source of a regular expression
    */
   const getTagStart = (tag, hasName) => {
+    const typed = !hasInlineTagAsType(tag);
+
     return tag.source.map(({
       tokens,
     }) => {
       return escapeStringRegexp(
-        tokens.tag + tokens.postTag + tokens.type + tokens.postType +
+        tokens.tag + tokens.postTag + (typed ? tokens.type + tokens.postType : '') +
           (hasName ? tokens.name : ''),
       );
     }).filter(Boolean).join('[\\s*]*');
@@ -429,13 +454,13 @@ export default iterateJsdoc(({
   });
 
   tagsWithNames.some((tag) => {
-    const desc = getTagDescription(tag).replace(/^- /v, '').trimEnd();
+    const desc = addInlineTag(tag, getTagDescription(tag).replace(/^- /v, '').trimEnd());
 
     return validateDescription(desc, report, jsdocNode, abbreviationsRegex, sourceCode, tag, newlineBeforeCapsAssumesBadSentenceEnd, getTagLine(tag), getTagStart(tag, true));
   });
 
   tagsWithoutNames.some((tag) => {
-    const desc = `${tag.name} ${getTagDescription(tag)}`.trim();
+    const desc = addInlineTag(tag, `${tag.name} ${getTagDescription(tag)}`.trim());
 
     return validateDescription(desc, report, jsdocNode, abbreviationsRegex, sourceCode, tag, newlineBeforeCapsAssumesBadSentenceEnd, getTagLine(tag), getTagStart(tag));
   });
