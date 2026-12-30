@@ -1672,6 +1672,66 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux () {}
       `,
     },
+    {
+      code: `
+        /**
+         * @returns {@link Foo} - list of things
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * @returns {@link Foo} - list of things.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {@link Foo}s for it
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * @returns {@link Foo}s for it.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @throws {@link Foo}, if it fails
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * @throws {@link Foo}, if it fails.
+         */
+        function quux () {}
+      `,
+    },
   ],
   valid: [
     {
@@ -2427,6 +2487,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
       code: `
         /**
          * @deprecated {@link Foo} and {@link Bar} replace it. Use them.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {@link Foo}
+         *
+         * Second paragraph here.
          */
         function quux () {}
       `,

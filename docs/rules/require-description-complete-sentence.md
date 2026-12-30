@@ -655,6 +655,24 @@ function quux (name) {}
  */
 function quux () {}
 // Message: Sentences must end with a period.
+
+/**
+ * @returns {@link Foo} - list of things
+ */
+function quux () {}
+// Message: Sentences must end with a period.
+
+/**
+ * @returns {@link Foo}s for it
+ */
+function quux () {}
+// Message: Sentences must end with a period.
+
+/**
+ * @throws {@link Foo}, if it fails
+ */
+function quux () {}
+// Message: Sentences must end with a period.
 ````
 
 
@@ -1145,6 +1163,13 @@ function quux () {}
 
 /**
  * @deprecated {@link Foo} and {@link Bar} replace it. Use them.
+ */
+function quux () {}
+
+/**
+ * @returns {@link Foo}
+ *
+ * Second paragraph here.
  */
 function quux () {}
 ````

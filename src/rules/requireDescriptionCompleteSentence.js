@@ -127,13 +127,16 @@ const hasInlineTagAsType = ({
 
 /**
  * Adds the inline tag which was parsed as a type back to the text after it. An
- *   inline tag alone is not a sentence, so it needs no period
+ *   inline tag alone (also as the first paragraph) is not a sentence, so it
+ *   needs no period
  * @param {import('comment-parser').Spec} tag
  * @param {string} desc
  * @returns {string}
  */
 const addInlineTag = (tag, desc) => {
-  return desc && hasInlineTagAsType(tag) ? `{${tag.type}} ${desc}` : desc;
+  return desc && hasInlineTagAsType(tag) && !/^\s*\n\s*\n/v.test(desc) ?
+    `{${tag.type}} ${desc}` :
+    desc;
 };
 
 /**
@@ -181,7 +184,10 @@ const validateDescription = (
       // A block description keeps the space before a `*/` on its line
       const trimmedParagraph = paragraph.trimEnd();
       if (!/[.:?!]$/v.test(trimmedParagraph)) {
-        const line = trimmedParagraph.split('\n').findLast(Boolean);
+        // Without an inline tag at the start, as the text after it may not be
+        //   separated by exactly one space (see `addInlineTag`)
+        const line = trimmedParagraph.split('\n').findLast(Boolean)
+          ?.replace(/^\{\s*@[^\}]*\}\s+/v, '');
 
         // The line may also end with the closing `*/`. The replacement is a
         //   function, as `$$`, `$'`, etc. have a special meaning in a string
