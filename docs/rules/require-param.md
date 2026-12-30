@@ -1371,6 +1371,25 @@ class A {
 
 class A {
   /**
+   * Description.
+   */
+  quux(foo, { bar }) {
+  }
+}
+// "jsdoc/require-param": ["error"|"warn", {"contexts":["MethodDefinition"]}]
+// Message: Missing JSDoc @param "foo" declaration.
+
+interface A {
+  /**
+   * Description.
+   */
+  quux: ({ foo }: B) => void;
+}
+// "jsdoc/require-param": ["error"|"warn", {"contexts":["TSPropertySignature"]}]
+// Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{ foo }: B`.
+
+class A {
+  /**
    * @param root0
    * @param root0.foo
    */
