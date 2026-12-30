@@ -26,12 +26,13 @@ const removeTagKeepingText = ({
     return;
   }
 
-  const typeLines = jsdocTag.source.filter(({
+  const changedLines = jsdocTag.source.filter(({
     tokens: {
+      tag,
       type,
     },
   }) => {
-    return type;
+    return tag || type;
   });
   utils.changeTag(jsdocTag, ...jsdocTag.source.map((line, index) => {
     return {
@@ -41,29 +42,28 @@ const removeTagKeepingText = ({
     };
   }));
 
-  // A type of several lines leaves lines with nothing on them
-  if (typeLines.length > 1) {
-    for (const line of typeLines) {
-      const {
-        delimiter,
-        description,
-        end,
-        name,
-        tag,
-      } = line.tokens;
-      if (description || end || name || tag) {
-        continue;
-      }
+  // A tag above its text or a type of several lines leaves lines with nothing
+  //   on them
+  for (const line of changedLines) {
+    const {
+      delimiter,
+      description,
+      end,
+      name,
+      tag,
+    } = line.tokens;
+    if (description || end || name || tag) {
+      continue;
+    }
 
-      if (delimiter === '/**') {
-        line.tokens.postDelimiter = '';
-      } else {
-        jsdoc.source.splice(jsdoc.source.findIndex(({
-          number,
-        }) => {
-          return number === line.number;
-        }), 1);
-      }
+    if (delimiter === '/**') {
+      line.tokens.postDelimiter = '';
+    } else {
+      jsdoc.source.splice(jsdoc.source.findIndex(({
+        number,
+      }) => {
+        return number === line.number;
+      }), 1);
     }
   }
 };

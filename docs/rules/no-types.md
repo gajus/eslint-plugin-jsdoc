@@ -273,6 +273,20 @@ The following patterns are not considered problems:
 
 ````ts
 /**
+ * @returns {@link SomeType}
+ */
+function quux () {
+
+}
+
+/**
+ * @returns {@linkcode SomeType.prop} of the instance
+ */
+function quux () {
+
+}
+
+/**
  * @param foo
  */
 function quux (foo) {

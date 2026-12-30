@@ -21,7 +21,7 @@ importers:
         specifier: 1.2.0
         version: 1.2.0
       '@typescript-eslint/utils':
-        specifier: ^8.74.0
+        specifier: ^8.70.0
         version: 8.74.0(eslint@10.14.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       are-docs-informative:
         specifier: ^0.1.1
