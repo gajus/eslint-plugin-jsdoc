@@ -14,6 +14,10 @@ const endAsterisksMultipleLineBlockWS = /(?<![* \t])((?:\*|(?: |\t))*)\*$/v;
 const endAsterisksSingleLineNoBlockWS = /\*(\**)\*$/v;
 const endAsterisksMultipleLineNoBlockWS = /(?<!\*)(\**)\*$/v;
 
+// Asterisks attached to the text before them and followed by whitespace may
+//   close Markdown emphasis (`**bold** */`), so they are not extra ones
+const throughClosingEmphasis = /^.*[^\s*]\*+[\t ]+(?=\*[\t *]*$)/sv;
+
 export default iterateJsdoc(({
   context,
   jsdoc,
@@ -114,8 +118,11 @@ export default iterateJsdoc(({
       (isSingleLineBlock ? endAsterisksSingleLineNoBlockWS : endAsterisksMultipleLineNoBlockWS) :
       (isSingleLineBlock ? endAsterisksSingleLineBlockWS : endAsterisksMultipleLineBlockWS);
 
+    const kept = throughClosingEmphasis.exec(description + delim)?.[0] ?? '';
+    const ending = (description + delim).slice(kept.length);
+
     const endingAsterisksAndSpaces = (
-      allowWhitespace ? postDelimiter + description + delim : description + delim
+      allowWhitespace ? postDelimiter + ending : ending
     ).match(
       endAsterisks,
     );
@@ -133,7 +140,7 @@ export default iterateJsdoc(({
         tokens.delimiter = '';
       }
 
-      tokens.description = (description + delim).replace(endAsterisks, '');
+      tokens.description = kept + ending.replace(endAsterisks, '');
     };
 
     utils.reportJSDoc(

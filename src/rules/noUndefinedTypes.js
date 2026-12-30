@@ -454,6 +454,16 @@ export default iterateJsdoc(({
           }
 
           for (const grandChildScope of childScope.childScopes) {
+            // The initializer of a class field has its own scope, so the
+            //   function of a field is one scope deeper than a method
+            if (childScope.type === 'class-field-initializer') {
+              for (const {
+                name,
+              } of grandChildScope.variables) {
+                result.add(name);
+              }
+            }
+
             getChildScopes(grandChildScope);
           }
         }

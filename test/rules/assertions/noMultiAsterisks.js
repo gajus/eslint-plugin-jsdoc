@@ -425,6 +425,38 @@ export default /** @type {import('../index.js').TestCases} */ ({
        * foo*/
       `,
     },
+    {
+      code: `
+      /** This is **important** **/
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Should be no multiple asterisks on end lines.',
+        },
+      ],
+      output: `
+      /** This is **important** */
+      `,
+    },
+    {
+      code: `
+      /**
+       * Desc.
+       * This is *important* * */
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Should be no multiple asterisks on end lines.',
+        },
+      ],
+      output: `
+      /**
+       * Desc.
+       * This is *important* */
+      `,
+    },
   ],
   valid: [
     {
@@ -686,6 +718,26 @@ export default /** @type {import('../index.js').TestCases} */ ({
       /**
        * Desc.
        * foo*/
+      `,
+    },
+    {
+      code: `
+      /** This is **important** */
+      `,
+    },
+    {
+      code: `
+      /**
+       * Desc.
+       * This is *important* */
+      `,
+    },
+    {
+      code: `
+      /**
+       * Desc.
+       * @param a is **important** */
+      function quux (a) {}
       `,
     },
   ],
