@@ -1078,6 +1078,16 @@ export default iterateJsdoc(({
             return;
           }
 
+          // A parameter without a type (e.g., `(path, options) => boolean`)
+          if (
+            (
+              parent?.type === 'JsdocTypeFunction' && parent.arrow ||
+              parent?.type === 'JsdocTypeMethodSignature'
+            ) && parent.parameters.includes(/** @type {import('jsdoc-type-pratt-parser').NameResult} */ (nde))
+          ) {
+            return;
+          }
+
           // The parameter named by the type predicate or assertion of a
           //   function type or signature (e.g., `(x: unknown) => x is string`)
           if (
@@ -1093,7 +1103,8 @@ export default iterateJsdoc(({
                 )._parent
               );
             if (functionType?.parameters?.some((param) => {
-              return param.type === 'JsdocTypeKeyValue' && param.key === value;
+              return param.type === 'JsdocTypeKeyValue' && param.key === value ||
+                param.type === 'JsdocTypeName' && param.value === value;
             })) {
               return;
             }
