@@ -824,6 +824,24 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        class MyClass {
+          constructor () {
+            this.existent = 1;
+            this[computed] = 1;
+          }
+        }
+        /** @type {MyClass["existent"] | MyClass["computed"]} */
+        const a = 1;
+      `,
+      errors: [
+        {
+          line: 8,
+          message: 'The type \'MyClass.computed\' is undefined.',
+        },
+      ],
+    },
+    {
+      code: `
         declare namespace MyNamespace {
           type MyType = string;
           interface FooBar {
@@ -2226,6 +2244,43 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @template T
+         * @typedef {T | undefined} Cell<T>
+         */
+
+        /**
+         * @template T
+         * @callback Mapper<T>
+         * @param {T} value
+         */
+
+        /**
+         * @param {Cell<string>} cell
+         * @param {Mapper<string>} mapper
+         */
+        function quux (cell, mapper) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template A
+         * @template B
+         * @typedef {A & B} Mix<A, B>
+         */
+
+        /** @type {Mix<Date, string>} */
+        const a = getMix();
+      `,
+      options: [
+        {
+          checkUsedTypedefs: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          * @typedef {object} Abc
          * @property {string} def Some string
          */
@@ -2914,6 +2969,43 @@ export default /** @type {import('../index.js').TestCases} */ ({
            */
           quux = <T,>(bar: T): T => bar;
         }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        class Module {
+          constructor (type) {
+            this.type = type;
+          }
+
+          reset () {
+            this.layer = null;
+          }
+        }
+
+        /** @type {[Module["type"], Module["layer"]]} */
+        const a = getState();
+      `,
+    },
+    {
+      code: `
+        class WebpackError extends Error {}
+
+        /** @type {WebpackError["cause"]} */
+        const a = getCause();
+      `,
+    },
+    {
+      code: `
+        class Foo {
+          constructor (private bar: string, readonly baz = 5) {}
+        }
+
+        /** See {@link Foo.bar} and {@link Foo.baz}. */
+        const a = 5;
       `,
       languageOptions: {
         parser: typescriptEslintParser,
