@@ -360,7 +360,7 @@ Finally, enable all of the rules that you would like to use.
         "jsdoc/require-yields-type": 1, // Recommended
         "jsdoc/require-yields": 1, // Recommended
         "jsdoc/sort-tags": 1,
-        "jsdoc/tag-lines": 1, // Recommended
+        "jsdoc/tag-lines": 1,
         "jsdoc/text-escaping": 1,
         "jsdoc/ts-ban-ts-comment": 1,
         "jsdoc/ts-method-signature-style": 1,
@@ -580,7 +580,7 @@ non-default-recommended fixer).
 ||| [require-yields-description](./docs/rules/require-yields-description.md#readme) | Requires a description for `@yields` tags |
 |:heavy_check_mark:|| [require-yields-type](./docs/rules/require-yields-type.md#readme) | Requires a type for `@yields` tags |
 ||:wrench:| [sort-tags](./docs/rules/sort-tags.md#readme) | Sorts tags by a specified sequence according to tag name, optionally adding line breaks between tag groups. |
-|:heavy_check_mark:|:wrench:| [tag-lines](./docs/rules/tag-lines.md#readme) | Enforces lines (or no lines) before, after, or between tags. |
+||:wrench:| [tag-lines](./docs/rules/tag-lines.md#readme) | Enforces lines (or no lines) before, after, or between tags. |
 ||:wrench:| [text-escaping](./docs/rules/text-escaping.md#readme) | Auto-escape certain characters that are input within block and tag descriptions. |
 |Off in TS; On in TS flavor|| [ts-ban-ts-comment](./docs/rules/ts-ban-ts-comment.md#readme) | Disallows (or requires descriptions for) `@ts-<directive>` comments, mirroring `@typescript-eslint/ban-ts-comment`. |
 ||:wrench:| [ts-method-signature-style](./docs/rules/ts-method-signature-style.md#readme) | Prefers either function properties or method signatures |

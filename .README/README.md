@@ -331,7 +331,7 @@ Finally, enable all of the rules that you would like to use.
         "jsdoc/require-yields-type": 1, // Recommended
         "jsdoc/require-yields": 1, // Recommended
         "jsdoc/sort-tags": 1,
-        "jsdoc/tag-lines": 1, // Recommended
+        "jsdoc/tag-lines": 1,
         "jsdoc/text-escaping": 1,
         "jsdoc/ts-ban-ts-comment": 1,
         "jsdoc/ts-method-signature-style": 1,
