@@ -261,6 +261,30 @@ function quux () {}
  *   foo The foo */
 function quux (foo) {}
 // Message: Types are not permitted on @param.
+
+/**
+ * @param {string}foo The foo
+ */
+function quux (foo) {}
+// Message: Types are not permitted on @param.
+
+/**
+ * @param {string}[foo] The foo
+ */
+function quux (foo) {}
+// Message: Types are not permitted on @param.
+
+/**
+ * @returns {string}The result
+ */
+function quux () {}
+// Message: Types are not permitted on @returns.
+
+/**
+ * @property {string}foo The foo
+ */
+class Quux {}
+// Message: Types are not permitted on @property in the supplied context.
 ````
 
 
