@@ -288,6 +288,20 @@ export default /** @type {import('../index.js').TestCases} */ ({
           function quux (opts) {}
       `,
     },
+    {
+      code: `
+        /**
+         * @param {number}
+         */
+        function quux (...[, b]) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'There must be an identifier after @param tag.',
+        },
+      ],
+    },
   ],
   valid: [
     {

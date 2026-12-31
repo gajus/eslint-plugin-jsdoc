@@ -471,6 +471,16 @@ class MyClass {
 const a = 1;
 // Message: The type 'MyClass.nonExistent' is undefined.
 
+class MyClass {
+  constructor () {
+    this.existent = 1;
+    this[computed] = 1;
+  }
+}
+/** @type {MyClass["existent"] | MyClass["computed"]} */
+const a = 1;
+// Message: The type 'MyClass.computed' is undefined.
+
 declare namespace MyNamespace {
   type MyType = string;
   interface FooBar {
@@ -531,6 +541,47 @@ function quux (a, b, c) {}
  * @typedef {{[K in keyof T]: T[K], other: K}} Leaky
  */
 // Message: The type 'K' is undefined.
+
+/**
+ * @param {item} list
+ */
+export function quux (list) {
+  list.forEach((item) => item);
+}
+// Message: The type 'item' is undefined.
+
+class Foo {
+  /**
+   * @returns {result}
+   */
+  quux (bar) {
+    if (bar) {
+      const result = 1;
+      return result;
+    }
+  }
+}
+// Message: The type 'result' is undefined.
+
+/** @typedef {(path, options: Missing1) => Missing2} Predicate */
+// Message: The type 'Missing1' is undefined.
+
+/** @typedef {{(path, options: Missing1): string, new (path, options): Missing2}} Print */
+// Message: The type 'Missing1' is undefined.
+
+/** @param {function(Missing): void} callback */
+function quux (callback) {}
+// Message: The type 'Missing' is undefined.
+
+function quux () {
+  class Local {}
+}
+
+function corge () {
+  return /** @type {Local} */ (/** @type {unknown} */ (getItem()));
+}
+// Settings: {"jsdoc":{"mode":"typescript"}}
+// Message: The type 'Local' is undefined.
 ````
 
 
@@ -1213,6 +1264,33 @@ export default [
 ];
 
 /**
+ * @template T
+ * @typedef {T | undefined} Cell<T>
+ */
+
+/**
+ * @template T
+ * @callback Mapper<T>
+ * @param {T} value
+ */
+
+/**
+ * @param {Cell<string>} cell
+ * @param {Mapper<string>} mapper
+ */
+function quux (cell, mapper) {}
+
+/**
+ * @template A
+ * @template B
+ * @typedef {A & B} Mix<A, B>
+ */
+
+/** @type {Mix<Date, string>} */
+const a = getMix();
+// "jsdoc/no-undefined-types": ["error"|"warn", {"checkUsedTypedefs":true}]
+
+/**
  * @typedef {object} Abc
  * @property {string} def Some string
  */
@@ -1587,6 +1665,17 @@ function quux (a, b) {}
  */
 function quux (a, b, c, d, e, f, g) {}
 
+/**
+ * @typedef {(path, options) => boolean} Predicate
+ * @typedef {(value) => value is string} Guard
+ * @typedef {{print(path, options): string}} Printer
+ */
+
+/**
+ * @typedef {{(path, options): string}} Print
+ * @typedef {{new (path, options): string}} PrinterClass
+ */
+
 /** @typedef {(value: unknown) => value is string} IsString */
 
 /**
@@ -1614,5 +1703,61 @@ function quux (a, b, c, d, e) {}
  * @param {{[K in keyof T]: K}} keys The keys.
  */
 function quux (keys) {}
+
+class Foo {
+  /** Uses {@link bar}. */
+  quux = (bar) => bar;
+}
+
+class Foo {
+  /**
+   * @param {T} bar
+   * @returns {T}
+   */
+  quux = <T,>(bar: T): T => bar;
+}
+
+class Module {
+  constructor (type) {
+    this.type = type;
+  }
+
+  reset () {
+    this.layer = null;
+  }
+}
+
+/** @type {[Module["type"], Module["layer"]]} */
+const a = getState();
+
+class WebpackError extends Error {}
+
+/** @type {WebpackError["cause"]} */
+const a = getCause();
+
+class Foo {
+  constructor (private bar: string, readonly baz = 5) {}
+}
+
+/** See {@link Foo.bar} and {@link Foo.baz}. */
+const a = 5;
+
+function quux () {
+  const parser = getParser();
+
+  return /** @type {typeof parser.state} */ (/** @type {unknown} */ (parser.current));
+}
+// Settings: {"jsdoc":{"mode":"typescript"}}
+
+function quux () {
+  class Item {}
+
+  return getItems();
+
+  /**
+   * @typedef {Item[]} Items
+   */
+}
+// Settings: {"jsdoc":{"mode":"typescript"}}
 ````
 

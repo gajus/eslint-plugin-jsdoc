@@ -1094,6 +1094,12 @@ function render ({scale} /* options */) {}
 const update = time => (/* frame */ time);
 // "jsdoc/check-param-names": ["error"|"warn", {"allowCommentedOutParams":true}]
 // Message: @param "frame" does not match an existing function parameter.
+
+/**
+ * @param a A
+ */
+function quux (...[, b]) {}
+// Message: Expected @param name to be "b". Got "a".
 ````
 
 
@@ -1723,5 +1729,17 @@ interface Clock {
   update(/* time: number */);
 }
 // "jsdoc/check-param-names": ["error"|"warn", {"allowCommentedOutParams":true}]
+
+/**
+ * @param b B
+ * @param c C
+ * @param d D
+ */
+function quux (...[, b, c = 1, ...d]) {}
+
+/**
+ * @param b B
+ */
+function quux (...[{a}, b]) {}
 ````
 

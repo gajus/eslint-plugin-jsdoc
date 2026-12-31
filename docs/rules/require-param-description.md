@@ -430,6 +430,12 @@ namespace Quux.Corge {
 export {Quux};
 // "jsdoc/require-param-description": ["error"|"warn", {"publicOnly":true}]
 // Message: Missing JSDoc @param "foo" description.
+
+/**
+ * @param {number} b
+ */
+function quux (...[, b]) {}
+// Message: Missing JSDoc @param "b" description.
 ````
 
 

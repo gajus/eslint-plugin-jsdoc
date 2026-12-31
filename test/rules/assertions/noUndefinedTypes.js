@@ -824,6 +824,24 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        class MyClass {
+          constructor () {
+            this.existent = 1;
+            this[computed] = 1;
+          }
+        }
+        /** @type {MyClass["existent"] | MyClass["computed"]} */
+        const a = 1;
+      `,
+      errors: [
+        {
+          line: 8,
+          message: 'The type \'MyClass.computed\' is undefined.',
+        },
+      ],
+    },
+    {
+      code: `
         declare namespace MyNamespace {
           type MyType = string;
           interface FooBar {
@@ -980,6 +998,107 @@ export default /** @type {import('../index.js').TestCases} */ ({
           message: 'The type \'K\' is undefined.',
         },
       ],
+    },
+    {
+      code: `
+        /**
+         * @param {item} list
+         */
+        export function quux (list) {
+          list.forEach((item) => item);
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'The type \'item\' is undefined.',
+        },
+      ],
+    },
+    {
+      code: `
+        class Foo {
+          /**
+           * @returns {result}
+           */
+          quux (bar) {
+            if (bar) {
+              const result = 1;
+              return result;
+            }
+          }
+        }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'The type \'result\' is undefined.',
+        },
+      ],
+    },
+    {
+      code: `
+        /** @typedef {(path, options: Missing1) => Missing2} Predicate */
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'The type \'Missing1\' is undefined.',
+        },
+        {
+          line: 2,
+          message: 'The type \'Missing2\' is undefined.',
+        },
+      ],
+    },
+    {
+      code: `
+        /** @typedef {{(path, options: Missing1): string, new (path, options): Missing2}} Print */
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'The type \'Missing1\' is undefined.',
+        },
+        {
+          line: 2,
+          message: 'The type \'Missing2\' is undefined.',
+        },
+      ],
+    },
+    {
+      code: `
+        /** @param {function(Missing): void} callback */
+        function quux (callback) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'The type \'Missing\' is undefined.',
+        },
+      ],
+    },
+    {
+      code: `
+        function quux () {
+          class Local {}
+        }
+
+        function corge () {
+          return /** @type {Local} */ (/** @type {unknown} */ (getItem()));
+        }
+      `,
+      errors: [
+        {
+          line: 7,
+          message: 'The type \'Local\' is undefined.',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
     },
   ],
   valid: [
@@ -2162,6 +2281,43 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @template T
+         * @typedef {T | undefined} Cell<T>
+         */
+
+        /**
+         * @template T
+         * @callback Mapper<T>
+         * @param {T} value
+         */
+
+        /**
+         * @param {Cell<string>} cell
+         * @param {Mapper<string>} mapper
+         */
+        function quux (cell, mapper) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template A
+         * @template B
+         * @typedef {A & B} Mix<A, B>
+         */
+
+        /** @type {Mix<Date, string>} */
+        const a = getMix();
+      `,
+      options: [
+        {
+          checkUsedTypedefs: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          * @typedef {object} Abc
          * @property {string} def Some string
          */
@@ -2786,6 +2942,23 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        /**
+         * @typedef {(path, options) => boolean} Predicate
+         * @typedef {(value) => value is string} Guard
+         * @typedef {{print(path, options): string}} Printer
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @typedef {{(path, options): string}} Print
+         * @typedef {{new (path, options): string}} PrinterClass
+         */
+      `,
+    },
+    {
+      code: `
         /** @typedef {(value: unknown) => value is string} IsString */
 
         /**
@@ -2823,6 +2996,97 @@ export default /** @type {import('../index.js').TestCases} */ ({
          */
         function quux (keys) {}
       `,
+    },
+    {
+      code: `
+        class Foo {
+          /** Uses {@link bar}. */
+          quux = (bar) => bar;
+        }
+      `,
+    },
+    {
+      code: `
+        class Foo {
+          /**
+           * @param {T} bar
+           * @returns {T}
+           */
+          quux = <T,>(bar: T): T => bar;
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        class Module {
+          constructor (type) {
+            this.type = type;
+          }
+
+          reset () {
+            this.layer = null;
+          }
+        }
+
+        /** @type {[Module["type"], Module["layer"]]} */
+        const a = getState();
+      `,
+    },
+    {
+      code: `
+        class WebpackError extends Error {}
+
+        /** @type {WebpackError["cause"]} */
+        const a = getCause();
+      `,
+    },
+    {
+      code: `
+        class Foo {
+          constructor (private bar: string, readonly baz = 5) {}
+        }
+
+        /** See {@link Foo.bar} and {@link Foo.baz}. */
+        const a = 5;
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        function quux () {
+          const parser = getParser();
+
+          return /** @type {typeof parser.state} */ (/** @type {unknown} */ (parser.current));
+        }
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
+    {
+      code: `
+        function quux () {
+          class Item {}
+
+          return getItems();
+
+          /**
+           * @typedef {Item[]} Items
+           */
+        }
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
     },
   ],
 });

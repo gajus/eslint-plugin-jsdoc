@@ -319,6 +319,26 @@ const getPropertiesFromPropertySignature = (propSignature) => {
 };
 
 /**
+ * The parameters of a function, or of the function which a method, a property
+ * or a property signature holds.
+ * @param {ESTreeOrTypeScriptNode} functionNode
+ * @returns {import('@typescript-eslint/types').TSESTree.Parameter[]}
+ */
+const getFunctionParameters = (functionNode) => {
+  return /** @type {import('@typescript-eslint/types').TSESTree.TSFunctionType} */ (
+    /** @type {import('@typescript-eslint/types').TSESTree.TSPropertySignature} */ (
+      functionNode
+    ).typeAnnotation?.typeAnnotation
+  )?.params ||
+  /** @type {import('@typescript-eslint/types').TSESTree.FunctionDeclaration} */ (
+    functionNode
+  ).params ||
+  /** @type {import('@typescript-eslint/types').TSESTree.MethodDefinition} */ (
+    functionNode
+  ).value?.params || [];
+};
+
+/**
  * @param {ESTreeOrTypeScriptNode|null} functionNode
  * @param {boolean} [checkDefaultObjects]
  * @param {boolean} [ignoreInterfacedParameters]
@@ -578,11 +598,9 @@ const getFunctionParameterNames = (
           /** @type {import('@typescript-eslint/types').TSESTree.RestElement} */ (
             param
           // @ts-expect-error Ok
-          ).argument).name ?? param?.argument?.elements?.map(({
-          // @ts-expect-error Ok
-          name,
-        }) => {
-          return name;
+          ).argument).name ?? (param.argument.elements ?? []).flatMap((element) => {
+          // `a`, `a = 1` or `...a`; a hole or a nested pattern has no name
+          return (element?.left ?? element?.argument ?? element)?.name ?? [];
         }),
         restElement: true,
       };
@@ -606,14 +624,7 @@ const getFunctionParameterNames = (
     return [];
   }
 
-  return (
-    /** @type {import('@typescript-eslint/types').TSESTree.TSFunctionType} */
-    (/** @type {import('@typescript-eslint/types').TSESTree.TSPropertySignature} */ (functionNode)?.typeAnnotation?.typeAnnotation)?.params ||
-    /** @type {import('@typescript-eslint/types').TSESTree.FunctionDeclaration} */ (
-      functionNode
-    ).params || /** @type {import('@typescript-eslint/types').TSESTree.MethodDefinition} */ (
-      functionNode
-    ).value?.params || []).map((param) => {
+  return getFunctionParameters(functionNode).map((param) => {
     return getParamName(param);
   });
 };
@@ -725,9 +736,10 @@ const getTagDescription = (tg, returnArray) => {
       type,
     },
   }) => {
+    // The space after the tag only belongs to the description when no type or
+    //   name follows (otherwise it may be there to align these)
     const desc = (
-      tag && postTag ||
-        !tag && !name && !type && postDelimiter || ''
+      !name && !type && (tag ? postTag : postDelimiter) || ''
 
     // Remove space
     ).slice(1) +
@@ -2150,16 +2162,15 @@ const usesCrlf = (sourceCode) => {
 };
 
 /**
- * The position of the line break (its `\r` when `withCr` and it is `\r\n`)
- *   right before `start` when only spaces and tabs are between them, else
- *   -1. Same as `text.slice(0, start).search(/\r?\n[ \t]*$/v)` (or without
- *   `\r?`), without copying the text before `start`.
+ * The position of the line break (its `\r` when it is `\r\n`) right before
+ *   `start` when only spaces and tabs are between them, else -1. Same as
+ *   `text.slice(0, start).search(/\r?\n[ \t]*$/v)`, without copying the text
+ *   before `start`.
  * @param {string} text
  * @param {number} start
- * @param {boolean} withCr
  * @returns {number}
  */
-const getLineBreakBefore = (text, start, withCr) => {
+const getLineBreakBefore = (text, start) => {
   let pos = start;
   while (pos > 0 && (text[pos - 1] === ' ' || text[pos - 1] === '\t')) {
     pos--;
@@ -2169,7 +2180,7 @@ const getLineBreakBefore = (text, start, withCr) => {
     return -1;
   }
 
-  return withCr && text[pos - 2] === '\r' ? pos - 2 : pos - 1;
+  return text[pos - 2] === '\r' ? pos - 2 : pos - 1;
 };
 
 /**
@@ -2286,7 +2297,7 @@ const hasAccessorPair = (node) => {
       const name =
         /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
           ky
-        ).name;
+        )?.name;
 
       return kind === oppositeKind && name === sourceName;
     })
@@ -2688,6 +2699,7 @@ export {
   getContextObject,
   getDocumentNamepathDefiningTags,
   getFunctionParameterNames,
+  getFunctionParameters,
   getIndent,
   getInlineTags,
   getJSDocCommentBlocks,

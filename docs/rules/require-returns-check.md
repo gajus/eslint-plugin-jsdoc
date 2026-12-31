@@ -619,6 +619,31 @@ function quux () {
 }
 // "jsdoc/require-returns-check": ["error"|"warn", {"exemptAsync":false}]
 // Message: JSDoc @returns declaration present but return expression not available in function.
+
+/**
+ * @returns {string} The version.
+ */
+function quux () {
+  try {
+    return readVersion();
+  } catch (error) {
+    console.error(error);
+    process.exitCode = 1;
+  }
+}
+// Message: JSDoc @returns declaration present but return expression not available in function.
+
+/**
+ * @returns {string} The version.
+ */
+function quux () {
+  if (version) {
+    return version;
+  }
+
+  process.emitWarning('No version');
+}
+// Message: JSDoc @returns declaration present but return expression not available in function.
 ````
 
 
@@ -1392,9 +1417,45 @@ function foo() {
  * @returns {number}
  */
 function foo() {
+  while (1) {
+    const n = Math.random();
+    if (n < 0.5) {
+      return n;
+    }
+  }
+}
+
+/**
+ * @returns {number}
+ */
+function foo() {
+  do {
+    const n = Math.random();
+    if (n < 0.5) {
+      return n;
+    }
+  } while (1);
+}
+
+/**
+ * @returns {number}
+ */
+function foo() {
   for (;;) {
     const n = Math.random();
     if (n < 0.5) {
+      return n;
+    }
+  }
+}
+
+/**
+ * @returns {number}
+ */
+function foo() {
+  for (let i = 1; true; i++) {
+    const n = Math.random() * i;
+    if (n > 5) {
       return n;
     }
   }
@@ -1466,5 +1527,29 @@ function quux () {
   });
 }
 // "jsdoc/require-returns-check": ["error"|"warn", {"exemptAsync":false}]
+
+/**
+ * @returns {string} The version.
+ */
+function quux () {
+  try {
+    return readVersion();
+  } catch (error) {
+    console.error(error);
+    process.exit(1);
+  }
+}
+
+/**
+ * @returns {string} The version.
+ */
+function quux () {
+  if (version) {
+    return version;
+  }
+
+  console.error('No version');
+  process.exit(1);
+}
 ````
 

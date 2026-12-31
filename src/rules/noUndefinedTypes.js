@@ -12,6 +12,7 @@ import {
   getJSDocComment,
   traverse,
 } from '@es-joy/jsdoccomment';
+import esquery from 'esquery';
 import {
   parseImportsExports,
 } from 'parse-imports-exports';
@@ -229,6 +230,16 @@ const typescriptGlobals = [
 ];
 
 /**
+ * TypeScript ignores what follows the name of a typedef, such as the type
+ *   parameters in `@typedef {T | undefined} Cell<T>`.
+ * @param {string} name
+ * @returns {string}
+ */
+const stripTypeParameters = (name) => {
+  return name.replace(/<.*$/v, '');
+};
+
+/**
  * @param {string|false|undefined} [str]
  * @returns {undefined|string|false}
  */
@@ -251,6 +262,7 @@ const stripPseudoTypes = (str) => {
 
 export default iterateJsdoc(({
   context,
+  jsdocNode,
   node,
   report,
   settings,
@@ -454,6 +466,16 @@ export default iterateJsdoc(({
           }
 
           for (const grandChildScope of childScope.childScopes) {
+            // The initializer of a class field has its own scope, so the
+            //   function of a field is one scope deeper than a method
+            if (childScope.type === 'class-field-initializer') {
+              for (const {
+                name,
+              } of grandChildScope.variables) {
+                result.add(name);
+              }
+            }
+
             getChildScopes(grandChildScope);
           }
         }
@@ -601,6 +623,32 @@ export default iterateJsdoc(({
   };
 
   /**
+   * Finds the members which a class sets on `this`, or which are parameter
+   *   properties of its constructor.
+   * @param {import('@typescript-eslint/types').TSESTree.ClassDeclaration} classDeclaration
+   * @returns {string[]}
+   */
+  const getAssignedMembers = (classDeclaration) => {
+    return /** @type {import('@typescript-eslint/types').TSESTree.Identifier[]} */ (
+      /** @type {unknown} */ (esquery.query(
+        /** @type {import('estree').Node} */ (
+          /** @type {unknown} */ (classDeclaration.body)
+        ),
+        'AssignmentExpression > MemberExpression.left[computed=false][object.type="ThisExpression"] > Identifier.property,' +
+        'TSParameterProperty > Identifier.parameter,' +
+        'TSParameterProperty > AssignmentPattern > Identifier.left',
+        {
+          visitorKeys: sourceCode.visitorKeys,
+        },
+      ))
+    ).map(({
+      name,
+    }) => {
+      return name;
+    });
+  };
+
+  /**
    * Collects the names which all blocks of the file have in common.
    * @returns {FileTypes}
    */
@@ -619,7 +667,7 @@ export default iterateJsdoc(({
 
     const typedefDeclarations = typedefs
       .map((tag) => {
-        return tag.name;
+        return stripTypeParameters(tag.name);
       });
 
     const importTags = settings.mode === 'typescript' ? /** @type {string[]} */ (comments.flatMap((doc) => {
@@ -713,9 +761,16 @@ export default iterateJsdoc(({
             )?.parent;
             switch (globalItem?.type) {
               case 'ClassDeclaration':
-                closedTypes.add(name);
+                // Inherited members are not known
+                if (!globalItem.superClass) {
+                  closedTypes.add(name);
+                }
+
                 return [
                   name,
+                  ...getAssignedMembers(globalItem).map((member) => {
+                    return `${name}.${member}`;
+                  }),
                   ...globalItem.body.body.map((item) => {
                     const property = /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
                       /** @type {import('@typescript-eslint/types').TSESTree.PropertyDefinition} */ (
@@ -847,10 +902,12 @@ export default iterateJsdoc(({
     return utils.parseClosureTemplateTag(tag);
   });
 
-  const nodeScope = node && (
+  // A block which is not attached to a node is in the scope of the node around it
+  const scopeNode = node ?? sourceCode.getNodeByRangeIndex(jsdocNode.range[0]);
+  const nodeScope = scopeNode && (
     (sourceCode.getScope &&
     /* c8 ignore next 3 */
-    sourceCode.getScope(node)) ||
+    sourceCode.getScope(scopeNode)) ||
     // @ts-expect-error ESLint 8
     context.getScope()
   );
@@ -1024,6 +1081,18 @@ export default iterateJsdoc(({
             return;
           }
 
+          // A parameter without a type (e.g., `(path, options) => boolean`)
+          if (
+            (
+              parent?.type === 'JsdocTypeFunction' && parent.arrow ||
+              parent?.type === 'JsdocTypeMethodSignature' ||
+              parent?.type === 'JsdocTypeCallSignature' ||
+              parent?.type === 'JsdocTypeConstructorSignature'
+            ) && parent.parameters.includes(/** @type {import('jsdoc-type-pratt-parser').NameResult} */ (nde))
+          ) {
+            return;
+          }
+
           // The parameter named by the type predicate or assertion of a
           //   function type or signature (e.g., `(x: unknown) => x is string`)
           if (
@@ -1039,7 +1108,8 @@ export default iterateJsdoc(({
                 )._parent
               );
             if (functionType?.parameters?.some((param) => {
-              return param.type === 'JsdocTypeKeyValue' && param.key === value;
+              return param.type === 'JsdocTypeKeyValue' && param.key === value ||
+                param.type === 'JsdocTypeName' && param.value === value;
             })) {
               return;
             }
@@ -1106,7 +1176,7 @@ export default iterateJsdoc(({
         }) => {
           return {
             loc,
-            name,
+            name: stripTypeParameters(name),
           };
         });
       });

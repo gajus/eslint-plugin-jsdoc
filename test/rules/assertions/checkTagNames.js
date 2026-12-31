@@ -62,6 +62,131 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
     {
       code: `
+        /** @override Runs it again. */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: '\'@override\' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        /** Runs it again. */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Prior description.
+         * @method
+         * Updates the resources.
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '\'@method\' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        /**
+         * Prior description.
+         * Updates the resources.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @module elements/XView - A container.
+         *
+         * Attributes: none.
+         */
+        export const a = 1;
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '\'@module\' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        /**
+         * elements/XView - A container.
+         *
+         * Attributes: none.
+         */
+        export const a = 1;
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template
+         * The type.
+         */
+        let a;
+      `,
+      errors: [
+        {
+          line: 3,
+          message: '\'@template\' without a name is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `
+        /**
+         * The type.
+         */
+        let a;
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param foo The foo.
+         * @override
+         * Runs it again.
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '\'@override\' is redundant outside of ambient (`declare`/`.d.ts`) contexts when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+    },
+    {
+      code: `
         class A {
           /**
            * @private Internal.
@@ -1617,6 +1742,74 @@ const obj = {
     BASIC: 1,
 };
 `,
+    },
+    {
+      code: `// The options
+/** @property BASIC */ const obj = {BASIC: 1};
+`,
+      errors: [
+        {
+          line: 2,
+          message: '\'@property\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `// The options
+const obj = {BASIC: 1};
+`,
+    },
+    {
+      code: `const a = 1 /** @property BASIC */
+const obj = {BASIC: 1};
+`,
+      errors: [
+        {
+          line: 1,
+          message: '\'@property\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: `const a = 1 
+const obj = {BASIC: 1};
+`,
+    },
+    {
+      code: 'start();\r\n/**\r\n * @property BASIC\r\n */\r\nconst obj = {BASIC: 1};\r\n',
+      errors: [
+        {
+          line: 3,
+          message: '\'@property\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: 'start();\r\nconst obj = {BASIC: 1};\r\n',
+    },
+    {
+      code: '/** @property BASIC */\r\nconst obj = {BASIC: 1};\r\n',
+      errors: [
+        {
+          line: 1,
+          message: '\'@property\' is redundant when using a type system.',
+        },
+      ],
+      options: [
+        {
+          typed: true,
+        },
+      ],
+      output: 'const obj = {BASIC: 1};\r\n',
     },
     {
       code: `/** @property BASIC */const obj = {BASIC: 1};

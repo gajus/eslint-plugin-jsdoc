@@ -174,6 +174,12 @@ function load (url) {}
  */
 function quux (opts) {}
 // Message: There must be an identifier after @param tag.
+
+/**
+ * @param {number}
+ */
+function quux (...[, b]) {}
+// Message: There must be an identifier after @param tag.
 ````
 
 

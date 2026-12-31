@@ -1097,6 +1097,21 @@ export default /** @type {import('../index.js').TestCases} */ ({
   valid: [
     {
       code: `
+        /** @type {string | null} */
+        let x = null;
+      `,
+      filename: 'dummy.js',
+      languageOptions,
+    },
+    {
+      code: `
+        const x = /** @type {string | undefined} */ (undefined);
+      `,
+      filename: 'dummy.js',
+      languageOptions,
+    },
+    {
+      code: `
         /**
          * @param {boolean} a
          */

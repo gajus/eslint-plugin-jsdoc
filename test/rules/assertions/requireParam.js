@@ -2986,6 +2986,90 @@ export default /** @type {import('../index.js').TestCases} */ ({
       code: `
         class A {
           /**
+           * Description.
+           */
+          quux(foo, { bar }) {
+          }
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "foo" declaration.',
+        },
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "root0" declaration for the destructured parameter `{ bar }`.',
+        },
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "root0.bar" declaration.',
+        },
+      ],
+      options: [
+        {
+          contexts: [
+            'MethodDefinition',
+          ],
+        },
+      ],
+      output: `
+        class A {
+          /**
+           * Description.
+           * @param foo
+           * @param root0
+           * @param root0.bar
+           */
+          quux(foo, { bar }) {
+          }
+        }
+      `,
+    },
+    {
+      code: `
+        interface A {
+          /**
+           * Description.
+           */
+          quux: ({ foo }: B) => void;
+        }
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "root0" declaration for the destructured parameter `{ foo }: B`.',
+        },
+        {
+          line: 3,
+          message: 'Missing JSDoc @param "root0.foo" declaration.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          contexts: [
+            'TSPropertySignature',
+          ],
+        },
+      ],
+      output: `
+        interface A {
+          /**
+           * Description.
+           * @param root0
+           * @param root0.foo
+           */
+          quux: ({ foo }: B) => void;
+        }
+      `,
+    },
+    {
+      code: `
+        class A {
+          /**
            * @param root0
            * @param root0.foo
            */
@@ -4014,6 +4098,64 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux (foo) {}
       `,
     },
+    {
+      code: `
+        /**
+         * Desc.
+         */
+        function quux (...[, b, c = 1, {d}]) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "b" declaration.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "c" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * Desc.
+         * @param b
+         * @param c
+         */
+        function quux (...[, b, c = 1, {d}]) {}
+      `,
+    },
+    {
+      code: `
+          /**
+           * {@inheritDoc Foo.bar}
+           */
+          function quux (foo) {
+
+          }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "foo" declaration.',
+        },
+      ],
+      options: [
+        {
+          exemptedBy: [
+            'notPresent',
+          ],
+        },
+      ],
+      output: `
+          /**
+           * {@inheritDoc Foo.bar}
+           * @param foo
+           */
+          function quux (foo) {
+
+          }
+      `,
+    },
   ],
   valid: [
     {
@@ -4106,6 +4248,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
       code: `
           /**
            * @inheritDoc
+           */
+          function quux (foo) {
+
+          }
+      `,
+    },
+    {
+      code: `
+          /**
+           * {@inheritDoc Foo.bar}
            */
           function quux (foo) {
 
@@ -5385,6 +5537,24 @@ export default /** @type {import('../index.js').TestCases} */ ({
           },
         },
       },
+    },
+    {
+      code: `
+        /**
+         * @param b B
+         * @param c C
+         * @param d D
+         */
+        function quux (...[, b, c = 1, ...d]) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Desc.
+         */
+        function quux (...{length}) {}
+      `,
     },
   ],
 });

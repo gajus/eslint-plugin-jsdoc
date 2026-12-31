@@ -90,15 +90,20 @@ const hasReturnValue = (node, throwOnNullReturn, promFilter) => {
         return promFilter(node.body);
       }
 
-      // An expression body with a declared return type (`(): void => f()`)
-      //   returns what the type says
-      if ('expression' in node && node.expression && 'returnType' in node && node.returnType) {
-        return hasDeclaredReturnValue(
+      // A function with a declared return type returns what the type says, so
+      //   nothing with `void`, even when it ends in `return f()`. Otherwise, a
+      //   block body still needs to have a `return`.
+      if ('returnType' in node && node.returnType) {
+        const declaresValue = hasDeclaredReturnValue(
           /** @type {import('@typescript-eslint/types').TSESTree.TSDeclareFunction} */ (
             /** @type {unknown} */ (node)
           ),
           promFilter,
         );
+
+        if (!declaresValue || 'expression' in node && node.expression) {
+          return declaresValue;
+        }
       }
 
       return 'expression' in node && node.expression && (!isNewPromiseExpression(
@@ -220,6 +225,20 @@ const hasBreak = (node) => {
 };
 
 /**
+ * Checks for `process.exit()`, which never returns.
+ * @param {ESTreeOrTypeScriptNode} node
+ * @returns {boolean}
+ */
+const isProcessExit = (node) => {
+  return node.type === 'CallExpression' &&
+    node.callee.type === 'MemberExpression' &&
+    node.callee.object.type === 'Identifier' &&
+    node.callee.object.name === 'process' &&
+    node.callee.property.type === 'Identifier' &&
+    node.callee.property.name === 'exit';
+};
+
+/**
  * Checks if a node has a return statement. Void return does not count.
  * @param {ESTreeOrTypeScriptNode|null|undefined} node
  * @param {PromiseFilter} promFilter
@@ -257,12 +276,14 @@ const allBrancheshaveReturnValues = (node, promFilter) => {
     }
 
     case 'DoWhileStatement':
+    case 'ForStatement':
     case 'WhileStatement':
       if (
-      /**
-       * @type {import('@typescript-eslint/types').TSESTree.Literal}
-       */
-        (node.test).value === true
+        node.test === null ||
+        /**
+         * @type {import('@typescript-eslint/types').TSESTree.Literal}
+         */
+        (node.test).value
       ) {
       // If this is an infinite loop, we assume only one branch
       //   is needed to provide a return
@@ -270,13 +291,6 @@ const allBrancheshaveReturnValues = (node, promFilter) => {
       }
 
     // Fallthrough
-    case 'ForStatement':
-      if (node.test === null) {
-      // If this is an infinite loop, we assume only one branch
-      //   is needed to provide a return
-        return hasReturnValue(node.body, false, promFilter);
-      }
-
     case 'ForInStatement':
     case 'ForOfStatement':
 
@@ -284,6 +298,10 @@ const allBrancheshaveReturnValues = (node, promFilter) => {
 
     case 'WithStatement': {
       return allBrancheshaveReturnValues(node.body, promFilter);
+    }
+
+    case 'ExpressionStatement': {
+      return isProcessExit(node.expression);
     }
 
     case 'IfStatement': {

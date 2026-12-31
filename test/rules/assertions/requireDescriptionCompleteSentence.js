@@ -1,6 +1,92 @@
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
+      code: `
+        /**
+         * @param   {string} foo the foo.
+         * @returns {string} The bar.
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+      ],
+      output: `
+        /**
+         * @param   {string} foo The foo.
+         * @returns {string} The bar.
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template       T   The type.
+         * @param    {T}   foo - The foo
+         * @returns  {Bar}     The bar.
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * @template       T   The type.
+         * @param    {T}   foo - The foo.
+         * @returns  {Bar}     The bar.
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {@link Foo} of the instance
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * @returns {@link Foo} of the instance.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {@link Foo} of the instance. it is new.
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+      ],
+      output: `
+        /**
+         * @returns {@link Foo} of the instance. It is new.
+         */
+        function quux () {}
+      `,
+    },
+    {
       code: '/**\r\n * Formats.\r\n * @param {{\r\n *   x: number,\r\n *   y: number,\r\n * }} point The point.\r\n * @returns {string} text\r\n */\r\nfunction format (point) {}\r\n',
       errors: [
         {
@@ -1632,8 +1718,106 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux () {}
       `,
     },
+    {
+      code: `
+        /**
+         * @returns {@link Foo} - list of things
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * @returns {@link Foo} - list of things.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {@link Foo}s for it
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * @returns {@link Foo}s for it.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @throws {@link Foo}, if it fails
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * @throws {@link Foo}, if it fails.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Reads the index. then reads the value.
+         */
+        function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+      ],
+      options: [
+        {
+          abbreviations: [
+            'e.g.', 'ex.',
+          ],
+        },
+      ],
+      output: `
+        /**
+         * Reads the index. Then reads the value.
+         */
+        function quux () {}
+      `,
+    },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @param   {{
+         *   bar: string
+         * }} foo The foo.
+         * @returns {string} The bar.
+         */
+        function quux (foo) {}
+      `,
+    },
     {
       code: '/**\r\n * Loads the data.\r\n * @param {string} url The address.\r\n * Must be absolute.\r\n */\r\nfunction load (url) {}\r\n',
       options: [
@@ -2357,6 +2541,115 @@ export default /** @type {import('../index.js').TestCases} */ ({
          */
         function quux () {}
       `,
+    },
+    {
+      code: `
+        /**
+         * @returns {@link Foo} of the instance.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @throws {@link Foo}.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {@link Foo}
+         * @throws {@link Bar}
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @deprecated {@link Foo} and {@link Bar} replace it. Use them.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {@link Foo}
+         *
+         * Second paragraph here.
+         */
+        function quux () {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * Gets the start index.
+         * @param foo The items, e.g. the first ones, ex. a list.
+         */
+        function quux (foo) {}
+      `,
+      options: [
+        {
+          abbreviations: [
+            'e.g.', 'ex.',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * Starts the task, т.е. the job.
+         */
+        function quux () {}
+      `,
+      options: [
+        {
+          abbreviations: [
+            'т.е.',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * Infers the name.
+         * e.g., '../button' becomes 'Button'.
+         */
+        function quux () {}
+      `,
+      options: [
+        {
+          abbreviations: [
+            'e.g.',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * Infers the name.
+         * e.g.: '../button' becomes 'Button'.
+         *
+         * Infers the type.
+         * e.g.; '../button' becomes a button.
+         */
+        function quux () {}
+      `,
+      options: [
+        {
+          abbreviations: [
+            'e.g.',
+          ],
+        },
+      ],
     },
   ],
 });

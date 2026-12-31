@@ -1371,6 +1371,25 @@ class A {
 
 class A {
   /**
+   * Description.
+   */
+  quux(foo, { bar }) {
+  }
+}
+// "jsdoc/require-param": ["error"|"warn", {"contexts":["MethodDefinition"]}]
+// Message: Missing JSDoc @param "foo" declaration.
+
+interface A {
+  /**
+   * Description.
+   */
+  quux: ({ foo }: B) => void;
+}
+// "jsdoc/require-param": ["error"|"warn", {"contexts":["TSPropertySignature"]}]
+// Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{ foo }: B`.
+
+class A {
+  /**
    * @param root0
    * @param root0.foo
    */
@@ -1636,6 +1655,21 @@ function quux (foo, bar) {}
  */
 function quux (foo) {}
 // Message: Missing JSDoc @param "foo" declaration.
+
+/**
+ * Desc.
+ */
+function quux (...[, b, c = 1, {d}]) {}
+// Message: Missing JSDoc @param "b" declaration.
+
+/**
+ * {@inheritDoc Foo.bar}
+ */
+function quux (foo) {
+
+}
+// "jsdoc/require-param": ["error"|"warn", {"exemptedBy":["notPresent"]}]
+// Message: Missing JSDoc @param "foo" declaration.
 ````
 
 
@@ -1705,6 +1739,13 @@ function quux (foo) {
 
 /**
  * @inheritDoc
+ */
+function quux (foo) {
+
+}
+
+/**
+ * {@inheritDoc Foo.bar}
  */
 function quux (foo) {
 
@@ -2439,5 +2480,17 @@ function join (a) {}
  */
 function join (a) {}
 // Settings: {"jsdoc":{"tagNamePreference":{"arg":{"message":"Use `@param` for parameters.","replacement":"param"}}}}
+
+/**
+ * @param b B
+ * @param c C
+ * @param d D
+ */
+function quux (...[, b, c = 1, ...d]) {}
+
+/**
+ * Desc.
+ */
+function quux (...{length}) {}
 ````
 

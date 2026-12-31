@@ -195,6 +195,12 @@ function quux (foo, {bar}, baz) {
 }
 // "jsdoc/require-param-type": ["error"|"warn", {"setDefaultDestructuredRootType":false}]
 // Message: Missing JSDoc @param "root" type.
+
+/**
+ * @param b B
+ */
+function quux (...[, b]) {}
+// Message: Missing JSDoc @param "b" type.
 ````
 
 

@@ -8,6 +8,34 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        class Foo {
+          static {}
+
+          get bar () { return 1; }
+        }
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        sourceType: 'module',
+      },
+      options: [
+        {
+          checkGetters: 'no-setter',
+          enableFixer: false,
+          require: {
+            FunctionDeclaration: false,
+            MethodDefinition: true,
+          },
+        },
+      ],
+    },
+    {
+      code: `
         export interface Store {
           /**
            * Documented.
@@ -5589,6 +5617,28 @@ function quux (foo) {
             return null as any;
           }
         }
+      `,
+    },
+    {
+      code: `
+        function quux (...[, b]) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      options: [
+        {
+          exemptEmptyFunctions: true,
+        },
+      ],
+      output: `
+        /**
+         *
+         */
+        function quux (...[, b]) {}
       `,
     },
   ],

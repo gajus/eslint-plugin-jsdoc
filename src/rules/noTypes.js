@@ -34,6 +34,10 @@ const removeTypes = (jsdoc, tag) => {
     ...otherLines
   ] = tag.source;
   removeType(tagLine);
+  if (!tagLine.tokens.postType && hasNameOrDescription(tagLine.tokens)) {
+    // `{string}name` has no space of its own to keep after the tag
+    tagLine.tokens.postTag = ' ';
+  }
 
   // The type may have a blank line in it, so it ends with the last line which
   //   has a part of it
@@ -90,6 +94,18 @@ const removeTypes = (jsdoc, tag) => {
   }
 };
 
+/**
+ * In `@returns {@link SomeType}`, the inline tag is a description and not a
+ * type.
+ * @param {import('comment-parser').Spec} tag
+ * @returns {boolean}
+ */
+const hasType = ({
+  type,
+}) => {
+  return Boolean(type) && !type.trim().startsWith('@');
+};
+
 export default iterateJsdoc(({
   jsdoc,
   node,
@@ -104,7 +120,7 @@ export default iterateJsdoc(({
   ]);
 
   for (const tag of tags) {
-    if (tag.type) {
+    if (hasType(tag)) {
       utils.reportJSDoc(`Types are not permitted on @${tag.tag}.`, tag, () => {
         removeTypes(jsdoc, tag);
       });
@@ -116,7 +132,7 @@ export default iterateJsdoc(({
       'prop', 'property',
     ]);
     for (const tag of propertyTags) {
-      if (tag.type) {
+      if (hasType(tag)) {
         utils.reportJSDoc(`Types are not permitted on @${tag.tag} in the supplied context.`, tag, () => {
           removeTypes(jsdoc, tag);
         });

@@ -1842,7 +1842,10 @@ export interface Rules {
            *   to ensure `@property` never uses hyphens. A key can also be set as `*`, e.g.,
            *   `'*': 'always'` to apply hyphen checking to any tag (besides the preferred
            *   `@param` tag which follows the main string option setting and besides any
-           *   other `tags` entries).
+           *   other `tags` entries). The `*` key does not apply to tags whose content is
+           *   code or a value instead of a description (`@access`, `@author`, `@borrows`,
+           *   `@default`, `@defaultvalue`, `@example`, `@import`, `@kind`, `@license`,
+           *   `@since`, `@variation`, `@version`), but these may still be listed by name.
            */
           tags?:
             | {

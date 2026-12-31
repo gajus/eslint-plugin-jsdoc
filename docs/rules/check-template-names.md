@@ -275,6 +275,13 @@ function quux (a) {}
 function quux () {}
 // Settings: {"jsdoc":{"tagNamePreference":{"throws":false}}}
 // Message: @template T not in use
+
+/**
+ * @template Options
+ * @template Unused
+ * @typedef {{create(options: Options, targets: readonly string[] | undefined): void}} Entry
+ */
+// Message: @template Unused not in use
 ````
 
 
@@ -692,5 +699,16 @@ function * quux (a) {}
  * @property {number} length
  */
 // Settings: {"jsdoc":{"tagNamePreference":{"property":false}}}
+
+/**
+ * @template Options
+ * @typedef {{create(options: Options, targets: readonly string[] | undefined): void}} Entry
+ */
+
+/**
+ * @template T
+ * @param {{get value(): T}} box
+ */
+function quux (box) {}
 ````
 
