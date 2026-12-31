@@ -3,6 +3,52 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param   {string} foo the foo.
+         * @returns {string} The bar.
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Sentences should start with an uppercase character.',
+        },
+      ],
+      output: `
+        /**
+         * @param   {string} foo The foo.
+         * @returns {string} The bar.
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template       T   The type.
+         * @param    {T}   foo - The foo
+         * @returns  {Bar}     The bar.
+         */
+        function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Sentences must end with a period.',
+        },
+      ],
+      output: `
+        /**
+         * @template       T   The type.
+         * @param    {T}   foo - The foo.
+         * @returns  {Bar}     The bar.
+         */
+        function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * @returns {@link Foo} of the instance
          */
         function quux () {}
@@ -1734,6 +1780,17 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @param   {{
+         *   bar: string
+         * }} foo The foo.
+         * @returns {string} The bar.
+         */
+        function quux (foo) {}
+      `,
+    },
     {
       code: '/**\r\n * Loads the data.\r\n * @param {string} url The address.\r\n * Must be absolute.\r\n */\r\nfunction load (url) {}\r\n',
       options: [
