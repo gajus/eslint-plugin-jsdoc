@@ -472,7 +472,7 @@ expected to have an accompanying name path, though they have some
 indicative value without one; these may also allow names to be defined
 in another manner elsewhere in the block); you can use
 \`settings.jsdoc.structuredTags\` with the \`required\` key set to "name" if you
-wish to require name paths on a tag-by-tag basis. Defaults to \`true\`.`,
+wish to require name paths on a tag-by-tag basis. Defaults to \`false\`.`,
             type: 'boolean',
           },
         },

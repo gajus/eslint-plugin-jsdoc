@@ -1881,7 +1881,7 @@ export interface Rules {
            * boolean, this option can be set to the string `"no-setter"` to indicate that
            * getters should be checked but only when there is no setter. This may be useful
            * if one only wishes documentation on one of the two accessors. Defaults to
-           * `false`.
+           * `true`.
            *
            * @default true
            */
@@ -1891,7 +1891,7 @@ export interface Rules {
            * boolean, this option can be set to the string `"no-getter"` to indicate that
            * setters should be checked but only when there is no getter. This may be useful
            * if one only wishes documentation on one of the two accessors. Defaults to
-           * `false`.
+           * `true`.
            *
            * @default true
            */
@@ -1935,7 +1935,7 @@ export interface Rules {
            *
            * Defaults to `true`.
            *
-           * @default false
+           * @default true
            */
           exemptEmptyConstructors?: boolean;
           /**
@@ -3657,7 +3657,7 @@ export interface Rules {
            * indicative value without one; these may also allow names to be defined
            * in another manner elsewhere in the block); you can use
            * `settings.jsdoc.structuredTags` with the `required` key set to "name" if you
-           * wish to require name paths on a tag-by-tag basis. Defaults to `true`.
+           * wish to require name paths on a tag-by-tag basis. Defaults to `false`.
            *
            * @default false
            */

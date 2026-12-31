@@ -87,3 +87,33 @@ describe('ESLint 7', () => {
     });
   }
 });
+
+describe('defaults in the schemas', () => {
+  // ESLint before 9.15 adds these to the options of the user
+  it('are the same as in `defaultOptions`', () => {
+    for (const [
+      ruleName,
+      {
+        meta,
+      },
+    ] of Object.entries(rules ?? {})) {
+      const schemas = /** @type {{properties?: {[key: string]: {default?: unknown}}}[]} */ (meta?.schema ?? []);
+      const defaultOptions = /** @type {{[key: string]: unknown}[]} */ (meta?.defaultOptions ?? []);
+      for (const [
+        idx,
+        options,
+      ] of defaultOptions.entries()) {
+        for (const [
+          name,
+          value,
+        ] of Object.entries(options)) {
+          const property = schemas[idx]?.properties?.[name];
+          // ESLint fills in the objects in `defaultOptions` while it runs
+          if (property && 'default' in property && typeof property.default !== 'object') {
+            expect(property.default, `${ruleName}: ${name}`).to.deep.equal(value);
+          }
+        }
+      }
+    }
+  });
+});
