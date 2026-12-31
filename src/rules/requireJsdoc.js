@@ -73,7 +73,7 @@ no parameters or return values are found.`,
 boolean, this option can be set to the string \`"no-setter"\` to indicate that
 getters should be checked but only when there is no setter. This may be useful
 if one only wishes documentation on one of the two accessors. Defaults to
-\`false\`.`,
+\`true\`.`,
     },
     checkSetters: {
       anyOf: [
@@ -92,7 +92,7 @@ if one only wishes documentation on one of the two accessors. Defaults to
 boolean, this option can be set to the string \`"no-getter"\` to indicate that
 setters should be checked but only when there is no getter. This may be useful
 if one only wishes documentation on one of the two accessors. Defaults to
-\`false\`.`,
+\`true\`.`,
     },
     contexts: {
       description: `Set this to an array of strings or objects representing the additional AST
@@ -141,7 +141,7 @@ Defaults to \`true\`.`,
       type: 'boolean',
     },
     exemptEmptyConstructors: {
-      default: false,
+      default: true,
       description: `When \`true\`, the rule will not report missing JSDoc blocks above constructors
 with no parameters or return values (this is enabled by default as the class
 name or description should be seen as sufficient to convey intent).
@@ -413,8 +413,6 @@ const getOption = (context, baseObject, option, key) => {
 const defaultOptions = {
   checkAllFunctionExpressions: false,
   enableFixer: true,
-
-  // Code defaults this to `true` (the schema `default` is stale).
   exemptEmptyConstructors: true,
   exemptEmptyFunctions: false,
   exemptOverloadedImplementations: false,

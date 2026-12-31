@@ -65,7 +65,7 @@ A value indicating whether getters should be checked. Besides setting as a
 boolean, this option can be set to the string `"no-setter"` to indicate that
 getters should be checked but only when there is no setter. This may be useful
 if one only wishes documentation on one of the two accessors. Defaults to
-`false`.
+`true`.
 
 <a name="user-content-require-jsdoc-options-checksetters"></a>
 <a name="require-jsdoc-options-checksetters"></a>
@@ -75,7 +75,7 @@ A value indicating whether setters should be checked. Besides setting as a
 boolean, this option can be set to the string `"no-getter"` to indicate that
 setters should be checked but only when there is no getter. This may be useful
 if one only wishes documentation on one of the two accessors. Defaults to
-`false`.
+`true`.
 
 <a name="user-content-require-jsdoc-options-contexts"></a>
 <a name="require-jsdoc-options-contexts"></a>
