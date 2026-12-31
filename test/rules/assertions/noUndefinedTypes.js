@@ -1078,6 +1078,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        function quux () {
+          class Local {}
+        }
+
+        function corge () {
+          return /** @type {Local} */ (/** @type {unknown} */ (getItem()));
+        }
+      `,
+      errors: [
+        {
+          line: 7,
+          message: 'The type \'Local\' is undefined.',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
   ],
   valid: [
     {
@@ -3032,6 +3054,38 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       languageOptions: {
         parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        function quux () {
+          const parser = getParser();
+
+          return /** @type {typeof parser.state} */ (/** @type {unknown} */ (parser.current));
+        }
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
+    {
+      code: `
+        function quux () {
+          class Item {}
+
+          return getItems();
+
+          /**
+           * @typedef {Item[]} Items
+           */
+        }
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
       },
     },
   ],
