@@ -104,6 +104,21 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @param   {string} foo the foo.
+ * @returns {string} The bar.
+ */
+function quux (foo) {}
+// Message: Sentences should start with an uppercase character.
+
+/**
+ * @template       T   The type.
+ * @param    {T}   foo - The foo
+ * @returns  {Bar}     The bar.
+ */
+function quux (foo) {}
+// Message: Sentences must end with a period.
+
+/**
  * @returns {@link Foo} of the instance
  */
 function quux () {}
@@ -673,6 +688,13 @@ function quux () {}
  */
 function quux () {}
 // Message: Sentences must end with a period.
+
+/**
+ * Reads the index. then reads the value.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g.","ex."]}]
+// Message: Sentences should start with an uppercase character.
 ````
 
 
@@ -684,6 +706,14 @@ function quux () {}
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @param   {{
+ *   bar: string
+ * }} foo The foo.
+ * @returns {string} The bar.
+ */
+function quux (foo) {}
+
 /**\r
  * Loads the data.\r
  * @param {string} url The address.\r
@@ -1172,5 +1202,35 @@ function quux () {}
  * Second paragraph here.
  */
 function quux () {}
+
+/**
+ * Gets the start index.
+ * @param foo The items, e.g. the first ones, ex. a list.
+ */
+function quux (foo) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g.","ex."]}]
+
+/**
+ * Starts the task, т.е. the job.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["т.е."]}]
+
+/**
+ * Infers the name.
+ * e.g., '../button' becomes 'Button'.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g."]}]
+
+/**
+ * Infers the name.
+ * e.g.: '../button' becomes 'Button'.
+ *
+ * Infers the type.
+ * e.g.; '../button' becomes a button.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g."]}]
 ````
 
