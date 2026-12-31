@@ -2559,5 +2559,40 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * Infers the name.
+         * e.g., '../button' becomes 'Button'.
+         */
+        function quux () {}
+      `,
+      options: [
+        {
+          abbreviations: [
+            'e.g.',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * Infers the name.
+         * e.g.: '../button' becomes 'Button'.
+         *
+         * Infers the type.
+         * e.g.; '../button' becomes a button.
+         */
+        function quux () {}
+      `,
+      options: [
+        {
+          abbreviations: [
+            'e.g.',
+          ],
+        },
+      ],
+    },
   ],
 });

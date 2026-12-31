@@ -1192,5 +1192,22 @@ function quux (foo) {}
  */
 function quux () {}
 // "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["т.е."]}]
+
+/**
+ * Infers the name.
+ * e.g., '../button' becomes 'Button'.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g."]}]
+
+/**
+ * Infers the name.
+ * e.g.: '../button' becomes 'Button'.
+ *
+ * Infers the type.
+ * e.g.; '../button' becomes a button.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g."]}]
 ````
 
