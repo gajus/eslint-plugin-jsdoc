@@ -1661,6 +1661,15 @@ function quux (foo) {}
  */
 function quux (...[, b, c = 1, {d}]) {}
 // Message: Missing JSDoc @param "b" declaration.
+
+/**
+ * {@inheritDoc Foo.bar}
+ */
+function quux (foo) {
+
+}
+// "jsdoc/require-param": ["error"|"warn", {"exemptedBy":["notPresent"]}]
+// Message: Missing JSDoc @param "foo" declaration.
 ````
 
 
@@ -1730,6 +1739,13 @@ function quux (foo) {
 
 /**
  * @inheritDoc
+ */
+function quux (foo) {
+
+}
+
+/**
+ * {@inheritDoc Foo.bar}
  */
 function quux (foo) {
 

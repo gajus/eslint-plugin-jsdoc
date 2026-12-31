@@ -2725,6 +2725,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * {@inheritDoc Foo.bar}
+           */
+          function quux (foo) {
+            return foo;
+          }
+      `,
+    },
+    {
+      code: `
+          /**
            * @override
            */
           function quux (foo) {

@@ -1966,7 +1966,17 @@ const makeUtils = () => {
         'inheritdoc',
       ],
     ];
-    if (exemptedBy.length && utils.getPresentTags(exemptedBy).length) {
+    if (
+      exemptedBy.length && (
+        utils.getPresentTags(exemptedBy).length ||
+        // TSDoc only has the inline form, e.g., `{@inheritDoc Foo.bar}`
+        utils.getInlineTags().some(({
+          tag,
+        }) => {
+          return exemptedBy.includes(tag);
+        })
+      )
+    ) {
       return true;
     }
 

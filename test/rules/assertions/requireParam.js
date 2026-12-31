@@ -4124,6 +4124,38 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux (...[, b, c = 1, {d}]) {}
       `,
     },
+    {
+      code: `
+          /**
+           * {@inheritDoc Foo.bar}
+           */
+          function quux (foo) {
+
+          }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "foo" declaration.',
+        },
+      ],
+      options: [
+        {
+          exemptedBy: [
+            'notPresent',
+          ],
+        },
+      ],
+      output: `
+          /**
+           * {@inheritDoc Foo.bar}
+           * @param foo
+           */
+          function quux (foo) {
+
+          }
+      `,
+    },
   ],
   valid: [
     {
@@ -4216,6 +4248,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
       code: `
           /**
            * @inheritDoc
+           */
+          function quux (foo) {
+
+          }
+      `,
+    },
+    {
+      code: `
+          /**
+           * {@inheritDoc Foo.bar}
            */
           function quux (foo) {
 

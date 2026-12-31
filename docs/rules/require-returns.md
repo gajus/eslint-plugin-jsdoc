@@ -1127,6 +1127,13 @@ function quux (foo) {
 }
 
 /**
+ * {@inheritDoc Foo.bar}
+ */
+function quux (foo) {
+  return foo;
+}
+
+/**
  * @override
  */
 function quux (foo) {
