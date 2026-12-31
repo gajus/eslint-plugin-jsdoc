@@ -262,6 +262,7 @@ const stripPseudoTypes = (str) => {
 
 export default iterateJsdoc(({
   context,
+  jsdocNode,
   node,
   report,
   settings,
@@ -901,10 +902,12 @@ export default iterateJsdoc(({
     return utils.parseClosureTemplateTag(tag);
   });
 
-  const nodeScope = node && (
+  // A block which is not attached to a node is in the scope of the node around it
+  const scopeNode = node ?? sourceCode.getNodeByRangeIndex(jsdocNode.range[0]);
+  const nodeScope = scopeNode && (
     (sourceCode.getScope &&
     /* c8 ignore next 3 */
-    sourceCode.getScope(node)) ||
+    sourceCode.getScope(scopeNode)) ||
     // @ts-expect-error ESLint 8
     context.getScope()
   );

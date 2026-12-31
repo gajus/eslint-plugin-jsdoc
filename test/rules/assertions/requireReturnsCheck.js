@@ -1002,6 +1002,47 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @returns {string} The version.
+         */
+        function quux () {
+          try {
+            return readVersion();
+          } catch (error) {
+            console.error(error);
+            process.exitCode = 1;
+          }
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'JSDoc @returns declaration present but return expression not available in function.',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @returns {string} The version.
+         */
+        function quux () {
+          if (version) {
+            return version;
+          }
+
+          process.emitWarning('No version');
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'JSDoc @returns declaration present but return expression not available in function.',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -2242,6 +2283,36 @@ export default /** @type {import('../index.js').TestCases} */ ({
           exemptAsync: false,
         },
       ],
+    },
+    {
+      code: `
+        /**
+         * @returns {string} The version.
+         */
+        function quux () {
+          try {
+            return readVersion();
+          } catch (error) {
+            console.error(error);
+            process.exit(1);
+          }
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns {string} The version.
+         */
+        function quux () {
+          if (version) {
+            return version;
+          }
+
+          console.error('No version');
+          process.exit(1);
+        }
+      `,
     },
   ],
 });

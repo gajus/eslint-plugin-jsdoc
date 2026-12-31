@@ -619,6 +619,31 @@ function quux () {
 }
 // "jsdoc/require-returns-check": ["error"|"warn", {"exemptAsync":false}]
 // Message: JSDoc @returns declaration present but return expression not available in function.
+
+/**
+ * @returns {string} The version.
+ */
+function quux () {
+  try {
+    return readVersion();
+  } catch (error) {
+    console.error(error);
+    process.exitCode = 1;
+  }
+}
+// Message: JSDoc @returns declaration present but return expression not available in function.
+
+/**
+ * @returns {string} The version.
+ */
+function quux () {
+  if (version) {
+    return version;
+  }
+
+  process.emitWarning('No version');
+}
+// Message: JSDoc @returns declaration present but return expression not available in function.
 ````
 
 
@@ -1502,5 +1527,29 @@ function quux () {
   });
 }
 // "jsdoc/require-returns-check": ["error"|"warn", {"exemptAsync":false}]
+
+/**
+ * @returns {string} The version.
+ */
+function quux () {
+  try {
+    return readVersion();
+  } catch (error) {
+    console.error(error);
+    process.exit(1);
+  }
+}
+
+/**
+ * @returns {string} The version.
+ */
+function quux () {
+  if (version) {
+    return version;
+  }
+
+  console.error('No version');
+  process.exit(1);
+}
 ````
 
