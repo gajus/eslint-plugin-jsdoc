@@ -12,6 +12,7 @@ import {
   getJSDocComment,
   traverse,
 } from '@es-joy/jsdoccomment';
+import esquery from 'esquery';
 import {
   parseImportsExports,
 } from 'parse-imports-exports';
@@ -621,6 +622,32 @@ export default iterateJsdoc(({
   };
 
   /**
+   * Finds the members which a class sets on `this`, or which are parameter
+   *   properties of its constructor.
+   * @param {import('@typescript-eslint/types').TSESTree.ClassDeclaration} classDeclaration
+   * @returns {string[]}
+   */
+  const getAssignedMembers = (classDeclaration) => {
+    return /** @type {import('@typescript-eslint/types').TSESTree.Identifier[]} */ (
+      /** @type {unknown} */ (esquery.query(
+        /** @type {import('estree').Node} */ (
+          /** @type {unknown} */ (classDeclaration.body)
+        ),
+        'AssignmentExpression > MemberExpression.left[computed=false][object.type="ThisExpression"] > Identifier.property,' +
+        'TSParameterProperty > Identifier.parameter,' +
+        'TSParameterProperty > AssignmentPattern > Identifier.left',
+        {
+          visitorKeys: sourceCode.visitorKeys,
+        },
+      ))
+    ).map(({
+      name,
+    }) => {
+      return name;
+    });
+  };
+
+  /**
    * Collects the names which all blocks of the file have in common.
    * @returns {FileTypes}
    */
@@ -733,9 +760,16 @@ export default iterateJsdoc(({
             )?.parent;
             switch (globalItem?.type) {
               case 'ClassDeclaration':
-                closedTypes.add(name);
+                // Inherited members are not known
+                if (!globalItem.superClass) {
+                  closedTypes.add(name);
+                }
+
                 return [
                   name,
+                  ...getAssignedMembers(globalItem).map((member) => {
+                    return `${name}.${member}`;
+                  }),
                   ...globalItem.body.body.map((item) => {
                     const property = /** @type {import('@typescript-eslint/types').TSESTree.Identifier} */ (
                       /** @type {import('@typescript-eslint/types').TSESTree.PropertyDefinition} */ (
