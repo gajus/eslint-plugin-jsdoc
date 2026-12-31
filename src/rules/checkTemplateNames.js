@@ -49,6 +49,14 @@ export default iterateJsdoc(({
           computedPropertyParser,
         });
     } catch {
+      // The type can't be parsed (`valid-types` reports it), so any name
+      //   written in it may be a use of a template
+      for (const [
+        name,
+      ] of potentialType.matchAll(/[$_\p{ID_Start}][$\p{ID_Continue}]*/gv)) {
+        usedNames.add(name);
+      }
+
       return;
     }
 

@@ -1,5 +1,22 @@
 import iterateJsdoc from '../iterateJsdoc.js';
 
+// Tags whose content is code or a value instead of a description, so that
+//   adding or removing a hyphen would change their meaning
+const nonDescriptionTags = new Set([
+  'access',
+  'author',
+  'borrows',
+  'default',
+  'defaultvalue',
+  'example',
+  'import',
+  'kind',
+  'license',
+  'since',
+  'variation',
+  'version',
+]);
+
 export default iterateJsdoc(({
   context,
   jsdoc,
@@ -116,7 +133,7 @@ export default iterateJsdoc(({
         for (const {
           tag,
         } of jsdoc.tags) {
-          if (tag === preferredParamTag || tagEntries.some(([
+          if (tag === preferredParamTag || nonDescriptionTags.has(tag) || tagEntries.some(([
             tagNme,
           ]) => {
             return tagNme !== '*' && tagNme === tag;
@@ -199,7 +216,10 @@ other tags besides the \`@param\` tag (or the \`@arg\` tag if so set).`,
   to ensure \`@property\` never uses hyphens. A key can also be set as \`*\`, e.g.,
   \`'*': 'always'\` to apply hyphen checking to any tag (besides the preferred
   \`@param\` tag which follows the main string option setting and besides any
-  other \`tags\` entries).`,
+  other \`tags\` entries). The \`*\` key does not apply to tags whose content is
+  code or a value instead of a description (\`@access\`, \`@author\`, \`@borrows\`,
+  \`@default\`, \`@defaultvalue\`, \`@example\`, \`@import\`, \`@kind\`, \`@license\`,
+  \`@since\`, \`@variation\`, \`@version\`), but these may still be listed by name.`,
           },
         },
         type: 'object',

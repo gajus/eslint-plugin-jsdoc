@@ -938,6 +938,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
           /**
+           * {@inheritDoc Foo.bar}
+           */
+          function quux (foo) {
+            throw new Error('err')
+          }
+      `,
+    },
+    {
+      code: `
+          /**
            * @abstract
            */
           function quux (foo) {

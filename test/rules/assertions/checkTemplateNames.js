@@ -601,6 +601,22 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       },
     },
+    // The type can't be parsed, but `Unused` is not written in it
+    {
+      code: `
+        /**
+         * @template Options
+         * @template Unused
+         * @typedef {{create(options: Options, targets: readonly string[] | undefined): void}} Entry
+         */
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@template Unused not in use',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -1275,6 +1291,24 @@ export default /** @type {import('../index.js').TestCases} */ ({
           },
         },
       },
+    },
+    // Types which the parser does not support
+    {
+      code: `
+        /**
+         * @template Options
+         * @typedef {{create(options: Options, targets: readonly string[] | undefined): void}} Entry
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @param {{get value(): T}} box
+         */
+        function quux (box) {}
+      `,
     },
   ],
 });

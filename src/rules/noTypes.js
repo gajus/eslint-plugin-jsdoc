@@ -34,6 +34,10 @@ const removeTypes = (jsdoc, tag) => {
     ...otherLines
   ] = tag.source;
   removeType(tagLine);
+  if (!tagLine.tokens.postType && hasNameOrDescription(tagLine.tokens)) {
+    // `{string}name` has no space of its own to keep after the tag
+    tagLine.tokens.postTag = ' ';
+  }
 
   // The type may have a blank line in it, so it ends with the last line which
   //   has a part of it

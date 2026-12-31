@@ -47,7 +47,10 @@ Object whose keys indicate different tags to check for the
   to ensure `@property` never uses hyphens. A key can also be set as `*`, e.g.,
   `'*': 'always'` to apply hyphen checking to any tag (besides the preferred
   `@param` tag which follows the main string option setting and besides any
-  other `tags` entries).
+  other `tags` entries). The `*` key does not apply to tags whose content is
+  code or a value instead of a description (`@access`, `@author`, `@borrows`,
+  `@default`, `@defaultvalue`, `@example`, `@import`, `@kind`, `@license`,
+  `@since`, `@variation`, `@version`), but these may still be listed by name.
 
 
 <a name="user-content-require-hyphen-before-param-description-context-and-settings"></a>
@@ -222,6 +225,20 @@ function test(input) {}
  * - `"option2"`: Description of option 2.
  */
 // Message: There must be no hyphen followed by newline after the @param name.
+
+/**
+ * @import Foo from './foo.js'
+ * @default 5
+ * @throws {Error} When it fails.
+ */
+// "jsdoc/require-hyphen-before-param-description": ["error"|"warn", "always",{"tags":{"*":"always"}}]
+// Message: There must be a hyphen before @throws description.
+
+/**
+ * @example Some caption
+ */
+// "jsdoc/require-hyphen-before-param-description": ["error"|"warn", "always",{"tags":{"*":"always","example":"always"}}]
+// Message: There must be a hyphen before @example description.
 ````
 
 
@@ -333,5 +350,32 @@ function main(argv) {
  * - `"option1"`: Description of option 1.
  * - `"option2"`: Description of option 2.
  */
+
+/** @import Foo from './foo.js' */
+/** @import * as Bar from './bar.js' */
+// "jsdoc/require-hyphen-before-param-description": ["error"|"warn", "always",{"tags":{"*":"always"}}]
+
+/**
+ * @access private
+ * @author Jane Doe <jane@example.com>
+ * @borrows foo as bar
+ * @default 5
+ * @defaultvalue 5
+ * @example
+ * foo(1);
+ * @kind class
+ * @license MIT
+ * @since 1.0.0
+ * @variation 2
+ * @version 1.0.0
+ */
+// "jsdoc/require-hyphen-before-param-description": ["error"|"warn", "always",{"tags":{"*":"always"}}]
+
+/**
+ * @default -1
+ * @example
+ * -foo();
+ */
+// "jsdoc/require-hyphen-before-param-description": ["error"|"warn", "never",{"tags":{"*":"never"}}]
 ````
 
