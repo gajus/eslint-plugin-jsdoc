@@ -229,6 +229,16 @@ const typescriptGlobals = [
 ];
 
 /**
+ * TypeScript ignores what follows the name of a typedef, such as the type
+ *   parameters in `@typedef {T | undefined} Cell<T>`.
+ * @param {string} name
+ * @returns {string}
+ */
+const stripTypeParameters = (name) => {
+  return name.replace(/<.*$/v, '');
+};
+
+/**
  * @param {string|false|undefined} [str]
  * @returns {undefined|string|false}
  */
@@ -629,7 +639,7 @@ export default iterateJsdoc(({
 
     const typedefDeclarations = typedefs
       .map((tag) => {
-        return tag.name;
+        return stripTypeParameters(tag.name);
       });
 
     const importTags = settings.mode === 'typescript' ? /** @type {string[]} */ (comments.flatMap((doc) => {
@@ -1116,7 +1126,7 @@ export default iterateJsdoc(({
         }) => {
           return {
             loc,
-            name,
+            name: stripTypeParameters(name),
           };
         });
       });
