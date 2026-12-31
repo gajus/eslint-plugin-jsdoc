@@ -471,6 +471,16 @@ class MyClass {
 const a = 1;
 // Message: The type 'MyClass.nonExistent' is undefined.
 
+class MyClass {
+  constructor () {
+    this.existent = 1;
+    this[computed] = 1;
+  }
+}
+/** @type {MyClass["existent"] | MyClass["computed"]} */
+const a = 1;
+// Message: The type 'MyClass.computed' is undefined.
+
 declare namespace MyNamespace {
   type MyType = string;
   interface FooBar {
@@ -1648,5 +1658,30 @@ class Foo {
    */
   quux = <T,>(bar: T): T => bar;
 }
+
+class Module {
+  constructor (type) {
+    this.type = type;
+  }
+
+  reset () {
+    this.layer = null;
+  }
+}
+
+/** @type {[Module["type"], Module["layer"]]} */
+const a = getState();
+
+class WebpackError extends Error {}
+
+/** @type {WebpackError["cause"]} */
+const a = getCause();
+
+class Foo {
+  constructor (private bar: string, readonly baz = 5) {}
+}
+
+/** See {@link Foo.bar} and {@link Foo.baz}. */
+const a = 5;
 ````
 
