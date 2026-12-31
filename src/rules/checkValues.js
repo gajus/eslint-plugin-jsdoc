@@ -121,24 +121,30 @@ export default iterateJsdoc(({
     const matches = /** @type {string} */ (
       utils.getTagDescription(jsdocParameter)
     ).matchAll(licenseRegex);
+    let missingReported = false;
     let positiveMatch = false;
     for (const match of matches) {
-      const license = match[1] || match[0];
+      // Without the spaces which align the value or come before a closing `*/`,
+      //   and without the `\r` that a pattern may match at the end of a line
+      const license = (match[1] || match[0]).trim();
       if (license) {
         positiveMatch = true;
       }
 
-      if (!license.trim()) {
+      if (!license) {
         // Avoid reporting again as empty match
         if (positiveMatch) {
           return;
         }
 
-        report(
-          `Missing JSDoc @${targetTagName} value.`,
-          null,
-          jsdocParameter,
-        );
+        if (!missingReported) {
+          missingReported = true;
+          report(
+            `Missing JSDoc @${targetTagName} value.`,
+            null,
+            jsdocParameter,
+          );
+        }
       } else if (allowedLicenses) {
         if (allowedLicenses !== true && !allowedLicenses.includes(license)) {
           report(
