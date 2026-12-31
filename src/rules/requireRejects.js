@@ -57,6 +57,12 @@ const hasRejectValue = (node, scopeManager, innerFunction, isAsync) => {
       return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.body), scopeManager, true, node.async);
     }
 
+    // The documented function rejects along with a promise it awaits
+    case 'AwaitExpression': {
+      return isAsync === true &&
+        hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.argument), scopeManager, innerFunction, isAsync);
+    }
+
     case 'BlockStatement': {
       return node.body.some((bodyNode) => {
         return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (bodyNode), scopeManager, innerFunction, isAsync);
@@ -150,6 +156,16 @@ const hasRejectValue = (node, scopeManager, innerFunction, isAsync) => {
       return (!node.handler && hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.block), scopeManager, innerFunction, isAsync)) ||
         hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.handler && node.handler.body), scopeManager, innerFunction, isAsync) ||
         hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.finalizer), scopeManager, innerFunction, isAsync);
+    }
+
+    // Only an awaited value, as a promise which is just stored may be handled later
+    case 'VariableDeclaration': {
+      return node.declarations.some(({
+        init,
+      }) => {
+        return init?.type === 'AwaitExpression' &&
+          hasRejectValue(/** @type {import('eslint').Rule.Node} */ (init), scopeManager, innerFunction, isAsync);
+      });
     }
 
     default: {

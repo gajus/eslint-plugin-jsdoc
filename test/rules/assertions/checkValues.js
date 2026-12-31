@@ -373,6 +373,36 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+      /** @license FOO */
+      function quux (foo) {
+
+      }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Invalid JSDoc @license: "FOO"; expected one of BAR, BAX.',
+        },
+      ],
+      options: [
+        {
+          allowedLicenses: [
+            'BAR', 'BAX',
+          ],
+        },
+      ],
+    },
+    {
+      code: '/**\n * @license  \n */\nfunction quux (foo) {}\n',
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @license value.',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -638,6 +668,47 @@ export default /** @type {import('../index.js').TestCases} */ ({
       /** @type {ReactNode} */
       export const TEST = null
       `,
+    },
+    {
+      code: `
+      /** @license MIT */
+      function quux (foo) {
+
+      }
+      `,
+      options: [
+        {
+          allowedLicenses: [
+            'MIT',
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+      /**
+       * @license   MIT
+       * @version   1.0.0
+       */
+      function quux (foo) {
+
+      }
+      `,
+      options: [
+        {
+          allowedLicenses: [
+            'MIT',
+          ],
+        },
+      ],
+    },
+    {
+      code: '/**\r\n * @license MIT\r\n * Some extra text\r\n */\r\nfunction quux (foo) {}\r\n',
+      options: [
+        {
+          licensePattern: '[^\n]*',
+        },
+      ],
     },
   ],
 });

@@ -483,6 +483,67 @@ export default /** @type {import('../index.js').TestCases} */ ({
         parser: typescriptEslintParser,
       },
     },
+    {
+      code: `
+        /**
+         * Waits until the socket is open.
+         */
+        async function quux (socket) {
+          await new Promise((resolve, reject) => {
+            socket.once('open', resolve);
+            socket.once('error', (err) => {
+              reject(err);
+            });
+          });
+          socket.ping();
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * Reads a file.
+         */
+        async function quux (path) {
+          const text = await new Promise((resolve, reject) => {
+            fs.readFile(path, (err, data) => {
+              if (err) {
+                reject(err);
+                return;
+              }
+              resolve(data);
+            });
+          });
+          return JSON.parse(text);
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        const quux = async () => await Promise.reject(new Error('abc'));
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -794,6 +855,52 @@ export default /** @type {import('../index.js').TestCases} */ ({
       languageOptions: {
         parser: typescriptEslintParser,
       },
+    },
+    {
+      code: `
+        /**
+         * The awaited rejection is caught.
+         */
+        async function quux () {
+          try {
+            await Promise.reject(new Error('abc'));
+          } catch (err) {
+            console.error(err);
+          }
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * Only the function it returns rejects.
+         */
+        function quux () {
+          async function run () {
+            await Promise.reject(new Error('abc'));
+          }
+          return run;
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * The promise is stored, and its rejection is handled later.
+         */
+        async function quux () {
+          const promise = new Promise((resolve, reject) => {
+            reject(new Error('abc'));
+          });
+          let result;
+          try {
+            result = await promise;
+          } catch (err) {
+            result = null;
+          }
+          return result;
+        }
+      `,
     },
   ],
 });

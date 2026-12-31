@@ -263,6 +263,19 @@ function quux (foo) {
  * @import {AnotherBadImportIgnoredByThisRule} from
  */
 // Message: Bad @import tag
+
+/** @license FOO */
+function quux (foo) {
+
+}
+// "jsdoc/check-values": ["error"|"warn", {"allowedLicenses":["BAR","BAX"]}]
+// Message: Invalid JSDoc @license: "FOO"; expected one of BAR, BAX.
+
+/**
+ * @license  
+ */
+function quux (foo) {}
+// Message: Missing JSDoc @license value.
 ````
 
 
@@ -438,5 +451,27 @@ function quux (foo) {
 
 /** @type {ReactNode} */
 export const TEST = null
+
+/** @license MIT */
+function quux (foo) {
+
+}
+// "jsdoc/check-values": ["error"|"warn", {"allowedLicenses":["MIT"]}]
+
+/**
+ * @license   MIT
+ * @version   1.0.0
+ */
+function quux (foo) {
+
+}
+// "jsdoc/check-values": ["error"|"warn", {"allowedLicenses":["MIT"]}]
+
+/**\r
+ * @license MIT\r
+ * Some extra text\r
+ */\r
+function quux (foo) {}
+// "jsdoc/check-values": ["error"|"warn", {"licensePattern":"[^\n]*"}]
 ````
 
