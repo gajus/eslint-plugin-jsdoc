@@ -552,6 +552,13 @@ class Foo {
   }
 }
 // Message: The type 'result' is undefined.
+
+/** @typedef {(path, options: Missing1) => Missing2} Predicate */
+// Message: The type 'Missing1' is undefined.
+
+/** @param {function(Missing): void} callback */
+function quux (callback) {}
+// Message: The type 'Missing' is undefined.
 ````
 
 
@@ -1607,6 +1614,12 @@ function quux (a, b) {}
  * @returns {void}
  */
 function quux (a, b, c, d, e, f, g) {}
+
+/**
+ * @typedef {(path, options) => boolean} Predicate
+ * @typedef {(value) => value is string} Guard
+ * @typedef {{print(path, options): string}} Printer
+ */
 
 /** @typedef {(value: unknown) => value is string} IsString */
 

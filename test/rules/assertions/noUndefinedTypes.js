@@ -1018,6 +1018,33 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /** @typedef {(path, options: Missing1) => Missing2} Predicate */
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'The type \'Missing1\' is undefined.',
+        },
+        {
+          line: 2,
+          message: 'The type \'Missing2\' is undefined.',
+        },
+      ],
+    },
+    {
+      code: `
+        /** @param {function(Missing): void} callback */
+        function quux (callback) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'The type \'Missing\' is undefined.',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -2819,6 +2846,15 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * @returns {void}
          */
         function quux (a, b, c, d, e, f, g) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @typedef {(path, options) => boolean} Predicate
+         * @typedef {(value) => value is string} Guard
+         * @typedef {{print(path, options): string}} Printer
+         */
       `,
     },
     {
