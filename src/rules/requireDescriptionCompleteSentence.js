@@ -355,9 +355,9 @@ export default iterateJsdoc(({
   }
 
   const abbreviationsRegex = abbreviations.length ?
-    new RegExp('\\b' + abbreviations.map((abbreviation) => {
+    new RegExp('(?<![\\p{L}\\p{N}_])(?:' + abbreviations.map((abbreviation) => {
       return escapeStringRegexp(abbreviation.replaceAll(/\.$/gv, '') + '.');
-    }).join('|') + '(?:$|\\s)', 'gv') :
+    }).join('|') + ')(?:$|\\s|(?=[,:;]))', 'gv') :
     '';
 
   /**
