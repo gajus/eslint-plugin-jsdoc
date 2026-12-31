@@ -359,6 +359,13 @@ function quux () {
 }
 
 /**
+ * {@inheritDoc Foo.bar}
+ */
+function quux () {
+
+}
+
+/**
  * @type {MyCallback}
  */
 function quux () {

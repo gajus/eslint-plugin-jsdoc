@@ -611,6 +611,13 @@ function quux (foo) {
 }
 
 /**
+ * {@inheritDoc Foo.bar}
+ */
+function quux (foo) {
+  throw new Error('err')
+}
+
+/**
  * @abstract
  */
 function quux (foo) {
