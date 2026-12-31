@@ -126,7 +126,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          line: 4,
+          line: 5,
           message: 'Sentences should start with an uppercase character.',
         },
       ],
@@ -722,7 +722,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          line: 3,
+          line: 4,
           message: 'Sentences must end with a period.',
         },
       ],
@@ -1221,7 +1221,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          line: 3,
+          line: 2,
           message: 'Sentences should start with an uppercase character.',
         },
       ],
@@ -1237,7 +1237,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          line: 3,
+          line: 2,
           message: 'Sentences must end with a period.',
         },
       ],
@@ -1400,7 +1400,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
           message: 'Sentences should start with an uppercase character.',
         },
         {
-          line: 3,
+          line: 4,
           message: 'Sentences must end with a period.',
         },
       ],
@@ -1430,11 +1430,11 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          line: 3,
+          line: 4,
           message: 'Sentences should start with an uppercase character.',
         },
         {
-          line: 3,
+          line: 4,
           message: 'Sentences must end with a period.',
         },
       ],
@@ -1464,11 +1464,11 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          line: 3,
+          line: 4,
           message: 'Sentences should start with an uppercase character.',
         },
         {
-          line: 3,
+          line: 4,
           message: 'Sentences must end with a period.',
         },
       ],
@@ -1644,7 +1644,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          line: 3,
+          line: 4,
           message: 'Sentences should start with an uppercase character.',
         },
       ],

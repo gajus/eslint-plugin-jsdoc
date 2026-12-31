@@ -149,4 +149,5 @@ add them within this option.
     ],
     type: 'suggestion',
   },
+  reportPart: 'tag',
 });

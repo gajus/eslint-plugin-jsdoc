@@ -176,4 +176,5 @@ string. Defaults to \`false\`.`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'name',
 });

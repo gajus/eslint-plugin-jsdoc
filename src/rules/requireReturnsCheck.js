@@ -243,4 +243,5 @@ Unlike \`require-returns\`, with this option in the rule, one can
     ],
     type: 'suggestion',
   },
+  reportPart: 'tag',
 });

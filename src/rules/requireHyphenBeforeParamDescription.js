@@ -83,9 +83,9 @@ export default iterateJsdoc(({
         if (fixIt) {
           utils.reportJSDoc(
             `There must be a hyphen before @${targetTagName} description.`,
-            {
+            lines ? {
               line: jsdocTag.source[0].number + lines,
-            },
+            } : jsdocTag,
             () => {},
           );
         }
@@ -95,9 +95,9 @@ export default iterateJsdoc(({
         always ?
           `There must be no hyphen followed by newline after the @${targetTagName} name.` :
           `There must be no hyphen before @${targetTagName} description.`,
-        {
+        lines ? {
           line: jsdocTag.source[0].number + lines,
-        },
+        } : jsdocTag,
         () => {
           for (const {
             tokens,
@@ -227,4 +227,5 @@ other tags besides the \`@param\` tag (or the \`@arg\` tag if so set).`,
     ],
     type: 'layout',
   },
+  reportPart: 'description',
 });

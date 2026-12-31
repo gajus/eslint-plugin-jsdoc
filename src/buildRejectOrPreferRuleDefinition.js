@@ -543,6 +543,8 @@ export const buildRejectOrPreferRuleDefinition = ({
                 tagName,
                 tagValue,
               } : undefined,
+              undefined,
+              /** @type {string} */ (badType),
             );
           }
         }
@@ -569,6 +571,7 @@ export const buildRejectOrPreferRuleDefinition = ({
         schema,
         type: 'suggestion',
       },
+      reportPart: 'type',
     },
   );
 };

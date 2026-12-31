@@ -257,4 +257,5 @@ export default iterateJsdoc(({
     schema: [],
     type: 'suggestion',
   },
+  reportPart: 'name',
 });

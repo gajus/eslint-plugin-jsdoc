@@ -223,4 +223,5 @@ the values. Defaults to \`false\`.`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'tag',
 });

@@ -144,4 +144,5 @@ missing \`@example\` declarations.`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'tag',
 });

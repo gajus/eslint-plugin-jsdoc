@@ -975,7 +975,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          line: 3,
+          line: 2,
           message: 'JSDoc description does not satisfy the regex pattern.',
         },
       ],

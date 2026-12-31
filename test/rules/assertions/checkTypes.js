@@ -2541,7 +2541,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          line: 3,
+          line: 4,
           message: 'Invalid JSDoc @param "value" type "String"; prefer: "string".',
         },
       ],

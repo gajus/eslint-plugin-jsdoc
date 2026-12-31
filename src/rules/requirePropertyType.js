@@ -22,4 +22,5 @@ export default iterateJsdoc(({
     },
     type: 'suggestion',
   },
+  reportPart: 'name',
 });

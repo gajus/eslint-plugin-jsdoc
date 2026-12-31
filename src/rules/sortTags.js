@@ -831,4 +831,5 @@ a fixed order that doesn't change into the future, supply your own
     ],
     type: 'suggestion',
   },
+  reportPart: 'tag',
 });

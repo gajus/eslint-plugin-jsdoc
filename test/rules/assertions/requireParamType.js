@@ -45,7 +45,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          column: 1,
+          column: 21,
           line: 3,
           message: 'Missing JSDoc @param "foo" type.',
         },
@@ -61,7 +61,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          column: 1,
+          column: 10,
           line: 3,
           message: 'Missing JSDoc @param "" type.',
         },
@@ -78,7 +78,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          column: 1,
+          column: 21,
           line: 3,
           message: 'Missing JSDoc @param "foo" type.',
         },
@@ -100,7 +100,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          column: 1,
+          column: 21,
           line: 4,
           message: 'Missing JSDoc @param "foo" type.',
         },
@@ -122,7 +122,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          column: 1,
+          column: 21,
           line: 4,
           message: 'Missing JSDoc @param "foo" type.',
         },
@@ -146,7 +146,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          column: 1,
+          column: 19,
           line: 3,
           message: 'Missing JSDoc @arg "foo" type.',
         },
@@ -170,7 +170,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
       `,
       errors: [
         {
-          column: 1,
+          column: 21,
           line: 3,
           message: 'Unexpected tag `@param`',
         },

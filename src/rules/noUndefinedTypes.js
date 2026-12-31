@@ -1111,7 +1111,7 @@ export default iterateJsdoc(({
           }
 
           if (!disableReporting) {
-            report(`The type '${val}' is undefined.`, null, tag);
+            report(`The type '${val}' is undefined.`, null, tag, undefined, undefined, val);
           }
         } else if (markVariablesAsUsed && !extraTypes.includes(val)) {
           if (sourceCode.markVariableAsUsed) {
@@ -1229,4 +1229,5 @@ importing types unless used in code.`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'type',
 });

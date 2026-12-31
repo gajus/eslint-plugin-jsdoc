@@ -11,6 +11,7 @@ import {
   sharesBlocks,
 } from './sharedBlocks.js';
 import getFileKey from './utils/getFileKey.js';
+import getReportLocation from './utils/getReportLocation.js';
 import {
   commentHandler,
   getJSDocComment,
@@ -763,6 +764,7 @@ const getBasicUtils = (context, settings) => {
  *   [key: string]: string
  * }} [data]
  * @param {import('eslint').Rule.SuggestionReportDescriptor[]} [suggest]
+ * @param {string} [word] The wrong word, to mark only this one
  * @returns {void}
  */
 
@@ -2477,28 +2479,48 @@ const getSharedSettings = (context, ruleConfig) => {
  * @param {import('eslint').Rule.RuleContext} context
  * @param {import('estree').Node} commentNode
  * @param {JsdocBlockWithInline} [jsdoc] The block as the rule has it
+ * @param {object} [options]
+ * @param {import('./utils/getReportLocation.js').ReportPart} [options.reportPart]
+ * @param {string[]} [options.sourceLines] The lines of the file
  * @returns {Report}
  */
 
 /** @type {MakeReport} */
-const makeReport = (context, commentNode, jsdoc) => {
+const makeReport = (context, commentNode, jsdoc, {
+  reportPart,
+  sourceLines = [],
+} = {}) => {
   /**
-   * The line of each tag before the first fix: a fixer runs when its tag is
-   *   reported, and may renumber the lines after it
-   * @type {Map<object, Integer>|undefined}
+   * The line and the tokens of each tag before the first fix: a fixer runs when
+   *   its tag is reported, and may change them and renumber the lines after it
+   * @type {Map<object, {
+   *   line: Integer,
+   *   source: import('./utils/getReportLocation.js').TagSource
+   * }>|undefined}
    */
-  let lines;
+  let originals;
 
   /** @type {Report} */
   const report = (
-    message, fix = null, jsdocLoc = null, data = undefined, suggest = undefined,
+    message, fix = null, jsdocLoc = null, data = undefined, suggest = undefined, word = undefined,
   ) => {
     let loc;
 
     if (fix || suggest) {
-      lines ??= new Map(jsdoc?.tags.map((tag) => {
+      originals ??= new Map(jsdoc?.tags.map((tag) => {
         return [
-          tag, tag.source[0].number,
+          tag, {
+            line: tag.source[0].number,
+            source: tag.source.map(({
+              tokens,
+            }) => {
+              return {
+                tokens: {
+                  ...tokens,
+                },
+              };
+            }),
+          },
         ];
       }));
       releaseParsedBlock(commentNode);
@@ -2509,7 +2531,7 @@ const makeReport = (context, commentNode, jsdoc) => {
         line,
       } = jsdocLoc;
       if (!('line' in jsdocLoc)) {
-        line = lines?.get(jsdocLoc) ??
+        line = originals?.get(jsdocLoc)?.line ??
         /** @type {import('comment-parser').Spec} */ (jsdocLoc).source[0].number;
         if (!jsdoc || !isSharedBlock(commentNode, jsdoc)) {
           // `setTag` uses it
@@ -2522,24 +2544,27 @@ const makeReport = (context, commentNode, jsdoc) => {
       ).start.line +
       /** @type {Integer} */ (line);
 
-      loc = {
-        end: {
-          column: 0,
-          line: lineNumber,
-        },
-        start: {
-          column: 0,
-          line: lineNumber,
-        },
-      };
-
       if ('column' in jsdocLoc && typeof jsdocLoc.column === 'number') {
-        const colNumber = /** @type {import('eslint').AST.SourceLocation} */ (
-          commentNode.loc
-        ).start.column + jsdocLoc.column;
-
-        loc.end.column = colNumber;
-        loc.start.column = colNumber;
+        const position = {
+          column: /** @type {import('eslint').AST.SourceLocation} */ (
+            commentNode.loc
+          ).start.column + jsdocLoc.column,
+          line: lineNumber,
+        };
+        loc = {
+          end: position,
+          start: position,
+        };
+      } else {
+        loc = getReportLocation({
+          commentLoc: /** @type {import('eslint').AST.SourceLocation} */ (commentNode.loc),
+          line: lineNumber,
+          lines: sourceLines,
+          part: reportPart,
+          source: originals?.get(jsdocLoc)?.source ??
+            ('source' in jsdocLoc ? jsdocLoc.source : undefined),
+          word,
+        });
       }
     }
 
@@ -2711,6 +2736,10 @@ const iterate = (
     /** @type {import('estree').Node} */
     (jsdocNde),
     jsdoc,
+    {
+      reportPart: ruleConfig.reportPart,
+      sourceLines: sourceCode.lines,
+    },
   );
 
   const isSharing = sharesBlocks(ruleConfig);
@@ -2793,6 +2822,8 @@ const getIndentAndJSDoc = function (lines, jsdocNode, ruleConfig) {
  *   settings: Settings,
  *   utils: BasicUtils
  * }) => void} [exit] Handler to be executed upon exiting iteration of program AST
+ * @property {import('./utils/getReportLocation.js').ReportPart} [reportPart] The part of a tag
+ *   which the reports of the rule are about, to mark it
  * @property {(nca: NonCommentArgs) => void} [nonComment] Handler to be executed if rule wishes
  *   to be supplied nodes without comments
  */

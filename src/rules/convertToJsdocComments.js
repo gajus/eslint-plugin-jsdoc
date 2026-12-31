@@ -117,24 +117,10 @@ export default {
      * @param {import('eslint').Rule.ReportFixer|null} fixer
      */
     const report = (messageId, comment, node, fixer) => {
-      const loc = {
-        end: {
-          column: 0,
-          /* c8 ignore next 2 -- Guard */
-          // @ts-expect-error Ok
-          line: (comment.loc?.start?.line ?? 1),
-        },
-        start: {
-          column: 0,
-          /* c8 ignore next 2 -- Guard */
-          // @ts-expect-error Ok
-          line: (comment.loc?.start?.line ?? 1),
-        },
-      };
-
       context.report({
         fix: enableFixer ? fixer : null,
-        loc,
+        // @ts-expect-error Ok
+        loc: comment.loc,
         messageId,
         node,
       });
