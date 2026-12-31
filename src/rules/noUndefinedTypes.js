@@ -1082,7 +1082,9 @@ export default iterateJsdoc(({
           if (
             (
               parent?.type === 'JsdocTypeFunction' && parent.arrow ||
-              parent?.type === 'JsdocTypeMethodSignature'
+              parent?.type === 'JsdocTypeMethodSignature' ||
+              parent?.type === 'JsdocTypeCallSignature' ||
+              parent?.type === 'JsdocTypeConstructorSignature'
             ) && parent.parameters.includes(/** @type {import('jsdoc-type-pratt-parser').NameResult} */ (nde))
           ) {
             return;
