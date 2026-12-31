@@ -14,6 +14,8 @@ export interface Rules {
           /**
            * Set to 0 if you wish to avoid the normal requirement for an inner indentation of
            * one space. Defaults to 1 (one space of normal inner indentation).
+           *
+           * @default 1
            */
           innerIndent?: number;
         }
@@ -24,14 +26,32 @@ export interface Rules {
     | []
     | [
         {
+          /**
+           * @default true
+           */
           allowInlineConfig?: boolean;
           baseConfig?: {
             [k: string]: unknown;
           };
+          /**
+           * @default false
+           */
           captionRequired?: boolean;
+          /**
+           * @default false
+           */
           checkDefaults?: boolean;
+          /**
+           * @default true
+           */
           checkEslintrc?: boolean;
+          /**
+           * @default false
+           */
           checkParams?: boolean;
+          /**
+           * @default false
+           */
           checkProperties?: boolean;
           configFile?: string;
           exampleCodeRegex?: string;
@@ -39,9 +59,18 @@ export interface Rules {
           matchingFileNameDefaults?: string;
           matchingFileNameParams?: string;
           matchingFileNameProperties?: string;
+          /**
+           * @default false
+           */
           noDefaultExampleRules?: boolean;
+          /**
+           * @default 0
+           */
           paddedIndent?: number;
           rejectExampleCodeRegex?: string;
+          /**
+           * @default true
+           */
           reportUnusedDisableDirectives?: boolean;
         }
       ];
@@ -124,6 +153,8 @@ export interface Rules {
           /**
            * A boolean to determine whether to preserve the post-delimiter spacing of the
            * main description. If `false` or unset, will be set to a single space.
+           *
+           * @default false
            */
           preserveMainDescriptionPostDelimiter?: boolean;
           /**
@@ -721,10 +752,6 @@ export interface Rules {
            * ```
            */
           aliases?: {
-            /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
-             * via the `patternProperty` ".*".
-             */
             [k: string]: string[];
           };
           /**
@@ -957,10 +984,6 @@ export interface Rules {
            * is `xyz`).
            */
           tags?: {
-            /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
-             * via the `patternProperty` ".*".
-             */
             [k: string]:
               | string
               | true
@@ -1535,16 +1558,22 @@ export interface Rules {
           /**
            * A value indicating whether `constructor`s should be
            * checked. Defaults to `true`.
+           *
+           * @default true
            */
           checkConstructors?: boolean;
           /**
            * A value indicating whether getters should be checked.
            * Defaults to `true`.
+           *
+           * @default true
            */
           checkGetters?: boolean;
           /**
            * A value indicating whether setters should be checked.
            * Defaults to `true`.
+           *
+           * @default true
            */
           checkSetters?: boolean;
           /**
@@ -1661,14 +1690,20 @@ export interface Rules {
           /**
            * A value indicating whether `constructor`s should be checked.
            * Defaults to `true`.
+           *
+           * @default true
            */
           checkConstructors?: boolean;
           /**
            * A value indicating whether getters should be checked. Defaults to `false`.
+           *
+           * @default false
            */
           checkGetters?: boolean;
           /**
            * A value indicating whether setters should be checked. Defaults to `false`.
+           *
+           * @default false
            */
           checkSetters?: boolean;
           /**
@@ -1695,6 +1730,8 @@ export interface Rules {
           /**
            * A boolean on whether to enable the fixer (which adds an empty `@example` block).
            * Defaults to `true`.
+           *
+           * @default true
            */
           enableFixer?: boolean;
           /**
@@ -1708,6 +1745,8 @@ export interface Rules {
           /**
            * Boolean to indicate that no-argument functions should not be reported for
            * missing `@example` declarations.
+           *
+           * @default false
            */
           exemptNoArguments?: boolean;
         }
@@ -1780,10 +1819,6 @@ export interface Rules {
            * will be checked, but you must use `file` on the configuration object).
            */
           tags?: {
-            /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
-             * via the `patternProperty` ".*".
-             */
             [k: string]: {
               initialCommentsOnly?: boolean;
               mustExist?: boolean;
@@ -1814,10 +1849,6 @@ export interface Rules {
            */
           tags?:
             | {
-                /**
-                 * This interface was referenced by `undefined`'s JSON-Schema definition
-                 * via the `patternProperty` ".*".
-                 */
                 [k: string]: "always" | "never";
               }
             | "any";
@@ -1833,12 +1864,16 @@ export interface Rules {
            * Normally, when `FunctionExpression` is checked, additional checks are
            * added to check the parent contexts where reporting is likely to be desired. If you really
            * want to check *all* function expressions, then set this to `true`.
+           *
+           * @default false
            */
           checkAllFunctionExpressions?: boolean;
           /**
            * A value indicating whether `constructor`s should be checked. Defaults to
            * `true`. When `true`, `exemptEmptyConstructors` may still avoid reporting when
            * no parameters or return values are found.
+           *
+           * @default true
            */
           checkConstructors?: boolean;
           /**
@@ -1847,6 +1882,8 @@ export interface Rules {
            * getters should be checked but only when there is no setter. This may be useful
            * if one only wishes documentation on one of the two accessors. Defaults to
            * `false`.
+           *
+           * @default true
            */
           checkGetters?: boolean | "no-setter";
           /**
@@ -1855,6 +1892,8 @@ export interface Rules {
            * setters should be checked but only when there is no getter. This may be useful
            * if one only wishes documentation on one of the two accessors. Defaults to
            * `false`.
+           *
+           * @default true
            */
           checkSetters?: boolean | "no-getter";
           /**
@@ -1885,6 +1924,8 @@ export interface Rules {
           /**
            * A boolean on whether to enable the fixer (which adds an empty JSDoc block).
            * Defaults to `true`.
+           *
+           * @default true
            */
           enableFixer?: boolean;
           /**
@@ -1893,6 +1934,8 @@ export interface Rules {
            * name or description should be seen as sufficient to convey intent).
            *
            * Defaults to `true`.
+           *
+           * @default false
            */
           exemptEmptyConstructors?: boolean;
           /**
@@ -1901,17 +1944,23 @@ export interface Rules {
            * function/method names are sufficient for themselves as documentation).
            *
            * Defaults to `false`.
+           *
+           * @default false
            */
           exemptEmptyFunctions?: boolean;
           /**
            * If set to `true` will avoid checking an overloaded function's implementation.
            *
            * Defaults to `false`.
+           *
+           * @default false
            */
           exemptOverloadedImplementations?: boolean;
           /**
            * An optional message to add to the inserted JSDoc block. Defaults to the
            * empty string.
+           *
+           * @default ""
            */
           fixerMessage?: string;
           /**
@@ -1945,30 +1994,44 @@ export interface Rules {
           /**
            * An object with the following optional boolean keys which all default to
            * `false` except for `FunctionDeclaration` which defaults to `true`.
+           *
+           * @default {}
            */
           require?: {
             /**
              * Whether to check arrow functions like `() => {}`
+             *
+             * @default false
              */
             ArrowFunctionExpression?: boolean;
             /**
              * Whether to check declarations like `class A {}`
+             *
+             * @default false
              */
             ClassDeclaration?: boolean;
             /**
              * Whether to check class expressions like `const myClass = class {}`
+             *
+             * @default false
              */
             ClassExpression?: boolean;
             /**
              * Whether to check function declarations like `function a {}`
+             *
+             * @default true
              */
             FunctionDeclaration?: boolean;
             /**
              * Whether to check function expressions like `const a = function {}`
+             *
+             * @default false
              */
             FunctionExpression?: boolean;
             /**
              * Whether to check method definitions like `class A { someMethodDefinition () {} }`
+             *
+             * @default false
              */
             MethodDefinition?: boolean;
           };
@@ -1980,6 +2043,8 @@ export interface Rules {
            * comment block.
            *
            * Defaults to `true`.
+           *
+           * @default true
            */
           skipInterveningOverloadedDeclarations?: boolean;
         }
@@ -1999,15 +2064,21 @@ export interface Rules {
           /**
            * Numeric to indicate the number at which to begin auto-incrementing roots.
            * Defaults to `0`.
+           *
+           * @default 0
            */
           autoIncrementBase?: number;
           /**
            * A value indicating whether `constructor`s should be checked. Defaults to
            * `true`.
+           *
+           * @default true
            */
           checkConstructors?: boolean;
           /**
            * Whether to require destructured properties. Defaults to `true`.
+           *
+           * @default true
            */
           checkDestructured?: boolean;
           /**
@@ -2020,10 +2091,14 @@ export interface Rules {
            * implied to be `false` (i.e., the inside of the roots will not be checked
            * either, e.g., it will also not complain if `a` or `b` do not have their own
            * documentation). Defaults to `true`.
+           *
+           * @default true
            */
           checkDestructuredRoots?: boolean;
           /**
            * A value indicating whether getters should be checked. Defaults to `false`.
+           *
+           * @default false
            */
           checkGetters?: boolean;
           /**
@@ -2077,10 +2152,14 @@ export interface Rules {
            * function quux ({num, ...extra}) {
            * }
            * ```
+           *
+           * @default false
            */
           checkRestProperty?: boolean;
           /**
            * A value indicating whether setters should be checked. Defaults to `false`.
+           *
+           * @default false
            */
           checkSetters?: boolean;
           /**
@@ -2467,11 +2546,15 @@ export interface Rules {
           /**
            * A value indicating whether `constructor`s should
            * be checked for `@returns` tags. Defaults to `false`.
+           *
+           * @default false
            */
           checkConstructors?: boolean;
           /**
            * Boolean to determine whether getter methods should
            * be checked for `@returns` tags. Defaults to `true`.
+           *
+           * @default true
            */
           checkGetters?: boolean;
           /**
@@ -2519,6 +2602,8 @@ export interface Rules {
            * `@returns` documentation regardless of implicit or explicit `return`'s
            * in the function. May be desired to flag that a project is aware of an
            * `undefined`/`void` return. Defaults to `false`.
+           *
+           * @default false
            */
           forceRequireReturn?: boolean;
           /**
@@ -2530,6 +2615,8 @@ export interface Rules {
            * documentation by setting `forceReturnsWithAsync` to `true` on the options
            * object. This may be useful for flagging that there has been consideration
            * of return type. Defaults to `false`.
+           *
+           * @default false
            */
           forceReturnsWithAsync?: boolean;
           /**
@@ -2572,6 +2659,8 @@ export interface Rules {
            * be exempted from reporting (i.e., that `async` functions can be reported
            * if they lack an explicit (non-`undefined`) `return` when a `@returns` is
            * present), you can set `exemptAsync` to `false` on the options object.
+           *
+           * @default true
            */
           exemptAsync?: boolean;
           /**
@@ -2595,6 +2684,8 @@ export interface Rules {
            * with `void` or `undefined` (including as an indicated `Promise` type).
            * Unlike `require-returns`, with this option in the rule, one can
            * *discourage* the labeling of `undefined` types. Defaults to `false`.
+           *
+           * @default false
            */
           reportMissingReturnForUndefinedTypes?: boolean;
         }
@@ -2747,6 +2838,8 @@ export interface Rules {
            * `try` block having a `catch`. Calls of async, generator, imported and
            * member functions, or of functions declared with `let` or `var`, are not
            * checked. Defaults to `false`.
+           *
+           * @default false
            */
           checkLocalCalls?: boolean;
           /**
@@ -2854,6 +2947,8 @@ export interface Rules {
            * `@next` documentation even if there are no `yield` statements in the
            * function or none return values. May be desired to flag that a project is
            * aware of the expected yield return being `undefined`. Defaults to `false`.
+           *
+           * @default false
            */
           forceRequireNext?: boolean;
           /**
@@ -2862,6 +2957,8 @@ export interface Rules {
            * expressionless `yield` statements in the function. May be desired to flag
            * that a project is aware of an `undefined`/`void` yield. Defaults to
            * `false`.
+           *
+           * @default false
            */
           forceRequireYields?: boolean;
           /**
@@ -2874,6 +2971,8 @@ export interface Rules {
            * expected if the generator function body merely has plain `yield;` or
            * `yield value;` statements without returning the values. Defaults to
            * `false`.
+           *
+           * @default false
            */
           next?: boolean;
           /**
@@ -2883,12 +2982,16 @@ export interface Rules {
            * incoming `yield`-returned value. Defaults to `false`. See `contexts` to
            * `any` if you want to catch `@generator` with `@callback` or such not
            * attached to a function.
+           *
+           * @default false
            */
           nextWithGeneratorTag?: boolean;
           /**
            * If a `@generator` tag is present on a block, require
            * `@yields`/`@yield`. Defaults to `true`. See `contexts` to `any` if you want
            * to catch `@generator` with `@callback` or such not attached to a function.
+           *
+           * @default true
            */
           withGeneratorTag?: boolean;
         }
@@ -2905,6 +3008,8 @@ export interface Rules {
            * ESLint `require-yield` rule, as that rule already ensures a `yield` is
            * present in generators, albeit assuming the generator is not empty).
            * Defaults to `false`.
+           *
+           * @default false
            */
           checkGeneratorsOnly?: boolean;
           /**
@@ -2936,6 +3041,8 @@ export interface Rules {
            * function). This option will report an error if the generator function body
            * merely has plain `yield;` or `yield value;` statements without returning
            * the values. Defaults to `false`.
+           *
+           * @default false
            */
           next?: boolean;
         }
@@ -2984,10 +3091,6 @@ export interface Rules {
            * Allows specification by tag of a specific higher maximum number of lines. Keys are tags and values are the maximum number of lines allowed for such tags. Overrides `linesBetween`. Defaults to no special exceptions per tag.
            */
           tagExceptions?: {
-            /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
-             * via the `patternProperty` ".*".
-             */
             [k: string]: number;
           };
           /**
@@ -3250,10 +3353,6 @@ export interface Rules {
            * Defaults to empty object.
            */
           tags?: {
-            /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
-             * via the `patternProperty` ".*".
-             */
             [k: string]: {
               count?: number;
               lines?: "always" | "never" | "any";
@@ -3296,6 +3395,9 @@ export interface Rules {
            */
           "ts-check"?:
             | boolean
+            /**
+             * Whether to allow the directive if a description is present
+             */
             | "allow-with-description"
             | {
                 /**
@@ -3308,6 +3410,9 @@ export interface Rules {
            */
           "ts-expect-error"?:
             | boolean
+            /**
+             * Whether to allow the directive if a description is present
+             */
             | "allow-with-description"
             | {
                 /**
@@ -3320,6 +3425,9 @@ export interface Rules {
            */
           "ts-ignore"?:
             | boolean
+            /**
+             * Whether to allow the directive if a description is present
+             */
             | "allow-with-description"
             | {
                 /**
@@ -3332,6 +3440,9 @@ export interface Rules {
            */
           "ts-nocheck"?:
             | boolean
+            /**
+             * Whether to allow the directive if a description is present
+             */
             | "allow-with-description"
             | {
                 /**
@@ -3547,6 +3658,8 @@ export interface Rules {
            * in another manner elsewhere in the block); you can use
            * `settings.jsdoc.structuredTags` with the `required` key set to "name" if you
            * wish to require name paths on a tag-by-tag basis. Defaults to `true`.
+           *
+           * @default false
            */
           allowEmptyNamepaths?: boolean;
         }

@@ -22,6 +22,7 @@ for (const [
   str += `  /** ${rule.meta?.docs?.description ?? ''} */\n`;
   str += `  "jsdoc/${ruleName}": `;
   const ts = await compile({
+    additionalItems: false,
     items: rule?.meta?.schema || [],
     type: 'array',
   }, 'Test', {
