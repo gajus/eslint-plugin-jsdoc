@@ -688,6 +688,13 @@ function quux () {}
  */
 function quux () {}
 // Message: Sentences must end with a period.
+
+/**
+ * Reads the index. then reads the value.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g.","ex."]}]
+// Message: Sentences should start with an uppercase character.
 ````
 
 
@@ -1195,5 +1202,35 @@ function quux () {}
  * Second paragraph here.
  */
 function quux () {}
+
+/**
+ * Gets the start index.
+ * @param foo The items, e.g. the first ones, ex. a list.
+ */
+function quux (foo) {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g.","ex."]}]
+
+/**
+ * Starts the task, т.е. the job.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["т.е."]}]
+
+/**
+ * Infers the name.
+ * e.g., '../button' becomes 'Button'.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g."]}]
+
+/**
+ * Infers the name.
+ * e.g.: '../button' becomes 'Button'.
+ *
+ * Infers the type.
+ * e.g.; '../button' becomes a button.
+ */
+function quux () {}
+// "jsdoc/require-description-complete-sentence": ["error"|"warn", {"abbreviations":["e.g."]}]
 ````
 
