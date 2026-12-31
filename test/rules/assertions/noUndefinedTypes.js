@@ -2217,6 +2217,43 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @template T
+         * @typedef {T | undefined} Cell<T>
+         */
+
+        /**
+         * @template T
+         * @callback Mapper<T>
+         * @param {T} value
+         */
+
+        /**
+         * @param {Cell<string>} cell
+         * @param {Mapper<string>} mapper
+         */
+        function quux (cell, mapper) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template A
+         * @template B
+         * @typedef {A & B} Mix<A, B>
+         */
+
+        /** @type {Mix<Date, string>} */
+        const a = getMix();
+      `,
+      options: [
+        {
+          checkUsedTypedefs: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          * @typedef {object} Abc
          * @property {string} def Some string
          */

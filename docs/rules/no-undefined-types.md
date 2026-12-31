@@ -1244,6 +1244,33 @@ export default [
 ];
 
 /**
+ * @template T
+ * @typedef {T | undefined} Cell<T>
+ */
+
+/**
+ * @template T
+ * @callback Mapper<T>
+ * @param {T} value
+ */
+
+/**
+ * @param {Cell<string>} cell
+ * @param {Mapper<string>} mapper
+ */
+function quux (cell, mapper) {}
+
+/**
+ * @template A
+ * @template B
+ * @typedef {A & B} Mix<A, B>
+ */
+
+/** @type {Mix<Date, string>} */
+const a = getMix();
+// "jsdoc/no-undefined-types": ["error"|"warn", {"checkUsedTypedefs":true}]
+
+/**
  * @typedef {object} Abc
  * @property {string} def Some string
  */
