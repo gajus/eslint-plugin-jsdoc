@@ -736,9 +736,10 @@ const getTagDescription = (tg, returnArray) => {
       type,
     },
   }) => {
+    // The space after the tag only belongs to the description when no type or
+    //   name follows (otherwise it may be there to align these)
     const desc = (
-      tag && postTag ||
-        !tag && !name && !type && postDelimiter || ''
+      !name && !type && (tag ? postTag : postDelimiter) || ''
 
     // Remove space
     ).slice(1) +
