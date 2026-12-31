@@ -46,6 +46,30 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param id The id.
+         */
+        function save (id: string): Promise<void> {
+          return db.save(id);
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @returns declaration.',
+        },
+      ],
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+      options: [
+        {
+          forceReturnsWithAsync: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
          * Does it.
          * @param val The value.
          */
@@ -2549,6 +2573,52 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * @param m The message.
          */
         const fail = (m: string): never => panic(m);
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        /**
+         * @param err The error.
+         * @param cb Gets the result.
+         */
+        function finish (err: Error | null, cb: (err?: Error) => void): void {
+          if (err) {
+            return cb(err);
+          }
+
+          cb();
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        /**
+         * @param id The id.
+         */
+        async function save (id: string): Promise<void> {
+          return db.save(id);
+        }
+      `,
+      languageOptions: {
+        parser: typescriptEslintParser,
+      },
+    },
+    {
+      code: `
+        class Store {
+          /**
+           * @param id The id.
+           */
+          remove (id: string): Promise<void> {
+            return this.db.remove(id);
+          }
+        }
       `,
       languageOptions: {
         parser: typescriptEslintParser,

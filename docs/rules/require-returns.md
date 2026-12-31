@@ -160,6 +160,15 @@ const save = async (id: string): Promise<void> => db.save(id);
 // Message: Missing JSDoc @returns declaration.
 
 /**
+ * @param id The id.
+ */
+function save (id: string): Promise<void> {
+  return db.save(id);
+}
+// "jsdoc/require-returns": ["error"|"warn", {"forceReturnsWithAsync":true}]
+// Message: Missing JSDoc @returns declaration.
+
+/**
  * Does it.
  * @param val The value.
  */
@@ -1030,6 +1039,34 @@ const save = async (id: string): Promise<void> => db.save(id);
  * @param m The message.
  */
 const fail = (m: string): never => panic(m);
+
+/**
+ * @param err The error.
+ * @param cb Gets the result.
+ */
+function finish (err: Error | null, cb: (err?: Error) => void): void {
+  if (err) {
+    return cb(err);
+  }
+
+  cb();
+}
+
+/**
+ * @param id The id.
+ */
+async function save (id: string): Promise<void> {
+  return db.save(id);
+}
+
+class Store {
+  /**
+   * @param id The id.
+   */
+  remove (id: string): Promise<void> {
+    return this.db.remove(id);
+  }
+}
 
 export interface Shape {
   /** The area. */
