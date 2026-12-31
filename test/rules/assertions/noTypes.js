@@ -606,6 +606,86 @@ export default /** @type {import('../index.js').TestCases} */ ({
           function quux (foo) {}
       `,
     },
+    {
+      code: `
+          /**
+           * @param {string}foo The foo
+           */
+          function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Types are not permitted on @param.',
+        },
+      ],
+      output: `
+          /**
+           * @param foo The foo
+           */
+          function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+          /**
+           * @param {string}[foo] The foo
+           */
+          function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Types are not permitted on @param.',
+        },
+      ],
+      output: `
+          /**
+           * @param [foo] The foo
+           */
+          function quux (foo) {}
+      `,
+    },
+    {
+      code: `
+          /**
+           * @returns {string}The result
+           */
+          function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Types are not permitted on @returns.',
+        },
+      ],
+      output: `
+          /**
+           * @returns The result
+           */
+          function quux () {}
+      `,
+    },
+    {
+      code: `
+          /**
+           * @property {string}foo The foo
+           */
+          class Quux {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Types are not permitted on @property in the supplied context.',
+        },
+      ],
+      output: `
+          /**
+           * @property foo The foo
+           */
+          class Quux {}
+      `,
+    },
   ],
   valid: [
     {
