@@ -520,6 +520,63 @@ export default /** @type {import('../index.js').TestCases} */ ({
          */
       `,
     },
+    {
+      code: `
+          /**
+           * @import Foo from './foo.js'
+           * @default 5
+           * @throws {Error} When it fails.
+           */
+      `,
+      errors: [
+        {
+          line: 5,
+          message: 'There must be a hyphen before @throws description.',
+        },
+      ],
+      options: [
+        'always',
+        {
+          tags: {
+            '*': 'always',
+          },
+        },
+      ],
+      output: `
+          /**
+           * @import Foo from './foo.js'
+           * @default 5
+           * @throws {Error} - When it fails.
+           */
+      `,
+    },
+    {
+      code: `
+          /**
+           * @example Some caption
+           */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'There must be a hyphen before @example description.',
+        },
+      ],
+      options: [
+        'always',
+        {
+          tags: {
+            '*': 'always',
+            example: 'always',
+          },
+        },
+      ],
+      output: `
+          /**
+           * @example - Some caption
+           */
+      `,
+    },
   ],
   valid: [
     {
@@ -709,6 +766,60 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * - \`"option2"\`: Description of option 2.
          */
       `,
+    },
+    {
+      code: `
+          /** @import Foo from './foo.js' */
+          /** @import * as Bar from './bar.js' */
+      `,
+      options: [
+        'always', {
+          tags: {
+            '*': 'always',
+          },
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @access private
+           * @author Jane Doe <jane@example.com>
+           * @borrows foo as bar
+           * @default 5
+           * @defaultvalue 5
+           * @example
+           * foo(1);
+           * @kind class
+           * @license MIT
+           * @since 1.0.0
+           * @variation 2
+           * @version 1.0.0
+           */
+      `,
+      options: [
+        'always', {
+          tags: {
+            '*': 'always',
+          },
+        },
+      ],
+    },
+    {
+      code: `
+          /**
+           * @default -1
+           * @example
+           * -foo();
+           */
+      `,
+      options: [
+        'never', {
+          tags: {
+            '*': 'never',
+          },
+        },
+      ],
     },
   ],
 });

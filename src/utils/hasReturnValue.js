@@ -90,15 +90,20 @@ const hasReturnValue = (node, throwOnNullReturn, promFilter) => {
         return promFilter(node.body);
       }
 
-      // An expression body with a declared return type (`(): void => f()`)
-      //   returns what the type says
-      if ('expression' in node && node.expression && 'returnType' in node && node.returnType) {
-        return hasDeclaredReturnValue(
+      // A function with a declared return type returns what the type says, so
+      //   nothing with `void`, even when it ends in `return f()`. Otherwise, a
+      //   block body still needs to have a `return`.
+      if ('returnType' in node && node.returnType) {
+        const declaresValue = hasDeclaredReturnValue(
           /** @type {import('@typescript-eslint/types').TSESTree.TSDeclareFunction} */ (
             /** @type {unknown} */ (node)
           ),
           promFilter,
         );
+
+        if (!declaresValue || 'expression' in node && node.expression) {
+          return declaresValue;
+        }
       }
 
       return 'expression' in node && node.expression && (!isNewPromiseExpression(
