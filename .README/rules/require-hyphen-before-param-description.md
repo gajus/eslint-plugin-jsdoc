@@ -8,6 +8,9 @@ Requires (or disallows) a hyphen before the `@param` description.
 
 Adds a hyphen for "always" and removes a hyphen for "never".
 
+The minus sign of a number (`-1`) and the hyphens of an option (`--force`) belong
+to the description, so they do not count as the hyphen and are never removed.
+
 ## Options
 
 {"gitdown": "options"}
