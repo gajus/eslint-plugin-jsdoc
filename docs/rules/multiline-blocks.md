@@ -122,8 +122,8 @@ If this number is set, it indicates a minimum line width for a single line of
 JSDoc content spread over a multi-line comment block. If a single line is under
 the minimum length, it will be reported so as to enforce single line JSDoc blocks
 for such cases. Blocks are not reported which have multi-line descriptions,
-multiple tags, a block description and tag, or tags with multi-line types or
-descriptions.
+multiple tags, a block description and tag, or tags with multi-line types,
+names or descriptions.
 
 Defaults to `null`.
 
@@ -548,5 +548,11 @@ The following patterns are not considered problems:
 * }}
 */
 // "jsdoc/multiline-blocks": ["error"|"warn", {"requireSingleLineUnderCount":120}]
+
+/**
+ * @someTag {someType}
+ *   aNameOnItsOwnLine
+ */
+// "jsdoc/multiline-blocks": ["error"|"warn", {"requireSingleLineUnderCount":80}]
 ````
 

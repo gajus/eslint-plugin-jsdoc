@@ -12,7 +12,7 @@ const checkForShortTags = (jsdoc, utils, requireSingleLineUnderCount) => {
 
   let lastLineWithTag = 0;
   let isUnderCountLimit = false;
-  let hasMultiDescOrType = false;
+  let hasMultiLineTag = false;
   const tagLines = jsdoc.source.reduce((acc, {
     tokens: {
       delimiter,
@@ -39,15 +39,15 @@ const checkForShortTags = (jsdoc, utils, requireSingleLineUnderCount) => {
       }
 
       return acc + 1;
-    } else if (desc.length || type.length) {
-      hasMultiDescOrType = true;
+    } else if (desc.length || type.length || name.length) {
+      hasMultiLineTag = true;
       return acc;
     }
 
     return acc;
   }, 0);
   // Could be tagLines > 1
-  if (!hasMultiDescOrType && isUnderCountLimit && tagLines === 1) {
+  if (!hasMultiLineTag && isUnderCountLimit && tagLines === 1) {
     const fixer = () => {
       const tokens = jsdoc.source[lastLineWithTag].tokens;
       jsdoc.source = [
@@ -539,8 +539,8 @@ Defaults to \`true\`.`,
 JSDoc content spread over a multi-line comment block. If a single line is under
 the minimum length, it will be reported so as to enforce single line JSDoc blocks
 for such cases. Blocks are not reported which have multi-line descriptions,
-multiple tags, a block description and tag, or tags with multi-line types or
-descriptions.
+multiple tags, a block description and tag, or tags with multi-line types,
+names or descriptions.
 
 Defaults to \`null\`.`,
             type: 'number',
