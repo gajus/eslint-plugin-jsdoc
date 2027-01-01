@@ -18,6 +18,9 @@ Requires (or disallows) a hyphen before the `@param` description.
 
 Adds a hyphen for "always" and removes a hyphen for "never".
 
+The minus sign of a number (`-1`) and the hyphens of an option (`--force`) belong
+to the description, so they do not count as the hyphen and are never removed.
+
 <a name="user-content-require-hyphen-before-param-description-options"></a>
 <a name="require-hyphen-before-param-description-options"></a>
 ## Options
@@ -72,6 +75,24 @@ Object whose keys indicate different tags to check for the
 The following patterns are considered problems:
 
 ````ts
+/**
+ * @param direction - -1 for left, 1 for right.
+ */
+// "jsdoc/require-hyphen-before-param-description": ["error"|"warn", "never"]
+// Message: There must be no hyphen before @param description.
+
+/**
+ * @param radius -The radius.
+ */
+// "jsdoc/require-hyphen-before-param-description": ["error"|"warn", "never"]
+// Message: There must be no hyphen before @param description.
+
+/**
+ * @param direction -1 for left, 1 for right.
+ */
+// "jsdoc/require-hyphen-before-param-description": ["error"|"warn", "always"]
+// Message: There must be a hyphen before @param description.
+
 /**
  * @param foo Foo.
  */
@@ -250,6 +271,15 @@ function test(input) {}
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @param direction -1 for left, 1 for right.
+ * @param offset -.5 by default.
+ * @param minimum -Infinity if there is no limit.
+ * @param flag --force or --quiet.
+ * @returns {number} -1 if missing.
+ */
+// "jsdoc/require-hyphen-before-param-description": ["error"|"warn", "never",{"tags":{"returns":"never"}}]
+
 /**
  * @param foo - Foo.
  */

@@ -999,6 +999,21 @@ function quux () {
   });
 }
 // Message: Missing JSDoc @returns declaration.
+
+/**
+ * @overload
+ * @param {string} foo
+ * @returns {string}
+ *
+ * @param {string} foo
+ * @returns {string}
+ * @returns {number}
+ */
+function quux (foo) {
+  return foo;
+}
+// Settings: {"jsdoc":{"mode":"typescript"}}
+// Message: Found more than one @returns declaration.
 ````
 
 
@@ -1685,5 +1700,36 @@ function quux () {
     });
   });
 }
+
+/**
+ * @overload
+ * @param {string} foo
+ * @returns {string}
+ *
+ * @overload
+ * @param {number} foo
+ * @returns {number}
+ *
+ * @param {string | number} foo
+ * @returns {string | number}
+ */
+function quux (foo) {
+  return foo;
+}
+// Settings: {"jsdoc":{"mode":"typescript"}}
+
+/**
+ * @overload
+ * @param {string} foo
+ * @returns {string}
+ *
+ * @overload
+ * @param {number} foo
+ * @returns {number}
+ */
+function quux (foo) {
+  return foo;
+}
+// Settings: {"jsdoc":{"mode":"typescript"}}
 ````
 
