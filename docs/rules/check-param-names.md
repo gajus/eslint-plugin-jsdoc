@@ -1113,6 +1113,13 @@ function quux (...[, b]) {}
 function quux (foo) {}
 // Settings: {"jsdoc":{"mode":"typescript"}}
 // Message: Duplicate @param "foo"
+
+/**
+ * @param use
+ * @param info
+ */
+const fixture = async ({}, use, workerInfo) => {};
+// Message: Expected @param names to be "use, workerInfo". Got "use, info".
 ````
 
 
@@ -1800,5 +1807,31 @@ function quux (...[{a}, b]) {}
  */
 function visit (tree, testOrVisitor, maybeVisitor) {}
 // Settings: {"jsdoc":{"mode":"typescript"}}
+
+/**
+ * @param use
+ * @param workerInfo
+ */
+const fixture = async ({}, use, workerInfo) => {};
+
+/**
+ * @param fixtures
+ * @param use
+ * @param workerInfo
+ */
+const fixture = async ({}, use, workerInfo) => {};
+
+/**
+ * @param first
+ * @param second
+ */
+const fixture = ({}, ...[first, second]) => {};
+
+/**
+ * @param root1
+ * @param root1.page
+ * @param root1.title
+ */
+const fixture = ([], {page, title}) => {};
 ````
 

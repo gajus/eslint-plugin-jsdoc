@@ -2414,6 +2414,15 @@ const strictNativeTypes = [
 ];
 
 /**
+ * The space between a tag and its type, which may start on the next line
+ * @param {import('@es-joy/jsdoccomment').JsdocTagWithInline} tag
+ * @returns {string}
+ */
+const getPostTag = (tag) => {
+  return tag.source[0].tokens.postTag || ' ';
+};
+
+/**
  * @param {import('@es-joy/jsdoccomment').JsdocBlockWithInline} jsdoc
  * @param {import('@es-joy/jsdoccomment').JsdocTagWithInline} tag
  * @param {import('jsdoc-type-pratt-parser').RootResult} parsedType
@@ -2461,6 +2470,7 @@ const rewireByParsedType = (jsdoc, tag, parsedType, indent, typeBracketSpacing =
           postName: nameAndDesc[0].tokens.postName,
           postType: ' ',
         } : {})),
+        postTag: getPostTag(tag),
         type: '{' + typeBracketSpacing + firstTypeLine + (!typeLines.length && lastTypeLine === undefined ? typeBracketSpacing + '}' : ''),
       },
     },

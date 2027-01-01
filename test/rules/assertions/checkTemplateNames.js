@@ -617,6 +617,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @template T
+         * @template U
+         */
+        class Box {
+          constructor () {
+            // {U}
+            /* @type {U} */
+            /** @type {T[]} */
+            this.items = [];
+          }
+        }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@template U not in use',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -1308,6 +1330,31 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * @param {{get value(): T}} box
          */
         function quux (box) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        class Box {
+          constructor () {
+            /** @type {T[]} */
+            this.items = [];
+          }
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        export class Box {
+          first () {
+            return /** @type {T} */ (this.items[0]);
+          }
+        }
       `,
     },
   ],

@@ -2424,6 +2424,33 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       },
     },
+    {
+      code: `
+        /**
+         * @param use
+         * @param info
+         */
+        const fixture = async ({}, use, workerInfo) => {};
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Expected @param names to be "use, workerInfo". Got "use, info".',
+          suggestions: [
+            {
+              desc: 'Rename @param "info" to "workerInfo".',
+              output: `
+        /**
+         * @param use
+         * @param workerInfo
+         */
+        const fixture = async ({}, use, workerInfo) => {};
+      `,
+            },
+          ],
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -3584,6 +3611,44 @@ export default /** @type {import('../index.js').TestCases} */ ({
           mode: 'typescript',
         },
       },
+    },
+    {
+      code: `
+        /**
+         * @param use
+         * @param workerInfo
+         */
+        const fixture = async ({}, use, workerInfo) => {};
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param fixtures
+         * @param use
+         * @param workerInfo
+         */
+        const fixture = async ({}, use, workerInfo) => {};
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param first
+         * @param second
+         */
+        const fixture = ({}, ...[first, second]) => {};
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param root1
+         * @param root1.page
+         * @param root1.title
+         */
+        const fixture = ([], {page, title}) => {};
+      `,
     },
   ],
 });
