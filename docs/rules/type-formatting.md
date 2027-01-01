@@ -710,6 +710,12 @@ function quux (cfg) {}
  *   foo The foo */\r
 function quux (foo) {}
 // Message: Array bracket style should be square
+
+/**
+ * @param {{a: {}}} cfg
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"objectFieldSeparatorTrailingPunctuation":true}]
+// Message: Inconsistent comma separator usage
 ````
 
 
@@ -953,5 +959,15 @@ function quux (foo) {}
  */
 function quux (names) {}
 // "jsdoc/type-formatting": ["error"|"warn", {"arrayBrackets":"angle"}]
+
+/**
+ * @param {{}} cfg
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"objectFieldSeparatorTrailingPunctuation":true}]
+
+/**
+ * @param {{}} cfg
+ */
+// "jsdoc/type-formatting": ["error"|"warn", {"objectTypeBracketSpacing":" "}]
 ````
 
