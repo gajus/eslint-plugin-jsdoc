@@ -529,5 +529,16 @@ export default {
         'method',
       ],
     },
+    {
+      code: `
+        /**
+         * @type {((a: string) => void) & ((b: number) => void)}
+         */
+        let someVariable;
+      `,
+      options: [
+        'method',
+      ],
+    },
   ],
 };
