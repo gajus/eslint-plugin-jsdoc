@@ -549,6 +549,14 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @param root1
+ * @param root1.a
+ * @param root2
+ */
+function quux ({}, {a}, {b}) {}
+// Message: Missing JSDoc @param "root2.b" declaration.
+
+/**
  * Desc.
  * @param a A.
  * @example
@@ -2492,5 +2500,13 @@ function quux (...[, b, c = 1, ...d]) {}
  * Desc.
  */
 function quux (...{length}) {}
+
+/**
+ * @param root1
+ * @param root1.a
+ * @param root2
+ * @param root2.b
+ */
+function quux ({}, {a}, {b}) {}
 ````
 

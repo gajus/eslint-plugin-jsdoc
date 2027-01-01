@@ -8,6 +8,31 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param root1
+         * @param root1.a
+         * @param root2
+         */
+        function quux ({}, {a}, {b}) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root2.b" declaration.',
+        },
+      ],
+      output: `
+        /**
+         * @param root1
+         * @param root1.a
+         * @param root2
+         * @param root2.b
+         */
+        function quux ({}, {a}, {b}) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * Desc.
          * @param a A.
          * @example
@@ -5554,6 +5579,17 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * Desc.
          */
         function quux (...{length}) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param root1
+         * @param root1.a
+         * @param root2
+         * @param root2.b
+         */
+        function quux ({}, {a}, {b}) {}
       `,
     },
   ],
