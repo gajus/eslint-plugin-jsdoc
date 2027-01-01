@@ -382,6 +382,62 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @param {string} [opt_a]
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Only allowing names not matching `/^opt_/i` but found "opt_a".',
+        },
+      ],
+      options: [
+        {
+          match: [
+            {
+              disallowName: '/^opt_/i',
+              replacement: '',
+            },
+          ],
+        },
+      ],
+      output: `
+        /**
+         * @param {string} [a]
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param {string} [opt_a=opt_b] The default is kept.
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Only allowing names not matching `/^opt_/i` but found "opt_a".',
+        },
+      ],
+      options: [
+        {
+          match: [
+            {
+              disallowName: '/^opt_/i',
+              replacement: '',
+            },
+          ],
+        },
+      ],
+      output: `
+        /**
+         * @param {string} [a=opt_b] The default is kept.
+         */
+      `,
+    },
   ],
   valid: [
     {

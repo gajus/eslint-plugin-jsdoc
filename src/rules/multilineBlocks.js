@@ -12,7 +12,7 @@ const checkForShortTags = (jsdoc, utils, requireSingleLineUnderCount) => {
 
   let lastLineWithTag = 0;
   let isUnderCountLimit = false;
-  let hasMultiDescOrType = false;
+  let hasMultiLineTag = false;
   const tagLines = jsdoc.source.reduce((acc, {
     tokens: {
       delimiter,
@@ -39,15 +39,15 @@ const checkForShortTags = (jsdoc, utils, requireSingleLineUnderCount) => {
       }
 
       return acc + 1;
-    } else if (desc.length || type.length) {
-      hasMultiDescOrType = true;
+    } else if (desc.length || type.length || name.length) {
+      hasMultiLineTag = true;
       return acc;
     }
 
     return acc;
   }, 0);
   // Could be tagLines > 1
-  if (!hasMultiDescOrType && isUnderCountLimit && tagLines === 1) {
+  if (!hasMultiLineTag && isUnderCountLimit && tagLines === 1) {
     const fixer = () => {
       const tokens = jsdoc.source[lastLineWithTag].tokens;
       jsdoc.source = [
@@ -254,51 +254,19 @@ export default iterateJsdoc(({
       return;
     }
 
-    const finalLine = jsdoc.source[jsdoc.source.length - 1];
-    const finalLineTokens = finalLine.tokens;
+    const {
+      tokens: finalLineTokens,
+    } = jsdoc.source[jsdoc.source.length - 1];
     if (
       noFinalLineText &&
-      finalLineTokens.description.trim()
+      // A tag, or the end of one, does not need to have a description
+      (
+        finalLineTokens.tag || finalLineTokens.type || finalLineTokens.name ||
+        finalLineTokens.description.trim()
+      )
     ) {
       const fixer = () => {
-        const line = {
-          ...finalLineTokens,
-        };
-        line.description = line.description.trimEnd();
-
-        const {
-          delimiter,
-        } = line;
-
-        for (const prop of [
-          'delimiter',
-          'postDelimiter',
-          'tag',
-          'type',
-          'lineEnd',
-          'postType',
-          'postTag',
-          'name',
-          'postName',
-          'description',
-        ]) {
-          finalLineTokens[
-            /**
-             * @type {"delimiter"|"postDelimiter"|"tag"|"type"|
-             *   "lineEnd"|"postType"|"postTag"|"name"|
-             *   "postName"|"description"}
-             */ (
-              prop
-            )
-          ] = '';
-        }
-
-        utils.addLine(jsdoc.source.length - 1, {
-          ...line,
-          delimiter,
-          end: '',
-          lineEnd: utils.newLineEnd,
-        });
+        utils.moveClosingDelimiterToOwnLine();
       };
 
       utils.reportJSDoc(
@@ -539,8 +507,8 @@ Defaults to \`true\`.`,
 JSDoc content spread over a multi-line comment block. If a single line is under
 the minimum length, it will be reported so as to enforce single line JSDoc blocks
 for such cases. Blocks are not reported which have multi-line descriptions,
-multiple tags, a block description and tag, or tags with multi-line types or
-descriptions.
+multiple tags, a block description and tag, or tags with multi-line types,
+names or descriptions.
 
 Defaults to \`null\`.`,
             type: 'number',

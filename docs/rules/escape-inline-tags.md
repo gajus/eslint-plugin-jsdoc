@@ -273,6 +273,24 @@ function quux () {}
 function quux () {}
 // "jsdoc/escape-inline-tags": ["error"|"warn", {"enableFixer":true}]
 // Message: Unexpected inline JSDoc tag. Did you mean to use {@foo}, \@foo, or `@foo`?
+
+/**
+ * Supports @link and @linkcode in the text.
+ */
+// "jsdoc/escape-inline-tags": ["error"|"warn", {"enableFixer":true,"fixType":"backticks"}]
+// Message: Unexpected inline JSDoc tag. Did you mean to use {@link}, \@link, or `@link`?
+
+/**
+ * Supports @link and @linkcode in the text.
+ */
+// "jsdoc/escape-inline-tags": ["error"|"warn", {"allowedInlineTags":["linkcode"],"enableFixer":true}]
+// Message: Unexpected inline JSDoc tag. Did you mean to use {@link}, \@link, or `@link`?
+
+/**
+ * @param text Supports @link and @linkcode in the text.
+ */
+// "jsdoc/escape-inline-tags": ["error"|"warn", {"enableFixer":true}]
+// Message: Unexpected inline JSDoc tag. Did you mean to use {@link}, \@link, or `@link`?
 ````
 
 

@@ -268,7 +268,8 @@ export default iterateJsdoc(({
     const regex = new RegExp(`(^|\\s)@${
       // No need to escape, as contains only safe characters
       tagName
-    }`, 'gv');
+      // Not the start of a longer tag name (`@see` in `@seen`)
+    }(?!\\w)`, 'gv');
 
     return [
       regex,
