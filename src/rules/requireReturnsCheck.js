@@ -5,6 +5,7 @@ import {
   parseReadOnlyType,
   strictNativeTypes,
 } from '../jsdocUtils.js';
+import getOverloadTags from '../utils/getOverloadTags.js';
 
 /**
  * @type {Partial<Record<import('../jsdocUtils.js').ParserMode, import('jsdoc-type-pratt-parser').ParseMode[]>>}
@@ -69,6 +70,7 @@ const getParseMode = (context, mode) => {
 
 export default iterateJsdoc(({
   context,
+  jsdoc,
   node,
   report,
   settings,
@@ -108,15 +110,23 @@ export default iterateJsdoc(({
     return;
   }
 
-  if (tags.length > 1) {
+  const overloadTags = getOverloadTags(jsdoc.tags);
+  const ownTags = tags.filter((returnsTag) => {
+    return !overloadTags.has(returnsTag);
+  });
+
+  if (ownTags.length > 1) {
     report(`Found more than one @${tagName} declaration.`);
 
     return;
   }
 
+  // The one of the (first) `@overload` if the function itself has none
   const [
     tag,
-  ] = tags;
+  ] = [
+    ...ownTags, ...tags,
+  ];
 
   const type = tag.type.trim();
 
