@@ -4197,8 +4197,42 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux ({'data-id': {value}, 0: [first] = []}) {}
       `,
     },
+    {
+      code: `
+        /**
+         *
+         */
+        function quux ({id, 'data id': {value}}) {}
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0" declaration for the destructured parameter `{id, \'data id\': {value}}`.',
+        },
+        {
+          line: 2,
+          message: 'Missing JSDoc @param "root0.id" declaration.',
+        },
+      ],
+      output: `
+        /**
+         *
+         * @param root0
+         * @param root0.id
+         */
+        function quux ({id, 'data id': {value}}) {}
+      `,
+    },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @param props
+         */
+        function quux ({'data id': value}) {}
+      `,
+    },
     {
       code: `
           /**

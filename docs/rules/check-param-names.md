@@ -1132,6 +1132,19 @@ The following patterns are not considered problems:
 function quux ({'data-id': {value}}) {}
 
 /**
+ * @param props
+ * @param props.id
+ */
+function quux ({id, 'data id': {value}}) {}
+
+/**
+ * @param props
+ * @param [props.'data id']
+ * @param [props.'data id'.value]
+ */
+function quux ({'data id': {value}}) {}
+
+/**
  * @param {boolean} cfg
  * @param {string} cfg.name
  */

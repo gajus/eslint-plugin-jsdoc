@@ -1676,6 +1676,12 @@ function quux (foo) {
  */
 function quux ({'data-id': {value}, 0: [first] = []}) {}
 // Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{'data-id': {value}, 0: [first] = []}`.
+
+/**
+ *
+ */
+function quux ({id, 'data id': {value}}) {}
+// Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{id, 'data id': {value}}`.
 ````
 
 
@@ -1687,6 +1693,11 @@ function quux ({'data-id': {value}, 0: [first] = []}) {}
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @param props
+ */
+function quux ({'data id': value}) {}
+
 /**
  * @param foo
  */
