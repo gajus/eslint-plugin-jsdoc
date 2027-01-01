@@ -59,9 +59,11 @@ export default iterateJsdoc(({
     const fixer = () => {
       for (const src of tag.source) {
         if (src.tokens.name) {
-          src.tokens.name = src.tokens.name.replace(
-            disallowNameRegex, replacement,
-          );
+          // Only the name which was checked, not the brackets or the default
+          //   of an optional name (`[name=default]`)
+          src.tokens.name = src.tokens.name.replace(tagName, () => {
+            return tagName.replace(disallowNameRegex, replacement);
+          });
           break;
         }
       }
