@@ -522,6 +522,24 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * @typedef {SomeType} NS..Type
+       */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Syntax error in name: NS..Type',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
+    {
+      code: `
+      /**
        * @aCustomTag name
        */
       `,
@@ -1446,6 +1464,19 @@ export default /** @type {import('../index.js').TestCases} */ ({
            */
           function quux (foo, bar, baz) {}
       `,
+    },
+    {
+      code: `
+      /**
+       * @typedef {import('./jsx-classic.js').Element} h.JSX.Element
+       * @typedef {import('./jsx-classic.js').IntrinsicElements} h.JSX.IntrinsicElements
+       */
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
     },
     {
       code: `
