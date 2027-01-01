@@ -1774,6 +1774,29 @@ export default {
       ],
       output: '/**\r\n * @param {string[]} foo The foo */\r\nfunction quux (foo) {}\r\n',
     },
+    {
+      code: `
+        /**
+         * @param {{a: {}}} cfg
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Inconsistent comma separator usage',
+        },
+      ],
+      options: [
+        {
+          objectFieldSeparatorTrailingPunctuation: true,
+        },
+      ],
+      output: `
+        /**
+         * @param {{a: {},}} cfg
+         */
+      `,
+    },
   ],
   valid: [
     {
@@ -2322,6 +2345,30 @@ export default {
       options: [
         {
           arrayBrackets: 'angle',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {{}} cfg
+         */
+      `,
+      options: [
+        {
+          objectFieldSeparatorTrailingPunctuation: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @param {{}} cfg
+         */
+      `,
+      options: [
+        {
+          objectTypeBracketSpacing: ' ',
         },
       ],
     },
