@@ -1463,6 +1463,34 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * @this {Navigator} The navigator.
+       */
+      function quux () {}
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'closure',
+        },
+      },
+    },
+    {
+      code: `
+      /**
+       * @this {TokenizeContext}
+       *   Context.
+       * @type {Tokenizer}
+       */
+      function tokenizeAutolink (effects, ok, nok) {}
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
+    {
+      code: `
+      /**
        * @export {SomeType}
        */
       function quux () {}

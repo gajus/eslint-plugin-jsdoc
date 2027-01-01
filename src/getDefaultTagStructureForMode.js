@@ -853,9 +853,10 @@ const getDefaultTagStructureForMode = (mode) => {
     [
       'this', new Map(/** @type {[string, string|boolean][]} */ ([
         // Signature seems to require a "namepath" (and no counter-examples)
-        // Not used with namepath in Closure/TypeScript, however
+        // Not used with namepath in Closure/TypeScript, however, where a
+        //   description may follow the type
         [
-          'namepathRole', isJsdoc ? 'namepath-referencing' : false,
+          'namepathRole', isJsdoc ? 'namepath-referencing' : 'text',
         ],
 
         // namepath
