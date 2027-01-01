@@ -513,6 +513,12 @@ export default iterateJsdoc(({
           continue;
         }
 
+        // A tag can't be added for a quoted key with whitespace, as its name
+        //   would end there
+        if ((/\s/v).test(paramName)) {
+          continue;
+        }
+
         const fullParamName = `${rootName}.${paramName}`;
 
         const notCheckingName = jsdocParameterNames.find(({

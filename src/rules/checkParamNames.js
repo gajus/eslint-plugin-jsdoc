@@ -562,6 +562,11 @@ const validateParameterNames = (
             continue;
           }
 
+          // As for `require-param`, a quoted key with whitespace needs no tag
+          if ((/\s/v).test(properties[idx])) {
+            continue;
+          }
+
           const missingIndex = actualNames.findIndex((actualName) => {
             return utils.pathDoesNotBeginWith(name, actualName);
           });
