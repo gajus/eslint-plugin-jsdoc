@@ -1670,6 +1670,12 @@ function quux (foo) {
 }
 // "jsdoc/require-param": ["error"|"warn", {"exemptedBy":["notPresent"]}]
 // Message: Missing JSDoc @param "foo" declaration.
+
+/**
+ *
+ */
+function quux ({'data-id': {value}, 0: [first] = []}) {}
+// Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{'data-id': {value}, 0: [first] = []}`.
 ````
 
 

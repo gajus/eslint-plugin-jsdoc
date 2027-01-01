@@ -2429,6 +2429,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param props
+         * @param props.'data-id'
+         * @param props.'data-id'.value
+         */
+        function quux ({'data-id': {value}}) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * @param {boolean} cfg
          * @param {string} cfg.name
          */
