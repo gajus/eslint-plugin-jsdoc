@@ -6,11 +6,24 @@ import {
 /**
  * Punctuators that begin a logical group should not require a line before it skipped. Specifically
  * `[` starts an array, `{` starts an object or block, `(` starts a grouping, and `=` starts a
- * declaration (like a variable or a type alias).
+ * declaration (like a variable or a type alias). The parsers of Vue and Astro files have a token
+ * for the start of the script, `<script>` and `---`.
  */
 const startPunctuators = new Set([
-  '(', '=', '[', '{',
+  '(', '---', '<script>', '=', '[', '{',
 ]);
+
+/**
+ * The parser of Svelte files has a token for each part of `<script>` instead
+ * @param {import('eslint').SourceCode} sourceCode
+ * @param {import('eslint').AST.Token|import('estree').Comment} token
+ * @returns {boolean}
+ */
+const isSvelteScriptStart = (sourceCode, token) => {
+  return token.value === '>' && /** @type {{type?: string}|null} */ (
+    sourceCode.getNodeByRangeIndex(/** @type {[number, number]} */ (token.range)[0])
+  )?.type === 'SvelteStartTag';
+};
 
 /**
  * A comment that applies to the line after it, such as
@@ -93,7 +106,7 @@ export default iterateJsdoc(({
     !tokenBefore || (
       tokenBefore.type === 'Punctuator' &&
       !checkBlockStarts &&
-      startPunctuators.has(tokenBefore.value)
+      (startPunctuators.has(tokenBefore.value) || isSvelteScriptStart(sourceCode, tokenBefore))
     )
   ) {
     return;
