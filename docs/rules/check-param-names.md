@@ -1132,6 +1132,26 @@ The following patterns are not considered problems:
 
 ````ts
 /**
+ * @param props
+ * @param props.'data-id'
+ * @param props.'data-id'.value
+ */
+function quux ({'data-id': {value}}) {}
+
+/**
+ * @param props
+ * @param props.id
+ */
+function quux ({id, 'data id': {value}}) {}
+
+/**
+ * @param props
+ * @param [props.'data id']
+ * @param [props.'data id'.value]
+ */
+function quux ({'data id': {value}}) {}
+
+/**
  * @param {boolean} cfg
  * @param {string} cfg.name
  */
@@ -1813,5 +1833,27 @@ const fixture = ({}, ...[first, second]) => {};
  * @param root1.title
  */
 const fixture = ([], {page, title}) => {};
+
+/**
+ * @overload
+ * @this {Foo}
+ * @param {string} foo
+ * @returns {string}
+ *
+ * @overload
+ * @param {number} foo
+ * @this {Foo}
+ * @param {number} bar
+ * @returns {number}
+ *
+ * @this {Foo}
+ * @param {string | number} foo
+ * @param {number} [bar]
+ * @returns {string | number}
+ */
+function quux (foo, bar) {
+  return foo;
+}
+// Settings: {"jsdoc":{"mode":"typescript"}}
 ````
 

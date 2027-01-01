@@ -2,6 +2,7 @@ import iterateJsdoc from '../iterateJsdoc.js';
 import {
   getFunctionParameters,
 } from '../jsdocUtils.js';
+import omitUndocumentedEmptyPatterns from '../utils/omitUndocumentedEmptyPatterns.js';
 
 /**
  * @typedef {[string, boolean, () => RootNamerReturn]} RootNamerReturn
@@ -391,13 +392,24 @@ export default iterateJsdoc(({
     1 :
     0;
 
+  const parametersWithTags = omitUndocumentedEmptyPatterns(
+    functionParameterNames,
+    jsdocParameterNames.map(({
+      name,
+    }) => {
+      return name;
+    }),
+  );
+
   for (const [
     functionParameterIdx,
     functionParameterName,
   ] of functionParameterNames.entries()) {
     let inc;
     if (Array.isArray(functionParameterName)) {
-      const matchedJsdoc = shallowJsdocParameterNames[functionParameterIdx - thisOffset];
+      const matchedJsdoc = shallowJsdocParameterNames[
+        parametersWithTags.indexOf(functionParameterName) - thisOffset
+      ];
 
       /** @type {string} */
       let rootName;
@@ -510,6 +522,12 @@ export default iterateJsdoc(({
         }
 
         if (!checkRestProperty && rests[idx]) {
+          continue;
+        }
+
+        // A tag can't be added for a quoted key with whitespace, as its name
+        //   would end there
+        if ((/\s/v).test(paramName)) {
           continue;
         }
 

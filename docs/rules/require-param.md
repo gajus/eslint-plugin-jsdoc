@@ -549,6 +549,14 @@ The following patterns are considered problems:
 
 ````ts
 /**
+ * @param root1
+ * @param root1.a
+ * @param root2
+ */
+function quux ({}, {a}, {b}) {}
+// Message: Missing JSDoc @param "root2.b" declaration.
+
+/**
  * Desc.
  * @param a A.
  * @example
@@ -1670,6 +1678,18 @@ function quux (foo) {
 }
 // "jsdoc/require-param": ["error"|"warn", {"exemptedBy":["notPresent"]}]
 // Message: Missing JSDoc @param "foo" declaration.
+
+/**
+ *
+ */
+function quux ({'data-id': {value}, 0: [first] = []}) {}
+// Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{'data-id': {value}, 0: [first] = []}`.
+
+/**
+ *
+ */
+function quux ({id, 'data id': {value}}) {}
+// Message: Missing JSDoc @param "root0" declaration for the destructured parameter `{id, 'data id': {value}}`.
 ````
 
 
@@ -1681,6 +1701,11 @@ function quux (foo) {
 The following patterns are not considered problems:
 
 ````ts
+/**
+ * @param props
+ */
+function quux ({'data id': value}) {}
+
 /**
  * @param foo
  */
@@ -2492,5 +2517,13 @@ function quux (...[, b, c = 1, ...d]) {}
  * Desc.
  */
 function quux (...{length}) {}
+
+/**
+ * @param root1
+ * @param root1.a
+ * @param root2
+ * @param root2.b
+ */
+function quux ({}, {a}, {b}) {}
 ````
 

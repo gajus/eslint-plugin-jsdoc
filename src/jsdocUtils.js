@@ -464,18 +464,27 @@ const getFunctionParameterNames = (
     }
 
     if (param.type === 'Property') {
-      // A computed key held in a variable (`{[key]: a}`) is dynamic, so, as
-      //   with other dynamic keys below, there is no name to document (the
-      //   variable's name is not the property's name)
-      if (param.computed && param.key.type === 'Identifier') {
+      // A computed key (`{[key]: a}`) is dynamic, so there is no name to
+      //   document (a variable's name is not the property's name)
+      // Todo: We should really create a structure (and a corresponding
+      //   option analogous to `checkRestProperty`) which allows for
+      //   (and optionally requires) dynamic properties to have a single
+      //   line of documentation
+      if (param.computed && param.key.type !== 'Literal') {
         return undefined;
       }
+
+      // The key of an object could also be a string or number
+      const keyName = param.key.type === 'Literal' ?
+        /* c8 ignore next 2 -- `raw` may not be present in all parsers */
+        /** @type {string} */ (param.key.raw ||
+        param.key.value) :
+        /** @type {import('estree').Identifier} */ (param.key).name;
 
       switch (param.value.type) {
         case 'ArrayPattern': {
           return [
-          /** @type {import('estree').Identifier} */
-            (param.key).name,
+            keyName,
             /** @type {import('estree').ArrayPattern} */ (
               param.value
             ).elements.map((prop, idx) => {
@@ -489,7 +498,7 @@ const getFunctionParameterNames = (
 
         case 'ObjectPattern': {
           return [
-          /** @type {import('estree').Identifier} */ (param.key).name,
+            keyName,
             /** @type {import('estree').ObjectPattern} */ (
               param.value
             ).properties.map((prop) => {
@@ -502,8 +511,7 @@ const getFunctionParameterNames = (
           switch (param.value.left.type) {
             case 'ArrayPattern':
               return [
-                /** @type {import('estree').Identifier} */
-                (param.key).name,
+                keyName,
                 /** @type {import('estree').ArrayPattern} */ (
                   param.value.left
                 ).elements.map((prop, idx) => {
@@ -517,9 +525,7 @@ const getFunctionParameterNames = (
               // Default parameter
               if (checkDefaultObjects && param.value.right.type === 'ObjectExpression') {
                 return [
-                  /** @type {import('estree').Identifier} */ (
-                    param.key
-                  ).name,
+                  keyName,
                   param.value.right.properties.map((prop) => {
                     return /** @type {string} */ (getParamName(
                       /** @type {import('estree').Property} */
@@ -533,8 +539,7 @@ const getFunctionParameterNames = (
               break;
             case 'ObjectPattern':
               return [
-                /** @type {import('estree').Identifier} */
-                (param.key).name,
+                keyName,
                 /** @type {import('estree').ObjectPattern} */ (
                   param.value.left
                 ).properties.map((prop) => {
@@ -545,24 +550,7 @@ const getFunctionParameterNames = (
         }
       }
 
-      switch (param.key.type) {
-        case 'Identifier':
-          return param.key.name;
-
-          // The key of an object could also be a string or number
-        case 'Literal':
-        /* c8 ignore next 2 -- `raw` may not be present in all parsers */
-          return /** @type {string} */ (param.key.raw ||
-          param.key.value);
-
-          // case 'MemberExpression':
-        default:
-        // Todo: We should really create a structure (and a corresponding
-        //   option analogous to `checkRestProperty`) which allows for
-        //   (and optionally requires) dynamic properties to have a single
-        //   line of documentation
-          return undefined;
-      }
+      return keyName;
     }
 
     if (
