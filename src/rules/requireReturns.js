@@ -1,5 +1,6 @@
 import exportParser from '../exportParser.js';
 import iterateJsdoc from '../iterateJsdoc.js';
+import getOverloadTags from '../utils/getOverloadTags.js';
 
 /**
  * We can skip checking for a return value, in case the documentation is inherited
@@ -46,6 +47,7 @@ export default iterateJsdoc(({
   info: {
     comment,
   },
+  jsdoc,
   node,
   report,
   settings,
@@ -85,7 +87,10 @@ export default iterateJsdoc(({
 
   const tags = utils.getTagsWithAliases(tagName);
 
-  if (tags.length > 1) {
+  const overloadTags = getOverloadTags(jsdoc.tags);
+  if (tags.filter((returnsTag) => {
+    return !overloadTags.has(returnsTag);
+  }).length > 1) {
     report(`Found more than one @${tagName} declaration.`);
   }
 

@@ -1100,6 +1100,19 @@ const update = time => (/* frame */ time);
  */
 function quux (...[, b]) {}
 // Message: Expected @param name to be "b". Got "a".
+
+/**
+ * @overload
+ * @param {string} foo
+ * @returns {string}
+ *
+ * @param {string} foo
+ * @param {string} foo
+ * @returns {string}
+ */
+function quux (foo) {}
+// Settings: {"jsdoc":{"mode":"typescript"}}
+// Message: Duplicate @param "foo"
 ````
 
 
@@ -1741,5 +1754,31 @@ function quux (...[, b, c = 1, ...d]) {}
  * @param b B
  */
 function quux (...[{a}, b]) {}
+
+/**
+ * Visit nodes.
+ *
+ * @overload
+ * @param {Tree} tree
+ *   Tree to traverse.
+ * @param {Test} check
+ *   Test.
+ * @param {Visitor} visitor
+ *   Handle each node.
+ * @returns {undefined}
+ *   Nothing.
+ *
+ * @overload
+ * @param {Tree} tree
+ * @param {Visitor} visitor
+ * @returns {undefined}
+ *
+ * @param {Tree} tree
+ * @param {Test | Visitor} testOrVisitor
+ * @param {Visitor} [maybeVisitor]
+ * @returns {undefined}
+ */
+function visit (tree, testOrVisitor, maybeVisitor) {}
+// Settings: {"jsdoc":{"mode":"typescript"}}
 ````
 
