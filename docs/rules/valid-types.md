@@ -697,6 +697,20 @@ function quux () {}
 // Settings: {"jsdoc":{"mode":"closure"}}
 
 /**
+ * @this {Navigator} The navigator.
+ */
+function quux () {}
+// Settings: {"jsdoc":{"mode":"closure"}}
+
+/**
+ * @this {TokenizeContext}
+ *   Context.
+ * @type {Tokenizer}
+ */
+function tokenizeAutolink (effects, ok, nok) {}
+// Settings: {"jsdoc":{"mode":"typescript"}}
+
+/**
  * @export {SomeType}
  */
 function quux () {}
