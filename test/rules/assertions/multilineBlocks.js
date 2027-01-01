@@ -1337,5 +1337,18 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @someTag {someType}
+         *   aNameOnItsOwnLine
+         */
+      `,
+      options: [
+        {
+          requireSingleLineUnderCount: 80,
+        },
+      ],
+    },
   ],
 });

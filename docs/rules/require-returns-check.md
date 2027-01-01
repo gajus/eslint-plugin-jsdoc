@@ -644,6 +644,33 @@ function quux () {
   process.emitWarning('No version');
 }
 // Message: JSDoc @returns declaration present but return expression not available in function.
+
+/**
+ * @overload
+ * @param {string} foo
+ * @returns {string}
+ *
+ * @param {string} foo
+ * @returns {string}
+ * @returns {number}
+ */
+function quux (foo) {
+  return foo;
+}
+// Settings: {"jsdoc":{"mode":"typescript"}}
+// Message: Found more than one @returns declaration.
+
+/**
+ * @overload
+ * @param {string} foo
+ * @returns {string}
+ *
+ * @param {string} foo
+ * @returns {string}
+ */
+function quux (foo) {}
+// Settings: {"jsdoc":{"mode":"typescript"}}
+// Message: JSDoc @returns declaration present but return expression not available in function.
 ````
 
 
@@ -1551,5 +1578,36 @@ function quux () {
   console.error('No version');
   process.exit(1);
 }
+
+/**
+ * @overload
+ * @param {string} foo
+ * @returns {string}
+ *
+ * @overload
+ * @param {number} foo
+ * @returns {number}
+ *
+ * @param {string | number} foo
+ * @returns {string | number}
+ */
+function quux (foo) {
+  return foo;
+}
+// Settings: {"jsdoc":{"mode":"typescript"}}
+
+/**
+ * @overload
+ * @param {string} foo
+ * @returns {string}
+ *
+ * @overload
+ * @param {number} foo
+ * @returns {number}
+ */
+function quux (foo) {
+  return foo;
+}
+// Settings: {"jsdoc":{"mode":"typescript"}}
 ````
 

@@ -2,6 +2,69 @@ export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
       code: `
+        /**
+         * @param direction - -1 for left, 1 for right.
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'There must be no hyphen before @param description.',
+        },
+      ],
+      options: [
+        'never',
+      ],
+      output: `
+        /**
+         * @param direction -1 for left, 1 for right.
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param radius -The radius.
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'There must be no hyphen before @param description.',
+        },
+      ],
+      options: [
+        'never',
+      ],
+      output: `
+        /**
+         * @param radius The radius.
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param direction -1 for left, 1 for right.
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'There must be a hyphen before @param description.',
+        },
+      ],
+      options: [
+        'always',
+      ],
+      output: `
+        /**
+         * @param direction - -1 for left, 1 for right.
+         */
+      `,
+    },
+    {
+      code: `
           /**
            * @param foo Foo.
            */
@@ -579,6 +642,24 @@ export default /** @type {import('../index.js').TestCases} */ ({
     },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @param direction -1 for left, 1 for right.
+         * @param offset -.5 by default.
+         * @param minimum -Infinity if there is no limit.
+         * @param flag --force or --quiet.
+         * @returns {number} -1 if missing.
+         */
+      `,
+      options: [
+        'never', {
+          tags: {
+            returns: 'never',
+          },
+        },
+      ],
+    },
     {
       code: `
           /**
