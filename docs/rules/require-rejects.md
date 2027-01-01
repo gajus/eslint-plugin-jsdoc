@@ -363,6 +363,38 @@ async function quux (path) {
  */
 const quux = async () => await Promise.reject(new Error('abc'));
 // Message: Promise-rejecting function requires `@rejects` tag
+
+/**
+ *
+ */
+const quux = (response) => {
+  return response.ok ? response : Promise.reject(response);
+};
+// Message: Promise-rejecting function requires `@rejects` tag
+
+/**
+ *
+ */
+const quux = (response) => response.status >= 400 ?
+  Promise.reject(response) :
+  response;
+// Message: Promise-rejecting function requires `@rejects` tag
+
+/**
+ *
+ */
+function quux (cached) {
+  return cached || Promise.reject(new Error('abc'));
+}
+// Message: Promise-rejecting function requires `@rejects` tag
+
+/**
+ *
+ */
+async function quux (err) {
+  await (err ? Promise.reject(err) : save());
+}
+// Message: Promise-rejecting function requires `@rejects` tag
 ````
 
 
@@ -631,6 +663,20 @@ async function quux () {
     result = null;
   }
   return result;
+}
+
+/**
+ * @rejects {Response}
+ */
+const quux = (response) => {
+  return response.ok ? response : Promise.reject(response);
+};
+
+/**
+ * Nothing here rejects.
+ */
+async function quux (id) {
+  return id ? await load(id) : cached || Promise.resolve();
 }
 ````
 

@@ -544,6 +544,70 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         *
+         */
+        const quux = (response) => {
+          return response.ok ? response : Promise.reject(response);
+        };
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        const quux = (response) => response.status >= 400 ?
+          Promise.reject(response) :
+          response;
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        function quux (cached) {
+          return cached || Promise.reject(new Error('abc'));
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         *
+         */
+        async function quux (err) {
+          await (err ? Promise.reject(err) : save());
+        }
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Promise-rejecting function requires `@rejects` tag',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -899,6 +963,26 @@ export default /** @type {import('../index.js').TestCases} */ ({
             result = null;
           }
           return result;
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @rejects {Response}
+         */
+        const quux = (response) => {
+          return response.ok ? response : Promise.reject(response);
+        };
+      `,
+    },
+    {
+      code: `
+        /**
+         * Nothing here rejects.
+         */
+        async function quux (id) {
+          return id ? await load(id) : cached || Promise.resolve();
         }
       `,
     },

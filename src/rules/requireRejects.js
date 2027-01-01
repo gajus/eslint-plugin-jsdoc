@@ -94,6 +94,11 @@ const hasRejectValue = (node, scopeManager, innerFunction, isAsync) => {
       return false;
     }
 
+    case 'ConditionalExpression': {
+      return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.consequent), scopeManager, innerFunction, isAsync) ||
+        hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.alternate), scopeManager, innerFunction, isAsync);
+    }
+
     case 'DoWhileStatement':
     case 'ForInStatement':
     case 'ForOfStatement':
@@ -111,6 +116,11 @@ const hasRejectValue = (node, scopeManager, innerFunction, isAsync) => {
 
     case 'IfStatement': {
       return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.consequent), scopeManager, innerFunction, isAsync) || hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.alternate), scopeManager, innerFunction, isAsync);
+    }
+
+    case 'LogicalExpression': {
+      return hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.left), scopeManager, innerFunction, isAsync) ||
+        hasRejectValue(/** @type {import('eslint').Rule.Node} */ (node.right), scopeManager, innerFunction, isAsync);
     }
 
     case 'NewExpression': {
