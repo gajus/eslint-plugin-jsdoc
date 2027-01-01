@@ -17,6 +17,7 @@ import {
 import {
   parse,
   stringify,
+  traverse,
   tryParse,
 } from '@es-joy/jsdoccomment';
 
@@ -2684,6 +2685,38 @@ const setArrayBrackets = (typeNode, brackets) => {
   }
 };
 
+/**
+ * Gets the `Array` types whose brackets have to stay as they are:
+ * - that of `readonly type[]`, as `readonly Array<type>` is invalid
+ * - those directly after `typeof`, as `typeof value[][]` has arrays of
+ *   `typeof value`, but `typeof Array<value>` is the type of the `Array`
+ *   constructor
+ * @param {import('jsdoc-type-pratt-parser').RootResult} typeAst
+ * @returns {Set<import('jsdoc-type-pratt-parser').NonRootResult>}
+ */
+const getArraysWithFixedBrackets = (typeAst) => {
+  /** @type {Set<import('jsdoc-type-pratt-parser').NonRootResult>} */
+  const arrays = new Set();
+  traverse(typeAst, (node) => {
+    if (node.type === 'JsdocTypeReadonlyArray') {
+      arrays.add(node.element);
+    } else if (node.type === 'JsdocTypeTypeof') {
+      /** @type {import('jsdoc-type-pratt-parser').NonRootResult} */
+      let type = node.element;
+      while (type.type === 'JsdocTypeGeneric' && 'value' in type.left && type.left.value === 'Array') {
+        arrays.add(type);
+        // `typeof Array<type[]>` has an ordinary type in its brackets
+        if (type.meta.brackets !== 'square') {
+          break;
+        }
+
+        type = type.elements[0];
+      }
+    }
+  });
+  return arrays;
+};
+
 export {
   comparePaths,
   dropPathSegmentQuotes,
@@ -2693,6 +2726,7 @@ export {
   flattenRoots,
   forEachPreferredTag,
   getAllTags,
+  getArraysWithFixedBrackets,
   getClosureTemplateTagDefaults,
   getContextObject,
   getDocumentNamepathDefiningTags,

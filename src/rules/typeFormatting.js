@@ -1,5 +1,6 @@
 import iterateJsdoc from '../iterateJsdoc.js';
 import {
+  getArraysWithFixedBrackets,
   rewireByParsedType,
   setArrayBrackets,
 } from '../jsdocUtils.js';
@@ -115,8 +116,10 @@ export default iterateJsdoc(({
       errorMessages.push('Must have no initial spacing');
     }
 
+    const arraysWithFixedBrackets = getArraysWithFixedBrackets(parsedType);
+
     // eslint-disable-next-line complexity -- Todo
-    traverse(parsedType, (nde, parentNode) => {
+    traverse(parsedType, (nde) => {
       let errorMessage = '';
 
       /**
@@ -295,13 +298,9 @@ export default iterateJsdoc(({
           const typeNode = /** @type {import('jsdoc-type-pratt-parser').GenericResult} */ (nde);
           if ('value' in typeNode.left && typeNode.left.value === 'Array') {
             // `closure` mode has no `type[]` syntax (and can only parse
-            //   `Array<type>` there), and `readonly type[]` cannot have angle
-            //   brackets (`readonly Array<type>` is invalid). `typeof value[]` is
-            //   an array of `typeof value`, but `typeof Array<value>` is the
-            //   type of the `Array` constructor
+            //   `Array<type>` there)
             if (typeNode.meta.brackets !== arrayBrackets && mode !== 'closure' &&
-              parentNode?.type !== 'JsdocTypeReadonlyArray' &&
-              parentNode?.type !== 'JsdocTypeTypeof') {
+              !arraysWithFixedBrackets.has(typeNode)) {
               setArrayBrackets(typeNode, arrayBrackets);
               errorMessage = `Array bracket style should be ${arrayBrackets}`;
             }

@@ -1,5 +1,6 @@
 import iterateJsdoc from './iterateJsdoc.js';
 import {
+  getArraysWithFixedBrackets,
   parseReadOnlyType,
   parseTypeIfValid,
   setArrayBrackets,
@@ -451,15 +452,7 @@ export const buildRejectOrPreferRuleDefinition = ({
           parseTypeIfValid(jsdocTag.type, mode)
         );
 
-        // The arrays of `readonly T[]`, which cannot have angle brackets
-        //   (`readonly Array<T>` is invalid)
-        /** @type {Set<import('jsdoc-type-pratt-parser').NonRootResult>} */
-        const readonlyArrays = new Set();
-        traverse(typeAst, (node) => {
-          if (node.type === 'JsdocTypeReadonlyArray') {
-            readonlyArrays.add(node.element);
-          }
-        });
+        const arraysWithFixedBrackets = getArraysWithFixedBrackets(typeAst);
 
         traverse(typeAst, (node, parentNode, property) => {
           const {
@@ -472,9 +465,8 @@ export const buildRejectOrPreferRuleDefinition = ({
           if (![
             'JsdocTypeAny', 'JsdocTypeName',
           ].includes(type) || (
-            // The `Array` of such an array, whose brackets are kept
             property === 'left' &&
-            readonlyArrays.has(/** @type {import('jsdoc-type-pratt-parser').NonRootResult} */ (parentNode))
+            arraysWithFixedBrackets.has(/** @type {import('jsdoc-type-pratt-parser').NonRootResult} */ (parentNode))
           )) {
             return;
           }
