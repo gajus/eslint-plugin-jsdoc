@@ -305,6 +305,27 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux (x) {}
       `,
     },
+    {
+      code: `
+        /**
+         * Some text to escape: \`test\` */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'You have unescaped Markdown backtick sequences',
+        },
+      ],
+      options: [
+        {
+          escapeMarkdown: true,
+        },
+      ],
+      output: `
+        /**
+         * Some text to escape: \\\`test\` */
+      `,
+    },
   ],
   valid: [
     {
