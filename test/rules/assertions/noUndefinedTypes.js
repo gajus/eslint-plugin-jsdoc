@@ -734,7 +734,7 @@ export default /** @type {import('../index.js').TestCases} */ ({
           message: 'The type \'Filler.methodTwo\' is undefined.',
         },
         {
-          line: 4,
+          line: 5,
           message: 'The type \'Filler.nonStaticMethodTwo\' is undefined.',
         },
       ],

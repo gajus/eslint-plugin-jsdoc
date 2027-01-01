@@ -198,4 +198,5 @@ section of our Advanced docs for more on the expected format.`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'type',
 });

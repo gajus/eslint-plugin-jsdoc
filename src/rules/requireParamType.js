@@ -125,4 +125,5 @@ object. Uses \`defaultDestructuredRootType\` for the type string. Defaults to
     ],
     type: 'suggestion',
   },
+  reportPart: 'name',
 });

@@ -235,4 +235,5 @@ otherwise noted):
     ],
     type: 'suggestion',
   },
+  reportPart: 'tag',
 });

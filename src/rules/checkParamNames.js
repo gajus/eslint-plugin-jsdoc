@@ -1033,4 +1033,5 @@ are present and can therefore be documented. Defaults to \`false\`.`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'name',
 });

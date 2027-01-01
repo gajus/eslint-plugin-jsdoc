@@ -139,4 +139,5 @@ Defaults to \`false\`.`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'type',
 });

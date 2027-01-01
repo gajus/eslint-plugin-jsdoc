@@ -48,6 +48,9 @@ export default iterateJsdoc(({
         `Invalid JSDoc @${targetTagName}: "${utils.getTagDescription(jsdocParameter)}".`,
         null,
         jsdocParameter,
+        undefined,
+        undefined,
+        version,
       );
     }
   });
@@ -70,6 +73,9 @@ export default iterateJsdoc(({
         ].join(', ')}.`,
         null,
         jsdocParameter,
+        undefined,
+        undefined,
+        kind,
       );
     }
   });
@@ -93,6 +99,9 @@ export default iterateJsdoc(({
           `Invalid JSDoc @${targetTagName}: "${utils.getTagDescription(jsdocParameter)}".`,
           null,
           jsdocParameter,
+          undefined,
+          undefined,
+          variation,
         );
       }
     });
@@ -113,6 +122,9 @@ export default iterateJsdoc(({
         `Invalid JSDoc @${targetTagName}: "${utils.getTagDescription(jsdocParameter)}".`,
         null,
         jsdocParameter,
+        undefined,
+        undefined,
+        version,
       );
     }
   });
@@ -151,6 +163,9 @@ export default iterateJsdoc(({
             `Invalid JSDoc @${targetTagName}: "${license}"; expected one of ${allowedLicenses.join(', ')}.`,
             null,
             jsdocParameter,
+            undefined,
+            undefined,
+            license,
           );
         }
       } else {
@@ -161,6 +176,9 @@ export default iterateJsdoc(({
             `Invalid JSDoc @${targetTagName}: "${license}"; expected SPDX expression: https://spdx.org/licenses/.`,
             null,
             jsdocParameter,
+            undefined,
+            undefined,
+            license,
           );
         }
       }
@@ -206,6 +224,9 @@ export default iterateJsdoc(({
         `Invalid JSDoc @${targetTagName}: "${utils.getTagDescription(jsdocParameter)}"; expected one of ${allowedAuthors.join(', ')}.`,
         null,
         jsdocParameter,
+        undefined,
+        undefined,
+        author,
       );
     }
   });
@@ -267,4 +288,5 @@ your expression as a string, but like a literal, e.g., \`/^mit$/vi\`.`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'tag',
 });

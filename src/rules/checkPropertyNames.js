@@ -203,4 +203,5 @@ be removed even if it has a different type or description).`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'name',
 });

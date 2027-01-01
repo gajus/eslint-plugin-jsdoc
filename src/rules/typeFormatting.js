@@ -732,4 +732,5 @@ to the empty string.`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'type',
 });

@@ -158,4 +158,5 @@ the presence of ES6 default parameters (bearing in mind that such
     ],
     type: 'suggestion',
   },
+  reportPart: 'name',
 });

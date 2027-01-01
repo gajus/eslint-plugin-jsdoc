@@ -1,7 +1,4 @@
 import iterateJsdoc from '../iterateJsdoc.js';
-import {
-  releaseParsedBlock,
-} from '../sharedBlocks.js';
 import escapeStringRegexp from 'escape-string-regexp';
 
 const otherDescriptiveTags = new Set([
@@ -166,7 +163,7 @@ const validateDescription = (
 
   const paragraphs = extractParagraphs(descriptionNoHeadings).filter(Boolean);
 
-  return paragraphs.some((paragraph, parIdx) => {
+  return paragraphs.some((paragraph) => {
     if (hasOnlyUrls(paragraph)) {
       return false;
     }
@@ -262,44 +259,25 @@ const validateDescription = (
     /**
      * @param {string} msg
      * @param {import('eslint').Rule.ReportFixer | null | undefined} fixer
-     * @param {{
-     *   line?: number | undefined;
-     *   column?: number | undefined;
-     * } | (import('comment-parser').Spec & {
-     *   line?: number | undefined;
-     *   column?: number | undefined;
-     * })} tagObj
+     * @param {string} text The text to mark
      * @returns {void}
      */
-    const report = (msg, fixer, tagObj) => {
-      releaseParsedBlock(jsdocNode);
-      if ('line' in tagObj) {
-        /**
-         * @type {{
-         *   line: number;
-         * }}
-         */ (tagObj).line += parIdx * 2;
-      } else {
-        /** @type {import('comment-parser').Spec} */ (
-          tagObj
-        ).source[0].number += parIdx * 2;
-      }
-
-      // Avoid errors if old column doesn't exist here
-      tagObj.column = 0;
-      reportOrig(msg, fixer, tagObj);
+    const report = (msg, fixer, text) => {
+      reportOrig(msg, fixer, tag, undefined, undefined, text);
     };
 
-    if (sentences.some((sentence) => {
+    const punctuation = sentences.find((sentence) => {
       return (/^[.?!]$/v).test(sentence);
-    })) {
-      report('Sentences must be more than punctuation.', null, tag);
+    });
+    if (punctuation) {
+      report('Sentences must be more than punctuation.', null, punctuation);
     }
 
-    if (sentences.some((sentence) => {
+    const uncapitalized = sentences.find((sentence) => {
       return !(/^\s*$/v).test(sentence) && !isCapitalized(sentence) && !isTable(sentence);
-    })) {
-      report('Sentences should start with an uppercase character.', fix, tag);
+    });
+    if (uncapitalized) {
+      report('Sentences should start with an uppercase character.', fix, uncapitalized.trim().split('\n')[0]);
     }
 
     const paragraphNoAbbreviations = paragraph.replace(abbreviationsRegex, '');
@@ -311,13 +289,13 @@ const validateDescription = (
         //   end the sentence either), nor after the period of an
         //   abbreviation (`etc.`), which is for the user to finish
         /[.:?!]\s*$/v.test(paragraph) ? null : fix,
-        tag,
+        /** @type {string} */ (paragraph.trim().split('\n').pop()),
       );
       return true;
     }
 
     if (newlineBeforeCapsAssumesBadSentenceEnd && !isNewLinePrecededByAPeriod(paragraphNoAbbreviations)) {
-      report('A line of text is started with an uppercase character, but the preceding line does not end the sentence.', null, tag);
+      report('A line of text is started with an uppercase character, but the preceding line does not end the sentence.', null, paragraph.trim().split('\n')[0]);
 
       return true;
     }
@@ -529,4 +507,5 @@ is \`xyz\`).`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'description',
 });

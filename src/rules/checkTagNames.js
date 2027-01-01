@@ -710,7 +710,7 @@ export default iterateJsdoc(({
 
   for (const inlineTag of utils.getInlineTags()) {
     if (!inlineTags.includes(inlineTag.tag)) {
-      report(`Invalid JSDoc inline tag name "${inlineTag.tag}"`, null, inlineTag);
+      report(`Invalid JSDoc inline tag name "${inlineTag.tag}"`, null, inlineTag, undefined, undefined, `{@${inlineTag.tag}`);
     }
   }
 }, {
@@ -833,4 +833,5 @@ this
     ],
     type: 'suggestion',
   },
+  reportPart: 'tag',
 });

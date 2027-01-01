@@ -230,4 +230,5 @@ The default \`uselessWords\` option is:
     ],
     type: 'suggestion',
   },
+  reportPart: 'description',
 });

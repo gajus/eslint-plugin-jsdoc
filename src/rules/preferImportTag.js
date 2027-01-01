@@ -754,4 +754,5 @@ export default iterateJsdoc(({
     ],
     type: 'suggestion',
   },
+  reportPart: 'type',
 });

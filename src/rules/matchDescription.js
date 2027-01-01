@@ -408,4 +408,5 @@ is \`xyz\`).`,
     ],
     type: 'suggestion',
   },
+  reportPart: 'description',
 });

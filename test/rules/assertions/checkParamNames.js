@@ -1067,15 +1067,15 @@ export default /** @type {import('../index.js').TestCases} */ ({
       errors: [
         {
           line: 4,
-          message: '@param "prop" does not match parameter name "options"',
-        },
-        {
-          line: 4,
           message: 'Missing @param "options.foo"',
         },
         {
           line: 4,
           message: 'Missing @param "options.bar"',
+        },
+        {
+          line: 4,
+          message: '@param "prop" does not match parameter name "options"',
         },
         {
           line: 5,

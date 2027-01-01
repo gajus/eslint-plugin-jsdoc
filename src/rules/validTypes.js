@@ -229,7 +229,7 @@ export default iterateJsdoc(({
       }
 
       if (!handled) {
-        report(`Syntax error in namepath: ${namepath}`, null, tag);
+        report(`Syntax error in namepath: ${namepath}`, null, tag, undefined, undefined, namepath);
 
         return false;
       }
@@ -244,7 +244,7 @@ export default iterateJsdoc(({
     const validTypeParsing = function (type) {
       const parsedTypes = parseReadOnlyType(type, mode, 'classContext');
       if (!parsedTypes) {
-        report(`Syntax error in type: ${type}`, null, tag);
+        report(`Syntax error in type: ${type}`, null, tag, undefined, undefined, type);
 
         return false;
       }
@@ -260,7 +260,7 @@ export default iterateJsdoc(({
             node.right?.type === 'JsdocTypeNullable' &&
             node.right?.meta?.position === 'suffix'
           ) {
-            report(`Syntax error in type: ${node.right.type}`, null, tag);
+            report(`Syntax error in type: ${node.right.type}`, null, tag, undefined, undefined, tag.type);
           }
         });
       }
@@ -274,7 +274,7 @@ export default iterateJsdoc(({
       }) => {
         return str + '; ' + message;
       }, '').slice(2);
-      report(`Invalid name: ${msg}`, null, tag);
+      report(`Invalid name: ${msg}`, null, tag, undefined, undefined, tag.name);
       continue;
     }
 
@@ -325,7 +325,7 @@ export default iterateJsdoc(({
           }
 
           if (type !== undefined && !suppressTypes.has(type)) {
-            report(`Syntax error in suppress type: ${type}`, null, tag);
+            report(`Syntax error in suppress type: ${type}`, null, tag, undefined, undefined, type);
           }
         });
       }
@@ -344,7 +344,7 @@ export default iterateJsdoc(({
     const tagMightHaveNamePosition = utils.tagMightHaveNamePosition(tag.tag, otherModeMaps);
     if (tagMightHaveNamePosition !== true && tag.name) {
       const modeInfo = tagMightHaveNamePosition === false ? '' : ` in "${mode}" mode`;
-      report(`@${tag.tag} should not have a name${modeInfo}.`, null, tag);
+      report(`@${tag.tag} should not have a name${modeInfo}.`, null, tag, undefined, undefined, tag.name);
 
       continue;
     }
@@ -361,7 +361,7 @@ export default iterateJsdoc(({
     const mightHaveTypePosition = utils.tagMightHaveTypePosition(tag.tag, otherModeMaps);
     if (mightHaveTypePosition !== true && tag.type) {
       const modeInfo = mightHaveTypePosition === false ? '' : ` in "${mode}" mode`;
-      report(`@${tag.tag} should not have a bracketed type${modeInfo}.`, null, tag);
+      report(`@${tag.tag} should not have a bracketed type${modeInfo}.`, null, tag, undefined, undefined, `{${tag.type}}`);
 
       continue;
     }
@@ -439,14 +439,14 @@ export default iterateJsdoc(({
         return tryParseNameIgnoreError(name, mode);
       })
     ) {
-      report(`Syntax error in name: ${tag.name}`, null, tag);
+      report(`Syntax error in name: ${tag.name}`, null, tag, undefined, undefined, tag.name);
     } else if (hasNamePosition && mode !== 'typescript') {
       validNamepathParsing(tag.name, tag.tag);
     }
 
     for (const inlineTag of tag.inlineTags) {
       if (inlineTags.has(inlineTag.tag) && !inlineTag.text && !inlineTag.namepathOrURL) {
-        report(`Inline tag "${inlineTag.tag}" missing content`, null, tag);
+        report(`Inline tag "${inlineTag.tag}" missing content`, null, tag, undefined, undefined, `{@${inlineTag.tag}`);
       }
     }
   }

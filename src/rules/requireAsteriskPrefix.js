@@ -148,7 +148,6 @@ export default iterateJsdoc(({
       },
     ] = problems;
     utils.reportJSDoc(message, {
-      column: 0,
       line: number,
     }, () => {
       for (const {

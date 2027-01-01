@@ -647,7 +647,7 @@ export class SomeClass {
    */
   constructor(options: { foo: string, bar: string }) {}
 }
-// Message: @param "prop" does not match parameter name "options"
+// Message: Missing @param "options.foo"
 
 export class SomeClass {
   /**
