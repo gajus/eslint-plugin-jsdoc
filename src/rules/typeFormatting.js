@@ -367,6 +367,11 @@ export default iterateJsdoc(({
           /* c8 ignore next -- Guard */
           const separator = typeNode.meta.separator ?? 'comma';
 
+          // `{}` has no fields to separate or to end with punctuation
+          if (!typeNode.elements.length) {
+            break;
+          }
+
           if (
             (separator !== objectFieldSeparator &&
               (!objectFieldSeparatorOptionalLinebreak ||
