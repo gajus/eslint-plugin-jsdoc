@@ -364,6 +364,15 @@ export default iterateJsdoc(({
 
         case 'JsdocTypeObject': {
           const typeNode = /** @type {import('jsdoc-type-pratt-parser').ObjectResult} */ (nde);
+          // TypeScript does not allow a comma after a mapped type
+          //   (`{[K in T]: U}`)
+          const allowsComma = !objectFieldSeparator.startsWith('comma') ||
+            !typeNode.elements.some((field) => {
+              return 'key' in field && typeof field.key === 'object' &&
+                field.key.type === 'JsdocTypeMappedType';
+            });
+          const singleFieldSeparator = separatorForSingleObjectField && allowsComma;
+          const trailingPunctuation = objectFieldSeparatorTrailingPunctuation && allowsComma;
           /* c8 ignore next -- Guard */
           const separator = typeNode.meta.separator ?? 'comma';
 
@@ -377,11 +386,11 @@ export default iterateJsdoc(({
               (!objectFieldSeparatorOptionalLinebreak ||
                 !(objectFieldSeparator.endsWith('-linebreak') &&
                   objectFieldSeparator.startsWith(separator)))) ||
-            (typeNode.meta.separatorForSingleObjectField ?? false) !== separatorForSingleObjectField ||
+            (typeNode.meta.separatorForSingleObjectField ?? false) !== singleFieldSeparator ||
             ((typeNode.meta.propertyIndent ?? '') !== objectFieldIndent &&
               separator.endsWith('-linebreak')) ||
             /* c8 ignore next 5 -- jsdoc-type-pratt-parser doesn't encode as should */
-            ((typeNode.meta.trailingPunctuation ?? false) !== objectFieldSeparatorTrailingPunctuation &&
+            ((typeNode.meta.trailingPunctuation ?? false) !== trailingPunctuation &&
               ((typeNode.meta.trailingPunctuation && (!trailingPunctuationMultilineOnly ||
                 !stringify(typeNode, generate).includes('\n'))) ||
               (!typeNode.meta.trailingPunctuation && (!trailingPunctuationMultilineOnly ||
@@ -390,9 +399,9 @@ export default iterateJsdoc(({
             typeNode.meta.separator = objectFieldSeparatorOptionalLinebreak && !separator.endsWith('and-linebreak') ?
               objectFieldSeparator.replace(/-and-linebreak$/v, '') :
               objectFieldSeparator;
-            typeNode.meta.separatorForSingleObjectField = separatorForSingleObjectField;
+            typeNode.meta.separatorForSingleObjectField = singleFieldSeparator;
             typeNode.meta.propertyIndent = objectFieldIndent;
-            typeNode.meta.trailingPunctuation = objectFieldSeparatorTrailingPunctuation;
+            typeNode.meta.trailingPunctuation = trailingPunctuation;
             errorMessage = `Inconsistent ${objectFieldSeparator} separator usage`;
           } else if ((typeNode.meta.bracketSpacing ?? '') !== objectTypeBracketSpacing) {
             typeNode.meta.bracketSpacing = objectTypeBracketSpacing;
