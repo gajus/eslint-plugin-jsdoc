@@ -680,6 +680,87 @@ export default {
       ],
       output: '/**\n * Use \\@foo here. */\nfunction quux () {}\n',
     },
+    {
+      code: `
+        /**
+         * Supports @link and @linkcode in the text.
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@link}, \\@link, or `@link`?',
+        },
+        {
+          line: 3,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@linkcode}, \\@linkcode, or `@linkcode`?',
+        },
+      ],
+      options: [
+        {
+          enableFixer: true,
+          fixType: 'backticks',
+        },
+      ],
+      output: `
+        /**
+         * Supports \`@link\` and @linkcode in the text.
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * Supports @link and @linkcode in the text.
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@link}, \\@link, or `@link`?',
+        },
+      ],
+      options: [
+        {
+          allowedInlineTags: [
+            'linkcode',
+          ],
+          enableFixer: true,
+        },
+      ],
+      output: `
+        /**
+         * Supports \\@link and @linkcode in the text.
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param text Supports @link and @linkcode in the text.
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@link}, \\@link, or `@link`?',
+        },
+        {
+          line: 3,
+          message: 'Unexpected inline JSDoc tag. Did you mean to use {@linkcode}, \\@linkcode, or `@linkcode`?',
+        },
+      ],
+      options: [
+        {
+          enableFixer: true,
+        },
+      ],
+      output: `
+        /**
+         * @param text Supports \\@link and @linkcode in the text.
+         */
+      `,
+    },
   ],
   valid: [
     {
