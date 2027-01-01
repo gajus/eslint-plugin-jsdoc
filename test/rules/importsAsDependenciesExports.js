@@ -23,7 +23,7 @@ import {
 //   The rule keeps the first `package.json` it reads and each import path it
 //   checked, so the package is one of our own dependencies, and the paths
 //   are checked nowhere else.
-describe('`imports-as-dependencies` with subpath-only `exports`', () => {
+describe('`imports-as-dependencies` in another project', () => {
   const cwd = process.cwd();
   /** @type {string} */
   let dir;
@@ -33,6 +33,7 @@ describe('`imports-as-dependencies` with subpath-only `exports`', () => {
     writeFileSync(join(dir, 'package.json'), JSON.stringify({
       dependencies: {
         '@es-joy/jsdoccomment': '*',
+        'comment-parser': '*',
       },
     }));
     const pkgDir = join(dir, 'node_modules', '@es-joy', 'jsdoccomment');
@@ -89,5 +90,15 @@ describe('`imports-as-dependencies` with subpath-only `exports`', () => {
 `)).to.deep.equal([
       'import points to package which is not found in dependencies',
     ]);
+  });
+
+  it('accepts a listed package which is not in its `node_modules`', () => {
+    // As in a workspace, where the root has the packages
+    expect(lint(`
+/**
+ * @import {Thing} from 'comment-parser/in-root'
+ * @type {null|import('comment-parser/in-root').Thing}
+ */
+`)).to.deep.equal([]);
   });
 });
