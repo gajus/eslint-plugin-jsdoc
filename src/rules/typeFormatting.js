@@ -296,9 +296,12 @@ export default iterateJsdoc(({
           if ('value' in typeNode.left && typeNode.left.value === 'Array') {
             // `closure` mode has no `type[]` syntax (and can only parse
             //   `Array<type>` there), and `readonly type[]` cannot have angle
-            //   brackets (`readonly Array<type>` is invalid)
+            //   brackets (`readonly Array<type>` is invalid). `typeof value[]` is
+            //   an array of `typeof value`, but `typeof Array<value>` is the
+            //   type of the `Array` constructor
             if (typeNode.meta.brackets !== arrayBrackets && mode !== 'closure' &&
-              parentNode?.type !== 'JsdocTypeReadonlyArray') {
+              parentNode?.type !== 'JsdocTypeReadonlyArray' &&
+              parentNode?.type !== 'JsdocTypeTypeof') {
               setArrayBrackets(typeNode, arrayBrackets);
               errorMessage = `Array bracket style should be ${arrayBrackets}`;
             }

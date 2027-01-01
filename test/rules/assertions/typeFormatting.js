@@ -2445,5 +2445,34 @@ export default {
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @type {typeof someValue[]}
+         */
+      `,
+      options: [
+        {
+          arrayBrackets: 'angle',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @type {typeof Array<string>}
+         */
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
   ],
 };

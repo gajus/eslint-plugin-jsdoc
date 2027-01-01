@@ -969,5 +969,16 @@ function quux (names) {}
  * @param {{}} cfg
  */
 // "jsdoc/type-formatting": ["error"|"warn", {"objectTypeBracketSpacing":" "}]
+
+/**
+ * @type {typeof someValue[]}
+ */
+// Settings: {"jsdoc":{"mode":"typescript"}}
+// "jsdoc/type-formatting": ["error"|"warn", {"arrayBrackets":"angle"}]
+
+/**
+ * @type {typeof Array<string>}
+ */
+// Settings: {"jsdoc":{"mode":"typescript"}}
 ````
 
