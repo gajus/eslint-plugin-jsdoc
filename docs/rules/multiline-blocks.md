@@ -386,6 +386,25 @@ export function f() { return ""; }
 /** @param {string} a The a
  */
 // Message: Should have no text on the "0th" line (after the `/**`).
+
+/**
+ * Description
+ * @private */
+// "jsdoc/multiline-blocks": ["error"|"warn", {"noFinalLineText":true}]
+// Message: Should have no text on the final line (before the `*/`).
+
+/**
+ * Description
+ * @param {string} aName */
+// "jsdoc/multiline-blocks": ["error"|"warn", {"noFinalLineText":true}]
+// Message: Should have no text on the final line (before the `*/`).
+
+/**
+ * @type {{
+ *   aKey: string
+ * }} */
+// "jsdoc/multiline-blocks": ["error"|"warn", {"noFinalLineText":true}]
+// Message: Should have no text on the final line (before the `*/`).
 ````
 
 

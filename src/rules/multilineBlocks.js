@@ -254,51 +254,19 @@ export default iterateJsdoc(({
       return;
     }
 
-    const finalLine = jsdoc.source[jsdoc.source.length - 1];
-    const finalLineTokens = finalLine.tokens;
+    const {
+      tokens: finalLineTokens,
+    } = jsdoc.source[jsdoc.source.length - 1];
     if (
       noFinalLineText &&
-      finalLineTokens.description.trim()
+      // A tag, or the end of one, does not need to have a description
+      (
+        finalLineTokens.tag || finalLineTokens.type || finalLineTokens.name ||
+        finalLineTokens.description.trim()
+      )
     ) {
       const fixer = () => {
-        const line = {
-          ...finalLineTokens,
-        };
-        line.description = line.description.trimEnd();
-
-        const {
-          delimiter,
-        } = line;
-
-        for (const prop of [
-          'delimiter',
-          'postDelimiter',
-          'tag',
-          'type',
-          'lineEnd',
-          'postType',
-          'postTag',
-          'name',
-          'postName',
-          'description',
-        ]) {
-          finalLineTokens[
-            /**
-             * @type {"delimiter"|"postDelimiter"|"tag"|"type"|
-             *   "lineEnd"|"postType"|"postTag"|"name"|
-             *   "postName"|"description"}
-             */ (
-              prop
-            )
-          ] = '';
-        }
-
-        utils.addLine(jsdoc.source.length - 1, {
-          ...line,
-          delimiter,
-          end: '',
-          lineEnd: utils.newLineEnd,
-        });
+        utils.moveClosingDelimiterToOwnLine();
       };
 
       utils.reportJSDoc(
