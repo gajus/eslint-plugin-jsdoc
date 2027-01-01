@@ -28,6 +28,7 @@ export default iterateJsdoc(({
 
   const {
     descriptionStyle = 'body',
+    enableFixer = false,
     publicOnly = false,
   } = context.options[0] || {};
 
@@ -90,10 +91,33 @@ export default iterateJsdoc(({
     });
 
   if (!functionExamples.length) {
-    report(
+    const tagName = /** @type {string} */ (targetTagName);
+    const canFix = descriptionStyle === 'tag' && enableFixer &&
+      !utils.hasATag([
+        'desc', 'description', tagName,
+      ]) && !utils.getTagsWithAliases(tagName).length;
+
+    utils.reportJSDoc(
       descriptionStyle === 'any' ?
-        `Missing JSDoc block description or @${targetTagName} declaration.` :
-        `Missing JSDoc @${targetTagName} declaration.`,
+        `Missing JSDoc block description or @${tagName} declaration.` :
+        `Missing JSDoc @${tagName} declaration.`, null, canFix ? () => {
+        // Preserve existing prose and its continuation lines.
+        for (const {
+          tokens,
+        } of jsdoc.source) {
+          if (tokens.tag) {
+            break;
+          }
+
+          if (tokens.description.trim()) {
+            tokens.tag = `@${tagName}`;
+            tokens.postTag = ' ';
+            return;
+          }
+        }
+
+        utils.addTag(tagName);
+      } : null,
     );
 
     return;
@@ -111,6 +135,7 @@ export default iterateJsdoc(({
       description: 'Requires that all functions (and potentially other contexts) have a description.',
       url: 'https://github.com/gajus/eslint-plugin-jsdoc/blob/main/docs/rules/require-description.md#repos-sticky-header',
     },
+    fixable: 'code',
     schema: [
       {
         additionalProperties: false,
@@ -178,6 +203,12 @@ accept either style. Defaults to \`"body"\`.`,
               'body', 'tag', 'any',
             ],
             type: 'string',
+          },
+          enableFixer: {
+            default: false,
+            description: `With \`descriptionStyle: "tag"\`, add the preferred description tag
+to existing block text, or add an empty tag for you to fill in. Defaults to \`false\`.`,
+            type: 'boolean',
           },
           exemptedBy: {
             description: `Array of tags (e.g., \`['type']\`) whose presence on the

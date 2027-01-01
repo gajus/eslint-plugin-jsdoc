@@ -1607,6 +1607,13 @@ export interface Rules {
            */
           descriptionStyle?: "body" | "tag" | "any";
           /**
+           * With `descriptionStyle: "tag"`, add the preferred description tag
+           * to existing block text, or add an empty tag for you to fill in. Defaults to `false`.
+           *
+           * @default false
+           */
+          enableFixer?: boolean;
+          /**
            * Array of tags (e.g., `['type']`) whose presence on the
            * document block avoids the need for a `@description`. Defaults to an
            * array with `inheritdoc`. If you set this array, it will overwrite the
