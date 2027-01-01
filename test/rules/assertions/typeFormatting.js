@@ -167,6 +167,57 @@ export default {
     },
     {
       code: `
+        /** @type {{[K in 'a' | 'b']: number}} */
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Inconsistent double string quotes usage',
+        },
+        {
+          line: 2,
+          message: 'Inconsistent double string quotes usage',
+        },
+      ],
+      options: [
+        {
+          objectFieldSeparatorTrailingPunctuation: true,
+        },
+      ],
+      output: `
+        /** @type {{[K in "a" | "b"]: number}} */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @type {{a: {[K in keyof T]: T[K];}, b: string}}
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Inconsistent comma separator usage',
+        },
+        {
+          line: 3,
+          message: 'Inconsistent comma separator usage',
+        },
+      ],
+      options: [
+        {
+          objectFieldSeparatorTrailingPunctuation: true,
+          separatorForSingleObjectField: true,
+        },
+      ],
+      output: `
+        /**
+         * @type {{a: {[K in keyof T]: T[K]}, b: string,}}
+         */
+      `,
+    },
+    {
+      code: `
         /**
          * @param {{a: string; b: number; c: boolean,}} cfg
          */
@@ -1776,6 +1827,28 @@ export default {
     },
   ],
   valid: [
+    {
+      code: `
+        /** @type {{[K in keyof T]: T[K]}} */
+      `,
+      options: [
+        {
+          objectFieldSeparatorTrailingPunctuation: true,
+          separatorForSingleObjectField: true,
+        },
+      ],
+    },
+    {
+      code: `
+        /** @type {{[K in keyof T]: T[K];}} */
+      `,
+      options: [
+        {
+          objectFieldSeparator: 'semicolon',
+          objectFieldSeparatorTrailingPunctuation: true,
+        },
+      ],
+    },
     {
       code: `
         /**
