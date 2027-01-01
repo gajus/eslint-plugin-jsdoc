@@ -678,5 +678,10 @@ const quux = (response) => {
 async function quux (id) {
   return id ? await load(id) : cached || Promise.resolve();
 }
+
+/** @satisfies {MyCallback} */
+export const quux = async () => {
+  throw new Error('err');
+};
 ````
 

@@ -22,6 +22,7 @@ const canSkip = (utils) => {
     'virtual',
 
     // The designated type can itself document `@throws`
+    'satisfies',
     'type',
   ]) ||
     utils.avoidDocs(false);

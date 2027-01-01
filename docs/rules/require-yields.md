@@ -927,5 +927,10 @@ export { foo } from "bar"
 function * count () {
   yield 1;
 }
+
+/** @satisfies {SpecialIterator} */
+export const quux = function * () {
+  yield 5;
+};
 ````
 

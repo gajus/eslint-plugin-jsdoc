@@ -986,5 +986,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
         }
       `,
     },
+    {
+      code: `
+        /** @satisfies {MyCallback} */
+        export const quux = async () => {
+          throw new Error('err');
+        };
+      `,
+      languageOptions: {
+        sourceType: 'module',
+      },
+    },
   ],
 });

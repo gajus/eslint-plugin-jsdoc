@@ -5667,5 +5667,14 @@ export default /** @type {import('../index.js').TestCases} */ ({
         function quux ({}, {a}, {b}) {}
       `,
     },
+    {
+      code: `
+          /** @satisfies {RequestHandler} */
+          export const foo = (req, res, next) => {};
+      `,
+      languageOptions: {
+        sourceType: 'module',
+      },
+    },
   ],
 });

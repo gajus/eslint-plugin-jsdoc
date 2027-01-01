@@ -30,7 +30,8 @@ const canSkip = (utils, settings) => {
     'constructor',
 
     // Yield (and any `next`) type is specified accompanying the targeted
-    //   @type
+    //   @type or @satisfies
+    'satisfies',
     'type',
 
     // This seems to imply a class as well

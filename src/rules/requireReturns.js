@@ -33,7 +33,8 @@ const canSkip = (utils, settings) => {
     'class',
     'constructor',
 
-    // Return type is specified by type in @type
+    // Return type is specified by type in @type or @satisfies
+    'satisfies',
     'type',
 
     // This seems to imply a class as well

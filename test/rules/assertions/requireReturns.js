@@ -3827,5 +3827,12 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       },
     },
+    {
+      code: `
+          const quux = /** @satisfies {RequestHandler} */ ((req, res) => {
+            return res.end();
+          });
+      `,
+    },
   ],
 });

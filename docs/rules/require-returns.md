@@ -1753,5 +1753,9 @@ function quux (foo, bar) {
   return foo;
 }
 // Settings: {"jsdoc":{"mode":"typescript"}}
+
+const quux = /** @satisfies {RequestHandler} */ ((req, res) => {
+  return res.end();
+});
 ````
 

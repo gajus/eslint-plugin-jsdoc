@@ -2525,5 +2525,8 @@ function quux (...{length}) {}
  * @param root2.b
  */
 function quux ({}, {a}, {b}) {}
+
+/** @satisfies {RequestHandler} */
+export const foo = (req, res, next) => {};
 ````
 
