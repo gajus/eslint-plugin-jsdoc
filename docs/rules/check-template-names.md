@@ -282,6 +282,20 @@ function quux () {}
  * @typedef {{create(options: Options, targets: readonly string[] | undefined): void}} Entry
  */
 // Message: @template Unused not in use
+
+/**
+ * @template T
+ * @template U
+ */
+class Box {
+  constructor () {
+    // {U}
+    /* @type {U} */
+    /** @type {T[]} */
+    this.items = [];
+  }
+}
+// Message: @template U not in use
 ````
 
 
@@ -710,5 +724,24 @@ function * quux (a) {}
  * @param {{get value(): T}} box
  */
 function quux (box) {}
+
+/**
+ * @template T
+ */
+class Box {
+  constructor () {
+    /** @type {T[]} */
+    this.items = [];
+  }
+}
+
+/**
+ * @template T
+ */
+export class Box {
+  first () {
+    return /** @type {T} */ (this.items[0]);
+  }
+}
 ````
 
