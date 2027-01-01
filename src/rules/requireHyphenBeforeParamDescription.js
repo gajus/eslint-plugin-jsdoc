@@ -46,7 +46,9 @@ export default iterateJsdoc(({
       return;
     }
 
-    const startsWithHyphen = (/^\s*-/v).test(desc);
+    // The minus sign of a number (`-1`) or an option (`--force`) is a part of
+    //   the description, not a separator
+    const startsWithHyphen = (/^\s*-(?!\.?\d|Infinity|-\w)/v).test(desc);
     const hyphenNewline = (/^\s*-\n/v).test(desc);
 
     let lines = 0;

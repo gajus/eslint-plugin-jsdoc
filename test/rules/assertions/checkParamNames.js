@@ -2399,6 +2399,31 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+          /**
+           * @overload
+           * @param {string} foo
+           * @returns {string}
+           *
+           * @param {string} foo
+           * @param {string} foo
+           * @returns {string}
+           */
+          function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 8,
+          message: 'Duplicate @param "foo"',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
   ],
   valid: [
     {
@@ -3497,6 +3522,39 @@ export default /** @type {import('../index.js').TestCases} */ ({
          */
         function quux (...[{a}, b]) {}
       `,
+    },
+    {
+      code: `
+          /**
+           * Visit nodes.
+           *
+           * @overload
+           * @param {Tree} tree
+           *   Tree to traverse.
+           * @param {Test} check
+           *   Test.
+           * @param {Visitor} visitor
+           *   Handle each node.
+           * @returns {undefined}
+           *   Nothing.
+           *
+           * @overload
+           * @param {Tree} tree
+           * @param {Visitor} visitor
+           * @returns {undefined}
+           *
+           * @param {Tree} tree
+           * @param {Test | Visitor} testOrVisitor
+           * @param {Visitor} [maybeVisitor]
+           * @returns {undefined}
+           */
+          function visit (tree, testOrVisitor, maybeVisitor) {}
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
     },
   ],
 });
