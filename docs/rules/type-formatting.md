@@ -728,6 +728,13 @@ function quux (foo) {}
  *   {Array<string>}
  */
 // Message: Array bracket style should be square
+
+/**
+ * @type {typeof Array<string[]>[]}
+ */
+// Settings: {"jsdoc":{"mode":"typescript"}}
+// "jsdoc/type-formatting": ["error"|"warn", {"arrayBrackets":"angle"}]
+// Message: Array bracket style should be angle
 ````
 
 
@@ -990,6 +997,17 @@ function quux (names) {}
 
 /**
  * @type {typeof Array<string>}
+ */
+// Settings: {"jsdoc":{"mode":"typescript"}}
+
+/**
+ * @type {typeof someValue[][]}
+ */
+// Settings: {"jsdoc":{"mode":"typescript"}}
+// "jsdoc/type-formatting": ["error"|"warn", {"arrayBrackets":"angle"}]
+
+/**
+ * @type {typeof Array<string>[]}
  */
 // Settings: {"jsdoc":{"mode":"typescript"}}
 ````
