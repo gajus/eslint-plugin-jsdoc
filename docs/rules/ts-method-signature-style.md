@@ -239,5 +239,11 @@ The following patterns are not considered problems:
  * }}
  */
 // "jsdoc/ts-method-signature-style": ["error"|"warn", "method"]
+
+/**
+ * @type {((a: string) => void) & ((b: number) => void)}
+ */
+let someVariable;
+// "jsdoc/ts-method-signature-style": ["error"|"warn", "method"]
 ````
 

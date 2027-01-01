@@ -102,7 +102,7 @@ export default iterateJsdoc(({
             // @ts-expect-error Our own added API
             parentNode.parentNode?.type === 'JsdocTypeIntersection' &&
             // @ts-expect-error Our own added API
-            parentNode.parentNode.parentNode.type === 'JsdocTypeObjectField' &&
+            parentNode.parentNode.parentNode?.type === 'JsdocTypeObjectField' &&
             // @ts-expect-error Our own added API
             typeof parentNode.parentNode.parentNode.key === 'string' &&
             // @ts-expect-error Our own added API

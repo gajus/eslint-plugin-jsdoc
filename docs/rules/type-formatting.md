@@ -716,6 +716,18 @@ function quux (foo) {}
  */
 // "jsdoc/type-formatting": ["error"|"warn", {"objectFieldSeparatorTrailingPunctuation":true}]
 // Message: Inconsistent comma separator usage
+
+/**
+ * @param
+ * {Array<string>} cfg The items
+ */
+// Message: Array bracket style should be square
+
+/**
+ * @returns
+ *   {Array<string>}
+ */
+// Message: Array bracket style should be square
 ````
 
 
