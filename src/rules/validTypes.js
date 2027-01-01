@@ -434,7 +434,10 @@ export default iterateJsdoc(({
     if (
       hasNamePosition &&
       mode === 'typescript' &&
-      !tryParseNameIgnoreError(tag.name, mode)
+      // A typedef may be part of a namespace (`NS.Type`)
+      !tag.name.split('.').every((name) => {
+        return tryParseNameIgnoreError(name, mode);
+      })
     ) {
       report(`Syntax error in name: ${tag.name}`, null, tag);
     } else if (hasNamePosition && mode !== 'typescript') {

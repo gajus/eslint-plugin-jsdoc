@@ -195,7 +195,9 @@ export default iterateJsdoc(({
         continue;
       }
 
-      if (!end) {
+      // The closing line may have text, which must not be removed with the
+      //   blank lines before it
+      if (!end || !empty) {
         if (empty) {
           emptyLinesCount++;
         } else {

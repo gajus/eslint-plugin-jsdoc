@@ -2087,5 +2087,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
         'always',
       ],
     },
+    {
+      code: `
+      /**
+       * @param a
+       *
+       * Text on the closing line is not a trailing line */
+      `,
+      options: [
+        'any',
+      ],
+    },
   ],
 });

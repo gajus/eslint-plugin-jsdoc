@@ -335,6 +335,12 @@ function foo(bar) {}
 // Message: @interface should not have a name in "closure" mode.
 
 /**
+ * @typedef {SomeType} NS..Type
+ */
+// Settings: {"jsdoc":{"mode":"typescript"}}
+// Message: Syntax error in name: NS..Type
+
+/**
  * @aCustomTag name
  */
 // Settings: {"jsdoc":{"structuredTags":{"aCustomTag":{"name":false}}}}
@@ -691,10 +697,30 @@ let UserDefinedGCCType;
 function quux (foo, bar, baz) {}
 
 /**
+ * @typedef {import('./jsx-classic.js').Element} h.JSX.Element
+ * @typedef {import('./jsx-classic.js').IntrinsicElements} h.JSX.IntrinsicElements
+ */
+// Settings: {"jsdoc":{"mode":"typescript"}}
+
+/**
  * @this {Navigator}
  */
 function quux () {}
 // Settings: {"jsdoc":{"mode":"closure"}}
+
+/**
+ * @this {Navigator} The navigator.
+ */
+function quux () {}
+// Settings: {"jsdoc":{"mode":"closure"}}
+
+/**
+ * @this {TokenizeContext}
+ *   Context.
+ * @type {Tokenizer}
+ */
+function tokenizeAutolink (effects, ok, nok) {}
+// Settings: {"jsdoc":{"mode":"typescript"}}
 
 /**
  * @export {SomeType}

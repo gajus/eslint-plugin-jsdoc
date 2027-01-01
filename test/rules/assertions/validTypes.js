@@ -522,6 +522,24 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * @typedef {SomeType} NS..Type
+       */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Syntax error in name: NS..Type',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
+    {
+      code: `
+      /**
        * @aCustomTag name
        */
       `,
@@ -1450,6 +1468,19 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
       /**
+       * @typedef {import('./jsx-classic.js').Element} h.JSX.Element
+       * @typedef {import('./jsx-classic.js').IntrinsicElements} h.JSX.IntrinsicElements
+       */
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
+    {
+      code: `
+      /**
        * @this {Navigator}
        */
       function quux () {}
@@ -1457,6 +1488,34 @@ export default /** @type {import('../index.js').TestCases} */ ({
       settings: {
         jsdoc: {
           mode: 'closure',
+        },
+      },
+    },
+    {
+      code: `
+      /**
+       * @this {Navigator} The navigator.
+       */
+      function quux () {}
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'closure',
+        },
+      },
+    },
+    {
+      code: `
+      /**
+       * @this {TokenizeContext}
+       *   Context.
+       * @type {Tokenizer}
+       */
+      function tokenizeAutolink (effects, ok, nok) {}
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
         },
       },
     },
