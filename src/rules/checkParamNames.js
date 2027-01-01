@@ -1,4 +1,5 @@
 import iterateJsdoc from '../iterateJsdoc.js';
+import getOverloadTags from '../utils/getOverloadTags.js';
 import reportDisallowedRootTypes from '../utils/reportDisallowedRootTypes.js';
 
 /**
@@ -282,10 +283,11 @@ const validateParameterNames = (
   extraParams,
   functionParameterNames, jsdoc, utils, report,
 ) => {
+  const overloadTags = getOverloadTags(jsdoc.tags);
   const paramTags = Object.entries(jsdoc.tags).filter(([
     , tag,
   ]) => {
-    return tag.tag === targetTagName && !commentedOutParamNames.some((name) => {
+    return tag.tag === targetTagName && !overloadTags.has(tag) && !commentedOutParamNames.some((name) => {
       return tag.name.trim() === name || isPropertyOf(tag.name, name);
     });
   });
