@@ -3371,5 +3371,37 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       },
     },
+    {
+      code: `
+        /**
+         * @param {typeof someValue[][]} names The names.
+         */
+        function quux (names) {}
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+          preferredTypes: {
+            '[]': 'Array<>',
+          },
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @param {typeof Array<string>} names The names.
+         */
+        function quux (names) {}
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+          preferredTypes: {
+            'Array<>': '[]',
+          },
+        },
+      },
+    },
   ],
 });

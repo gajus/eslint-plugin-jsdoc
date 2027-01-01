@@ -2456,6 +2456,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
     {
       code: `
         /**
+         * @param props
+         * @param props.'data-id'
+         * @param props.'data-id'.value
+         */
+        function quux ({'data-id': {value}}) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param props
+         * @param props.id
+         */
+        function quux ({id, 'data id': {value}}) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param props
+         * @param [props.'data id']
+         * @param [props.'data id'.value]
+         */
+        function quux ({'data id': {value}}) {}
+      `,
+    },
+    {
+      code: `
+        /**
          * @param {boolean} cfg
          * @param {string} cfg.name
          */
@@ -3620,6 +3649,35 @@ export default /** @type {import('../index.js').TestCases} */ ({
          */
         const fixture = ([], {page, title}) => {};
       `,
+    },
+    {
+      code: `
+          /**
+           * @overload
+           * @this {Foo}
+           * @param {string} foo
+           * @returns {string}
+           *
+           * @overload
+           * @param {number} foo
+           * @this {Foo}
+           * @param {number} bar
+           * @returns {number}
+           *
+           * @this {Foo}
+           * @param {string | number} foo
+           * @param {number} [bar]
+           * @returns {string | number}
+           */
+          function quux (foo, bar) {
+            return foo;
+          }
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
     },
   ],
 });

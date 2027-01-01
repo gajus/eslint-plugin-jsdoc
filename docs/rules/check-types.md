@@ -1273,5 +1273,17 @@ function a () {}
  */
 function quux (names) {}
 // Settings: {"jsdoc":{"preferredTypes":{"[]":"Array<>"}}}
+
+/**
+ * @param {typeof someValue[][]} names The names.
+ */
+function quux (names) {}
+// Settings: {"jsdoc":{"mode":"typescript","preferredTypes":{"[]":"Array<>"}}}
+
+/**
+ * @param {typeof Array<string>} names The names.
+ */
+function quux (names) {}
+// Settings: {"jsdoc":{"mode":"typescript","preferredTypes":{"Array<>":"[]"}}}
 ````
 
