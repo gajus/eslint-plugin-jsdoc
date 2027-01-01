@@ -75,9 +75,11 @@ const formatCodeSnippet = (setup, ruleName) => {
 };
 
 const getAssertions = async () => {
+  // Sorted, as `glob` promises no order, and the docs are matched to the paths
+  //   of `getDocPaths` by their position
   const assertionFiles = (await glob(path.resolve(dirname, '../../test/rules/assertions/*.js'))).filter((file) => {
     return !file.includes('flatConfig');
-  }).toReversed();
+  }).toSorted();
 
   const assertionNames = assertionFiles.map((filePath) => {
     return path.basename(filePath, '.js');

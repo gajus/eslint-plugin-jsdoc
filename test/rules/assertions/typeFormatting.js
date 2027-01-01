@@ -1848,6 +1848,44 @@ export default {
          */
       `,
     },
+    {
+      code: `
+        /**
+         * @param
+         * {Array<string>} cfg The items
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Array bracket style should be square',
+        },
+      ],
+      output: `
+        /**
+         * @param {string[]} cfg The items
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @returns
+         *   {Array<string>}
+         */
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Array bracket style should be square',
+        },
+      ],
+      output: `
+        /**
+         * @returns {string[]}
+         */
+      `,
+    },
   ],
   valid: [
     {
@@ -2444,6 +2482,35 @@ export default {
           objectTypeBracketSpacing: ' ',
         },
       ],
+    },
+    {
+      code: `
+        /**
+         * @type {typeof someValue[]}
+         */
+      `,
+      options: [
+        {
+          arrayBrackets: 'angle',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @type {typeof Array<string>}
+         */
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
     },
   ],
 };

@@ -716,6 +716,18 @@ function quux (foo) {}
  */
 // "jsdoc/type-formatting": ["error"|"warn", {"objectFieldSeparatorTrailingPunctuation":true}]
 // Message: Inconsistent comma separator usage
+
+/**
+ * @param
+ * {Array<string>} cfg The items
+ */
+// Message: Array bracket style should be square
+
+/**
+ * @returns
+ *   {Array<string>}
+ */
+// Message: Array bracket style should be square
 ````
 
 
@@ -969,5 +981,16 @@ function quux (names) {}
  * @param {{}} cfg
  */
 // "jsdoc/type-formatting": ["error"|"warn", {"objectTypeBracketSpacing":" "}]
+
+/**
+ * @type {typeof someValue[]}
+ */
+// Settings: {"jsdoc":{"mode":"typescript"}}
+// "jsdoc/type-formatting": ["error"|"warn", {"arrayBrackets":"angle"}]
+
+/**
+ * @type {typeof Array<string>}
+ */
+// Settings: {"jsdoc":{"mode":"typescript"}}
 ````
 
