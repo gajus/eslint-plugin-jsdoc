@@ -934,5 +934,11 @@ export interface SubOptionTypeMap {
  *
  */
 // "jsdoc/tag-lines": ["error"|"warn", "always"]
+
+/**
+ * @param a
+ *
+ * Text on the closing line is not a trailing line */
+// "jsdoc/tag-lines": ["error"|"warn", "any"]
 ````
 
