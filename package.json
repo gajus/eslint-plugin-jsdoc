@@ -55,7 +55,7 @@
     "eslint-config-canonical": "^47.4.2",
     "eslint-plugin-eslint-plugin": "^7.6.2",
     "gitdown": "^4.1.1",
-    "glob": "^14.0.6",
+    "glob": "^15.0.14",
     "globals": "^17.14.0",
     "husky": "^9.1.7",
     "jsdoc-type-pratt-parser": "^9.5.0",
