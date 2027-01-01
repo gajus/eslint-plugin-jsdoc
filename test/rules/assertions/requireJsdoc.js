@@ -5641,6 +5641,142 @@ function quux (foo) {
         function quux (...[, b]) {}
       `,
     },
+    {
+      code: `
+        export default {
+          watch: {
+            'user.name': function () {},
+            'user.email': function () {},
+          },
+        };
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Missing JSDoc comment.',
+        },
+        {
+          line: 5,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        sourceType: 'module',
+      },
+      options: [
+        {
+          publicOnly: true,
+          require: {
+            FunctionExpression: true,
+            MethodDefinition: true,
+          },
+        },
+      ],
+      output: `
+        export default {
+          watch: {
+            /**
+             *
+             */
+            'user.name': function () {},
+            /**
+             *
+             */
+            'user.email': function () {},
+          },
+        };
+      `,
+    },
+    {
+      code: `
+        class Foo {
+          static create () {}
+          create () {}
+        }
+        module.exports = Foo;
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc comment.',
+        },
+        {
+          line: 4,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        sourceType: 'commonjs',
+      },
+      options: [
+        {
+          publicOnly: true,
+          require: {
+            FunctionExpression: true,
+            MethodDefinition: true,
+          },
+        },
+      ],
+      output: `
+        class Foo {
+          /**
+           *
+           */
+          static create () {}
+          /**
+           *
+           */
+          create () {}
+        }
+        module.exports = Foo;
+      `,
+    },
+    {
+      code: `
+        module.exports = {
+          get bar () {
+            return 1;
+          },
+          set bar (val) {},
+        };
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Missing JSDoc comment.',
+        },
+        {
+          line: 6,
+          message: 'Missing JSDoc comment.',
+        },
+      ],
+      languageOptions: {
+        sourceType: 'commonjs',
+      },
+      options: [
+        {
+          publicOnly: true,
+          require: {
+            FunctionExpression: true,
+            MethodDefinition: true,
+          },
+        },
+      ],
+      output: `
+        module.exports = {
+          /**
+           *
+           */
+          get bar () {
+            return 1;
+          },
+          /**
+           *
+           */
+          set bar (val) {},
+        };
+      `,
+    },
   ],
   valid: [
     {
