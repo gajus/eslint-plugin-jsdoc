@@ -296,6 +296,20 @@ class Box {
   }
 }
 // Message: @template U not in use
+
+/**
+ * @template T
+ * @template U
+ */
+function createStack () {
+  // {U}
+  /* @type {U} */
+  /** @type {T[]} */
+  const items = [];
+
+  return items;
+}
+// Message: @template U not in use
 ````
 
 
@@ -742,6 +756,28 @@ export class Box {
   first () {
     return /** @type {T} */ (this.items[0]);
   }
+}
+
+/**
+ * @template [T=void]
+ */
+export function deferred () {
+  /** @type {(value: T) => void} */
+  let resolve;
+
+  /** @type {Promise<T>} */
+  const promise = new Promise((res) => {
+    resolve = res;
+  });
+
+  return {promise, resolve};
+}
+
+/**
+ * @template T
+ */
+function createSet () {
+  return new Set(/** @type {T[]} */ ([]));
 }
 ````
 

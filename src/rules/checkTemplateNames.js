@@ -164,9 +164,15 @@ export default iterateJsdoc(({
 
     if (checkParamsAndReturns) {
       checkParamsAndReturnsTags();
-    } else if (aliasDeclaration.type === 'ClassDeclaration') {
-      // All of the comments, as a template of the class may also be used within
-      //   a method, e.g., `/** @type {T[]} */ this.items = []` in the constructor
+    }
+
+    if (
+      aliasDeclaration.type === 'ClassDeclaration' ||
+      aliasDeclaration.type === 'FunctionDeclaration'
+    ) {
+      // All of the comments, as a template may also be used only within the body
+      //   of a function or method, e.g., `/** @type {T[]} */ this.items = []` in
+      //   the constructor
       const commentNodes = sourceCode.getCommentsInside(
         /** @type {import('estree').Node} */ (/** @type {unknown} */ (aliasDeclaration.body)),
       ).filter(({

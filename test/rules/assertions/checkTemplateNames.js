@@ -639,6 +639,28 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @template T
+         * @template U
+         */
+        function createStack () {
+          // {U}
+          /* @type {U} */
+          /** @type {T[]} */
+          const items = [];
+
+          return items;
+        }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@template U not in use',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -1354,6 +1376,34 @@ export default /** @type {import('../index.js').TestCases} */ ({
           first () {
             return /** @type {T} */ (this.items[0]);
           }
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template [T=void]
+         */
+        export function deferred () {
+          /** @type {(value: T) => void} */
+          let resolve;
+
+          /** @type {Promise<T>} */
+          const promise = new Promise((res) => {
+            resolve = res;
+          });
+
+          return {promise, resolve};
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        function createSet () {
+          return new Set(/** @type {T[]} */ ([]));
         }
       `,
     },
