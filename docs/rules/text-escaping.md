@@ -154,6 +154,11 @@ function quux () {}
 function quux (x) {}
 // "jsdoc/text-escaping": ["error"|"warn", {"escapeHTML":true}]
 // Message: You have unescaped HTML characters < or & in a tag
+
+/**
+ * Some text to escape: `test` */
+// "jsdoc/text-escaping": ["error"|"warn", {"escapeMarkdown":true}]
+// Message: You have unescaped Markdown backtick sequences
 ````
 
 

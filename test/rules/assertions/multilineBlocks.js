@@ -873,6 +873,80 @@ export default /** @type {import('../index.js').TestCases} */ ({
          */
       `,
     },
+    {
+      code: `
+        /**
+         * Description
+         * @private */
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Should have no text on the final line (before the `*/`).',
+        },
+      ],
+      options: [
+        {
+          noFinalLineText: true,
+        },
+      ],
+      output: `
+        /**
+         * Description
+         * @private
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * Description
+         * @param {string} aName */
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Should have no text on the final line (before the `*/`).',
+        },
+      ],
+      options: [
+        {
+          noFinalLineText: true,
+        },
+      ],
+      output: `
+        /**
+         * Description
+         * @param {string} aName
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @type {{
+         *   aKey: string
+         * }} */
+      `,
+      errors: [
+        {
+          line: 2,
+          message: 'Should have no text on the final line (before the `*/`).',
+        },
+      ],
+      options: [
+        {
+          noFinalLineText: true,
+        },
+      ],
+      output: `
+        /**
+         * @type {{
+         *   aKey: string
+         * }}
+         */
+      `,
+    },
   ],
   valid: [
     {
@@ -1260,6 +1334,19 @@ export default /** @type {import('../index.js').TestCases} */ ({
       options: [
         {
           requireSingleLineUnderCount: 120,
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @someTag {someType}
+         *   aNameOnItsOwnLine
+         */
+      `,
+      options: [
+        {
+          requireSingleLineUnderCount: 80,
         },
       ],
     },

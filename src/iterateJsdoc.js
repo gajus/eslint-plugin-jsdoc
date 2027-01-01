@@ -1319,12 +1319,12 @@ const makeUtils = () => {
     jsdoc.source.some(({
       tokens: {
         description,
-        end,
         tag,
       },
     }, idx) => {
+      // The closing line may have text, which is still part of the description
       /* c8 ignore next 3 -- Already checked */
-      if (idx && (tag || end)) {
+      if (idx && tag) {
         return true;
       }
 
