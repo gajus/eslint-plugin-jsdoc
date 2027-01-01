@@ -111,6 +111,30 @@ let createSymbol; // eslint-disable-line prefer-const
  */
 
 /**
+ * Adds a member of a class or object to its symbol. An earlier member is kept,
+ *   under a name which no code can use, when this one has the same name (as a
+ *   static and an instance method, or a getter and its setter) or when the
+ *   names of both are not known (computed keys).
+ * @param {CreatedNode} symbol
+ * @param {import('estree').Property['key']|import('estree').PrivateIdentifier} key
+ * @param {number} index The position of the member
+ * @param {CreatedNode} value
+ * @returns {void}
+ */
+const addMember = (symbol, key, index, value) => {
+  const name = String(
+    key.type === 'Literal' ?
+      key.value :
+      /** @type {import('estree').Identifier} */ (key).name,
+  );
+  if (symbol.props[name]) {
+    symbol.props[`\0${index}`] = symbol.props[name];
+  }
+
+  symbol.props[name] = value;
+};
+
+/**
  *
  * @param {import('eslint').Rule.Node|import('@typescript-eslint/types').TSESTree.Node} node
  * @param {CreatedNode} globals
@@ -157,35 +181,23 @@ const getSymbol = function (node, globals, scope, opt) {
 
     case 'ClassBody': {
       const val = createNode();
-      for (const method of node.body) {
+      for (const [
+        index,
+        method,
+      ] of node.body.entries()) {
         // StaticBlock
         if (!('key' in method)) {
           continue;
         }
 
-        val.props[
-        /** @type {import('estree').Identifier} */ (
-          /** @type {import('estree').MethodDefinition} */ (
-              method
-            ).key
-          ).name
-        ] = createNode();
-        /** @type {{[key: string]: CreatedNode}} */ (val.props)[
-        /** @type {import('estree').Identifier} */ (
-          /** @type {import('estree').MethodDefinition} */ (
-              method
-            ).key
-          ).name
-        ].type = 'object';
-        /** @type {{[key: string]: CreatedNode}} */ (val.props)[
-        /** @type {import('estree').Identifier} */ (
-          /** @type {import('estree').MethodDefinition} */ (
-              method
-            ).key
-          ).name
-        ].value = /** @type {import('eslint').Rule.Node} */ (
-        /** @type {import('estree').MethodDefinition} */ (method).value
-        );
+        const {
+          key,
+          value,
+        } = /** @type {import('estree').MethodDefinition} */ (method);
+        const member = createNode();
+        member.type = 'object';
+        member.value = /** @type {import('eslint').Rule.Node} */ (value);
+        addMember(val, key, index, member);
       }
 
       val.type = 'object';
@@ -260,7 +272,10 @@ const getSymbol = function (node, globals, scope, opt) {
     case 'ObjectExpression': {
       const val = createNode();
       val.type = 'object';
-      for (const prop of node.properties) {
+      for (const [
+        index,
+        prop,
+      ] of node.properties.entries()) {
         if ([
         // @babel/eslint-parser
           'ExperimentalSpreadProperty',
@@ -282,12 +297,7 @@ const getSymbol = function (node, globals, scope, opt) {
         );
         /* c8 ignore next 8 */
         if (propVal) {
-          val.props[
-          /** @type {import('estree').Identifier} */
-            (
-            /** @type {import('estree').Property} */ (prop).key
-            ).name
-          ] = propVal;
+          addMember(val, /** @type {import('estree').Property} */ (prop).key, index, propVal);
         }
       }
 

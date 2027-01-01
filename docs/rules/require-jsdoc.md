@@ -1455,6 +1455,32 @@ export class Quux {
 function quux (...[, b]) {}
 // "jsdoc/require-jsdoc": ["error"|"warn", {"exemptEmptyFunctions":true}]
 // Message: Missing JSDoc comment.
+
+export default {
+  watch: {
+    'user.name': function () {},
+    'user.email': function () {},
+  },
+};
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true,"require":{"FunctionExpression":true,"MethodDefinition":true}}]
+// Message: Missing JSDoc comment.
+
+class Foo {
+  static create () {}
+  create () {}
+}
+module.exports = Foo;
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true,"require":{"FunctionExpression":true,"MethodDefinition":true}}]
+// Message: Missing JSDoc comment.
+
+module.exports = {
+  get bar () {
+    return 1;
+  },
+  set bar (val) {},
+};
+// "jsdoc/require-jsdoc": ["error"|"warn", {"publicOnly":true,"require":{"FunctionExpression":true,"MethodDefinition":true}}]
+// Message: Missing JSDoc comment.
 ````
 
 
