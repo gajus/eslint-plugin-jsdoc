@@ -1142,8 +1142,8 @@ export interface Rules {
            * JSDoc content spread over a multi-line comment block. If a single line is under
            * the minimum length, it will be reported so as to enforce single line JSDoc blocks
            * for such cases. Blocks are not reported which have multi-line descriptions,
-           * multiple tags, a block description and tag, or tags with multi-line types or
-           * descriptions.
+           * multiple tags, a block description and tag, or tags with multi-line types,
+           * names or descriptions.
            *
            * Defaults to `null`.
            */
