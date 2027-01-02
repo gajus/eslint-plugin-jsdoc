@@ -17,6 +17,7 @@ import {
 import {
   parse,
   stringify,
+  traverse,
   tryParse,
 } from '@es-joy/jsdoccomment';
 
@@ -463,18 +464,27 @@ const getFunctionParameterNames = (
     }
 
     if (param.type === 'Property') {
-      // A computed key held in a variable (`{[key]: a}`) is dynamic, so, as
-      //   with other dynamic keys below, there is no name to document (the
-      //   variable's name is not the property's name)
-      if (param.computed && param.key.type === 'Identifier') {
+      // A computed key (`{[key]: a}`) is dynamic, so there is no name to
+      //   document (a variable's name is not the property's name)
+      // Todo: We should really create a structure (and a corresponding
+      //   option analogous to `checkRestProperty`) which allows for
+      //   (and optionally requires) dynamic properties to have a single
+      //   line of documentation
+      if (param.computed && param.key.type !== 'Literal') {
         return undefined;
       }
+
+      // The key of an object could also be a string or number
+      const keyName = param.key.type === 'Literal' ?
+        /* c8 ignore next 2 -- `raw` may not be present in all parsers */
+        /** @type {string} */ (param.key.raw ||
+        param.key.value) :
+        /** @type {import('estree').Identifier} */ (param.key).name;
 
       switch (param.value.type) {
         case 'ArrayPattern': {
           return [
-          /** @type {import('estree').Identifier} */
-            (param.key).name,
+            keyName,
             /** @type {import('estree').ArrayPattern} */ (
               param.value
             ).elements.map((prop, idx) => {
@@ -488,7 +498,7 @@ const getFunctionParameterNames = (
 
         case 'ObjectPattern': {
           return [
-          /** @type {import('estree').Identifier} */ (param.key).name,
+            keyName,
             /** @type {import('estree').ObjectPattern} */ (
               param.value
             ).properties.map((prop) => {
@@ -501,8 +511,7 @@ const getFunctionParameterNames = (
           switch (param.value.left.type) {
             case 'ArrayPattern':
               return [
-                /** @type {import('estree').Identifier} */
-                (param.key).name,
+                keyName,
                 /** @type {import('estree').ArrayPattern} */ (
                   param.value.left
                 ).elements.map((prop, idx) => {
@@ -516,9 +525,7 @@ const getFunctionParameterNames = (
               // Default parameter
               if (checkDefaultObjects && param.value.right.type === 'ObjectExpression') {
                 return [
-                  /** @type {import('estree').Identifier} */ (
-                    param.key
-                  ).name,
+                  keyName,
                   param.value.right.properties.map((prop) => {
                     return /** @type {string} */ (getParamName(
                       /** @type {import('estree').Property} */
@@ -532,8 +539,7 @@ const getFunctionParameterNames = (
               break;
             case 'ObjectPattern':
               return [
-                /** @type {import('estree').Identifier} */
-                (param.key).name,
+                keyName,
                 /** @type {import('estree').ObjectPattern} */ (
                   param.value.left
                 ).properties.map((prop) => {
@@ -544,24 +550,7 @@ const getFunctionParameterNames = (
         }
       }
 
-      switch (param.key.type) {
-        case 'Identifier':
-          return param.key.name;
-
-          // The key of an object could also be a string or number
-        case 'Literal':
-        /* c8 ignore next 2 -- `raw` may not be present in all parsers */
-          return /** @type {string} */ (param.key.raw ||
-          param.key.value);
-
-          // case 'MemberExpression':
-        default:
-        // Todo: We should really create a structure (and a corresponding
-        //   option analogous to `checkRestProperty`) which allows for
-        //   (and optionally requires) dynamic properties to have a single
-        //   line of documentation
-          return undefined;
-      }
+      return keyName;
     }
 
     if (
@@ -2426,6 +2415,15 @@ const strictNativeTypes = [
 ];
 
 /**
+ * The space between a tag and its type, which may start on the next line
+ * @param {import('@es-joy/jsdoccomment').JsdocTagWithInline} tag
+ * @returns {string}
+ */
+const getPostTag = (tag) => {
+  return tag.source[0].tokens.postTag || ' ';
+};
+
+/**
  * @param {import('@es-joy/jsdoccomment').JsdocBlockWithInline} jsdoc
  * @param {import('@es-joy/jsdoccomment').JsdocTagWithInline} tag
  * @param {import('jsdoc-type-pratt-parser').RootResult} parsedType
@@ -2473,6 +2471,7 @@ const rewireByParsedType = (jsdoc, tag, parsedType, indent, typeBracketSpacing =
           postName: nameAndDesc[0].tokens.postName,
           postType: ' ',
         } : {})),
+        postTag: getPostTag(tag),
         type: '{' + typeBracketSpacing + firstTypeLine + (!typeLines.length && lastTypeLine === undefined ? typeBracketSpacing + '}' : ''),
       },
     },
@@ -2686,6 +2685,38 @@ const setArrayBrackets = (typeNode, brackets) => {
   }
 };
 
+/**
+ * Gets the `Array` types whose brackets have to stay as they are:
+ * - that of `readonly type[]`, as `readonly Array<type>` is invalid
+ * - those directly after `typeof`, as `typeof value[][]` has arrays of
+ *   `typeof value`, but `typeof Array<value>` is the type of the `Array`
+ *   constructor
+ * @param {import('jsdoc-type-pratt-parser').RootResult} typeAst
+ * @returns {Set<import('jsdoc-type-pratt-parser').NonRootResult>}
+ */
+const getArraysWithFixedBrackets = (typeAst) => {
+  /** @type {Set<import('jsdoc-type-pratt-parser').NonRootResult>} */
+  const arrays = new Set();
+  traverse(typeAst, (node) => {
+    if (node.type === 'JsdocTypeReadonlyArray') {
+      arrays.add(node.element);
+    } else if (node.type === 'JsdocTypeTypeof') {
+      /** @type {import('jsdoc-type-pratt-parser').NonRootResult} */
+      let type = node.element;
+      while (type.type === 'JsdocTypeGeneric' && 'value' in type.left && type.left.value === 'Array') {
+        arrays.add(type);
+        // `typeof Array<type[]>` has an ordinary type in its brackets
+        if (type.meta.brackets !== 'square') {
+          break;
+        }
+
+        type = type.elements[0];
+      }
+    }
+  });
+  return arrays;
+};
+
 export {
   comparePaths,
   dropPathSegmentQuotes,
@@ -2695,6 +2726,7 @@ export {
   flattenRoots,
   forEachPreferredTag,
   getAllTags,
+  getArraysWithFixedBrackets,
   getClosureTemplateTagDefaults,
   getContextObject,
   getDocumentNamepathDefiningTags,

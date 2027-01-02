@@ -1,5 +1,7 @@
 import iterateJsdoc from '../iterateJsdoc.js';
 import getOverloadTags from '../utils/getOverloadTags.js';
+import isPropertyOf from '../utils/isPropertyOf.js';
+import omitUndocumentedEmptyPatterns from '../utils/omitUndocumentedEmptyPatterns.js';
 import reportDisallowedRootTypes from '../utils/reportDisallowedRootTypes.js';
 
 /**
@@ -22,17 +24,6 @@ const getSimpleParameterName = (parameter) => {
   }
 
   return parameter.name;
-};
-
-/**
- * Whether a tag name is that of a property of `root`, for an object
- *   (`root.prop`) or for the items of an array (`root[].prop`).
- * @param {string} name
- * @param {string} root
- * @returns {boolean}
- */
-const isPropertyOf = (name, root) => {
-  return name.startsWith(`${root}.`) || name.startsWith(`${root}[].`);
 };
 
 /**
@@ -261,7 +252,7 @@ const makeParamOrderFix = (
  * @param {boolean} duplicateParams
  * @param {boolean} enableFixer
  * @param {boolean} extraParams
- * @param {import('../jsdocUtils.js').ParamNameInfo[]} functionParameterNames
+ * @param {import('../jsdocUtils.js').ParamNameInfo[]} allFunctionParameterNames
  * @param {import('comment-parser').Block} jsdoc
  * @param {import('../iterateJsdoc.js').Utils} utils
  * @param {import('../iterateJsdoc.js').Report} report
@@ -281,7 +272,7 @@ const validateParameterNames = (
   duplicateParams,
   enableFixer,
   extraParams,
-  functionParameterNames, jsdoc, utils, report,
+  allFunctionParameterNames, jsdoc, utils, report,
 ) => {
   const overloadTags = getOverloadTags(jsdoc.tags);
   const paramTags = Object.entries(jsdoc.tags).filter(([
@@ -291,6 +282,14 @@ const validateParameterNames = (
       return tag.name.trim() === name || isPropertyOf(tag.name, name);
     });
   });
+  const functionParameterNames = omitUndocumentedEmptyPatterns(
+    allFunctionParameterNames,
+    paramTags.map(([
+      , tag,
+    ]) => {
+      return tag.name.trim();
+    }),
+  );
   const paramTagsNonNested = paramTags.filter(([
     , tag,
   ]) => {
@@ -502,6 +501,11 @@ const validateParameterNames = (
         });
         if (actualNameIdx === -1) {
           if (!checkRestProperty && rests[idx]) {
+            continue;
+          }
+
+          // As for `require-param`, a quoted key with whitespace needs no tag
+          if ((/\s/v).test(properties[idx])) {
             continue;
           }
 

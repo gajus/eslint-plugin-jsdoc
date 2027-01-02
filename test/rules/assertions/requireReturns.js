@@ -3798,5 +3798,34 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       },
     },
+    {
+      code: `
+          /**
+           * @overload
+           * @this {Foo}
+           * @param {string} foo
+           * @returns {string}
+           *
+           * @overload
+           * @param {number} foo
+           * @this {Foo}
+           * @param {number} bar
+           * @returns {number}
+           *
+           * @this {Foo}
+           * @param {string | number} foo
+           * @param {number} [bar]
+           * @returns {string | number}
+           */
+          function quux (foo, bar) {
+            return foo;
+          }
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
   ],
 });

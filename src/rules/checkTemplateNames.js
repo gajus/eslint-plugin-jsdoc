@@ -7,7 +7,6 @@ import {
 } from '../jsdocUtils.js';
 import computedPropertyParser from '../utils/computedPropertyParser.js';
 import {
-  getJSDocComment,
   parse as parseType,
   traverse,
   tryParse as tryParseType,
@@ -165,14 +164,24 @@ export default iterateJsdoc(({
 
     if (checkParamsAndReturns) {
       checkParamsAndReturnsTags();
-    } else if (aliasDeclaration.type === 'ClassDeclaration') {
-      /* c8 ignore next -- TS */
-      for (const nde of aliasDeclaration?.body?.body ?? []) {
-        const commentNode = getJSDocComment(sourceCode, nde, settings);
-        if (!commentNode) {
-          continue;
-        }
+    }
 
+    if (
+      aliasDeclaration.type === 'ClassDeclaration' ||
+      aliasDeclaration.type === 'FunctionDeclaration'
+    ) {
+      // All of the comments, as a template may also be used only within the body
+      //   of a function or method, e.g., `/** @type {T[]} */ this.items = []` in
+      //   the constructor
+      const commentNodes = sourceCode.getCommentsInside(
+        /** @type {import('estree').Node} */ (/** @type {unknown} */ (aliasDeclaration.body)),
+      ).filter(({
+        type,
+        value,
+      }) => {
+        return type === 'Block' && (/^\*(?!\*)/v).test(value);
+      });
+      for (const commentNode of commentNodes) {
         const innerJsdoc = parseComment(commentNode, '');
         checkParamsAndReturnsTags(innerJsdoc);
 

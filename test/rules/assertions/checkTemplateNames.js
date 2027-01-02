@@ -617,6 +617,50 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @template T
+         * @template U
+         */
+        class Box {
+          constructor () {
+            // {U}
+            /* @type {U} */
+            /** @type {T[]} */
+            this.items = [];
+          }
+        }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@template U not in use',
+        },
+      ],
+    },
+    {
+      code: `
+        /**
+         * @template T
+         * @template U
+         */
+        function createStack () {
+          // {U}
+          /* @type {U} */
+          /** @type {T[]} */
+          const items = [];
+
+          return items;
+        }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@template U not in use',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -1308,6 +1352,59 @@ export default /** @type {import('../index.js').TestCases} */ ({
          * @param {{get value(): T}} box
          */
         function quux (box) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        class Box {
+          constructor () {
+            /** @type {T[]} */
+            this.items = [];
+          }
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        export class Box {
+          first () {
+            return /** @type {T} */ (this.items[0]);
+          }
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template [T=void]
+         */
+        export function deferred () {
+          /** @type {(value: T) => void} */
+          let resolve;
+
+          /** @type {Promise<T>} */
+          const promise = new Promise((res) => {
+            resolve = res;
+          });
+
+          return {promise, resolve};
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        function createSet () {
+          return new Set(/** @type {T[]} */ ([]));
+        }
       `,
     },
   ],

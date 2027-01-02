@@ -2424,8 +2424,64 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       },
     },
+    {
+      code: `
+        /**
+         * @param use
+         * @param info
+         */
+        const fixture = async ({}, use, workerInfo) => {};
+      `,
+      errors: [
+        {
+          line: 4,
+          message: 'Expected @param names to be "use, workerInfo". Got "use, info".',
+          suggestions: [
+            {
+              desc: 'Rename @param "info" to "workerInfo".',
+              output: `
+        /**
+         * @param use
+         * @param workerInfo
+         */
+        const fixture = async ({}, use, workerInfo) => {};
+      `,
+            },
+          ],
+        },
+      ],
+    },
   ],
   valid: [
+    {
+      code: `
+        /**
+         * @param props
+         * @param props.'data-id'
+         * @param props.'data-id'.value
+         */
+        function quux ({'data-id': {value}}) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param props
+         * @param props.id
+         */
+        function quux ({id, 'data id': {value}}) {}
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param props
+         * @param [props.'data id']
+         * @param [props.'data id'.value]
+         */
+        function quux ({'data id': {value}}) {}
+      `,
+    },
     {
       code: `
         /**
@@ -3549,6 +3605,73 @@ export default /** @type {import('../index.js').TestCases} */ ({
            * @returns {undefined}
            */
           function visit (tree, testOrVisitor, maybeVisitor) {}
+      `,
+      settings: {
+        jsdoc: {
+          mode: 'typescript',
+        },
+      },
+    },
+    {
+      code: `
+        /**
+         * @param use
+         * @param workerInfo
+         */
+        const fixture = async ({}, use, workerInfo) => {};
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param fixtures
+         * @param use
+         * @param workerInfo
+         */
+        const fixture = async ({}, use, workerInfo) => {};
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param first
+         * @param second
+         */
+        const fixture = ({}, ...[first, second]) => {};
+      `,
+    },
+    {
+      code: `
+        /**
+         * @param root1
+         * @param root1.page
+         * @param root1.title
+         */
+        const fixture = ([], {page, title}) => {};
+      `,
+    },
+    {
+      code: `
+          /**
+           * @overload
+           * @this {Foo}
+           * @param {string} foo
+           * @returns {string}
+           *
+           * @overload
+           * @param {number} foo
+           * @this {Foo}
+           * @param {number} bar
+           * @returns {number}
+           *
+           * @this {Foo}
+           * @param {string | number} foo
+           * @param {number} [bar]
+           * @returns {string | number}
+           */
+          function quux (foo, bar) {
+            return foo;
+          }
       `,
       settings: {
         jsdoc: {
