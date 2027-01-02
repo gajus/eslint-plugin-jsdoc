@@ -479,6 +479,40 @@ function render (cfg) {}
     }
   });
 
+  it('Leaves the lines of a block to the `stylistic` and `all` configs', () => {
+    const source = `/**
+ * Adds two numbers.
+ *
+ * @param {number} a The first number.
+ *
+ * @param {number} b The second number.
+ * @returns {number} The sum.
+ */
+export function add (a, b) {
+  return a + b;
+}
+`;
+    for (const [
+      name,
+      config,
+    ] of Object.entries(configs)) {
+      if (Array.isArray(config) || !/^flat\/(?:recommended|all|stylistic)/v.test(name)) {
+        continue;
+      }
+
+      const reports = new Linter().verify(source, config).map(({
+        ruleId,
+      }) => {
+        return ruleId;
+      });
+      if (name.startsWith('flat/recommended')) {
+        expect(reports, name).to.not.include('jsdoc/tag-lines');
+      } else {
+        expect(reports, name).to.include('jsdoc/tag-lines');
+      }
+    }
+  });
+
   it('checks both roots in JS and only properties in TS', () => {
     const mixed = configs['flat/recommended-mixed'];
     expect(lint(mixed, 'file.js')).to.deep.equal([

@@ -25,7 +25,7 @@ within a tag group.
 
 Please note: unless you are disabling reporting of line breaks, this rule
 should not be used with the default "never" or "always" options of
-`tag-lines` (a rule enabled by default with the recommended config) as
+`tag-lines` (a rule enabled by the `stylistic` and `all` configs) as
 that rule adds its own line breaks after tags and may interfere with any
 line break setting this rule will attempt to do when not disabled.
 

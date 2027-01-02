@@ -392,7 +392,7 @@ const createRecommendedRuleset = (warnOrError, flatName) => {
       'jsdoc/require-yields-description': 'off',
       'jsdoc/require-yields-type': warnOrError,
       'jsdoc/sort-tags': 'off',
-      'jsdoc/tag-lines': warnOrError,
+      'jsdoc/tag-lines': 'off',
       'jsdoc/text-escaping': 'off',
       'jsdoc/ts-ban-ts-comment': 'off',
       'jsdoc/ts-method-signature-style': 'off',

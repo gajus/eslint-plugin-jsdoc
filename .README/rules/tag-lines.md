@@ -25,7 +25,7 @@ Removes or adds lines between tags or trailing tags.
 |---|---|
 |Context|everywhere|
 |Tags|Any|
-|Recommended|true|
+|Recommended|false|
 |Settings|N/A|
 |Options|string ("always", "any", "never") followed by object with `applyToEndTag`, `count`, `endLines`, `maxBlockLines`, `startLines`, `startLinesWithNoTags`, `tags`|
 
