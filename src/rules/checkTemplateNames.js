@@ -185,12 +185,12 @@ export default iterateJsdoc(({
         const innerJsdoc = parseComment(commentNode, '');
         checkParamsAndReturnsTags(innerJsdoc);
 
-        const typeName = /** @type {string} */ (utils.getPreferredTagName({
-          tagName: 'type',
-        }));
-        const typeTags = getTags(innerJsdoc, typeName);
-        for (const typeTag of typeTags) {
-          checkForUsedTypes(typeTag.type);
+        for (const tagName of [
+          'type', 'satisfies', 'typedef', 'property',
+        ]) {
+          for (const tag of getTagsAndAliases(innerJsdoc, tagName)) {
+            checkForUsedTypes(tag.type);
+          }
         }
       }
     }
