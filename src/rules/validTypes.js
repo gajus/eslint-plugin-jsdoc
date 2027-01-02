@@ -1,5 +1,6 @@
 import iterateJsdoc from '../iterateJsdoc.js';
 import {
+  isValidTag,
   parseReadOnlyType,
 } from '../jsdocUtils.js';
 import {
@@ -169,7 +170,18 @@ export default iterateJsdoc(({
   } = context.options[0] || {};
   const {
     mode,
+    structuredTags,
+    tagNamePreference,
   } = settings;
+
+  const extraTags = /** @type {string[]} */ ([
+    // Non-standard, but have rules of their own
+    'next', 'rejects',
+    ...Object.keys(structuredTags),
+    ...Object.entries(tagNamePreference).flat().map((preference) => {
+      return typeof preference === 'object' ? preference?.replacement : preference;
+    }),
+  ]);
 
   for (const tag of jsdoc.tags) {
     /**
@@ -406,7 +418,14 @@ export default iterateJsdoc(({
     }
 
     // VALID TYPE
-    const hasTypePosition = mightHaveTypePosition === true && Boolean(tag.type);
+    // The braces of an unknown tag may have any content (e.g., JSON); these
+    //  two modes have the tags of all modes
+    const isKnownTag = /** @type {import('../jsdocUtils.js').ParserMode[]} */ ([
+      'closure', 'typescript',
+    ]).some((mde) => {
+      return isValidTag(context, mde, tag.tag, extraTags);
+    });
+    const hasTypePosition = mightHaveTypePosition === true && isKnownTag && Boolean(tag.type);
     if (hasTypePosition && (tag.type !== 'const' || tag.tag !== 'type')) {
       validTypeParsing(tag.type);
     }

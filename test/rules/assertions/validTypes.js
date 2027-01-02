@@ -1212,6 +1212,95 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+      /**
+       * @aCustomTag {bad!!type}
+       * @unknownTag {bad!!type}
+       */
+      function quux () {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Syntax error in type: bad!!type',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          structuredTags: {
+            aCustomTag: {
+              type: true,
+            },
+          },
+        },
+      },
+    },
+    {
+      code: `
+      /**
+       * @input {bad!!type} foo
+       * @output {bad!!type}
+       * @unknownTag {bad!!type}
+       */
+      function quux (foo) {}
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Syntax error in type: bad!!type',
+        },
+        {
+          line: 4,
+          message: 'Syntax error in type: bad!!type',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            param: 'input',
+            returns: {
+              message: 'Use `@output`',
+              replacement: 'output',
+            },
+          },
+        },
+      },
+    },
+    {
+      code: `
+      /**
+       * @satisfies {bad!!type}
+       * @define {bad!!type}
+       * @next {bad!!type}
+       * @rejects {bad!!type}
+       */
+      const quux = {};
+      `,
+      errors: [
+        {
+          line: 3,
+          message: 'Syntax error in type: bad!!type',
+        },
+        {
+          line: 4,
+          message: 'Syntax error in type: bad!!type',
+        },
+        {
+          line: 5,
+          message: 'Syntax error in type: bad!!type',
+        },
+        {
+          line: 6,
+          message: 'Syntax error in type: bad!!type',
+        },
+      ],
+      settings: {
+        jsdoc: {
+          mode: 'permissive',
+        },
+      },
+    },
   ],
   valid: [
     {
@@ -2195,6 +2284,14 @@ export default /** @type {import('../index.js').TestCases} */ ({
         /**
          * @typedef {object} MyObject
          * @property {boolean} is-hyphenated
+         */
+      `,
+    },
+    {
+      code: `
+        /**
+         * @jest-environment jsdom
+         * @jest-environment-options {"url": "https://example.com/"}
          */
       `,
     },
