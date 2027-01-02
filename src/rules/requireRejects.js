@@ -194,6 +194,7 @@ const canSkip = (utils) => {
   return utils.hasATag([
     'abstract',
     'virtual',
+    'satisfies',
     'type',
   ]) ||
     utils.avoidDocs();

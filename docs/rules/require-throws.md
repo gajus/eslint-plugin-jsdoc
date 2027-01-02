@@ -803,5 +803,10 @@ function b () {
   throw new Error();
 }
 // "jsdoc/require-throws": ["error"|"warn", {"checkLocalCalls":true}]
+
+/** @satisfies {MyCallback} */
+export const quux = () => {
+  throw new Error('err');
+};
 ````
 

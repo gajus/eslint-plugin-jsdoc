@@ -49,8 +49,10 @@ export default iterateJsdoc(({
     return;
   }
 
-  // Param type is specified by type in @type
-  if (utils.hasTag('type')) {
+  // Param type is specified by type in @type or @satisfies
+  if (utils.hasATag([
+    'satisfies', 'type',
+  ])) {
     return;
   }
 

@@ -2057,5 +2057,16 @@ export default /** @type {import('../index.js').TestCases} */ ({
         }
       `,
     },
+    {
+      code: `
+          /** @satisfies {SpecialIterator} */
+          export const quux = function * () {
+            yield 5;
+          };
+      `,
+      languageOptions: {
+        sourceType: 'module',
+      },
+    },
   ],
 });
