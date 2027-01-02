@@ -82,6 +82,10 @@ for valid types (based on the tag's `type` value), and either portion checked
 for presence (based on `false` `name` or `type` values or their `required`
 value). See the setting for more details.
 
+The braces after any other tag which the plugin does not know are not checked,
+as they may have content which is not a type, e.g.,
+`@jest-environment-options {"url": "https://example.com/"}`.
+
 ## Options
 
 {"gitdown": "options"}

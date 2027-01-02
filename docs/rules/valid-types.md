@@ -89,6 +89,10 @@ for valid types (based on the tag's `type` value), and either portion checked
 for presence (based on `false` `name` or `type` values or their `required`
 value). See the setting for more details.
 
+The braces after any other tag which the plugin does not know are not checked,
+as they may have content which is not a type, e.g.,
+`@jest-environment-options {"url": "https://example.com/"}`.
+
 <a name="user-content-valid-types-options"></a>
 <a name="valid-types-options"></a>
 ## Options
@@ -529,6 +533,33 @@ function quux() {
 
 }
 // Message: Syntax error in type: Array<import>
+
+/**
+ * @aCustomTag {bad!!type}
+ * @unknownTag {bad!!type}
+ */
+function quux () {}
+// Settings: {"jsdoc":{"structuredTags":{"aCustomTag":{"type":true}}}}
+// Message: Syntax error in type: bad!!type
+
+/**
+ * @input {bad!!type} foo
+ * @output {bad!!type}
+ * @unknownTag {bad!!type}
+ */
+function quux (foo) {}
+// Settings: {"jsdoc":{"tagNamePreference":{"param":"input","returns":{"message":"Use `@output`","replacement":"output"}}}}
+// Message: Syntax error in type: bad!!type
+
+/**
+ * @satisfies {bad!!type}
+ * @define {bad!!type}
+ * @next {bad!!type}
+ * @rejects {bad!!type}
+ */
+const quux = {};
+// Settings: {"jsdoc":{"mode":"permissive"}}
+// Message: Syntax error in type: bad!!type
 ````
 
 
@@ -1061,6 +1092,11 @@ using foo = {
 /**
  * @typedef {object} MyObject
  * @property {boolean} is-hyphenated
+ */
+
+/**
+ * @jest-environment jsdom
+ * @jest-environment-options {"url": "https://example.com/"}
  */
 ````
 
