@@ -310,6 +310,17 @@ function createStack () {
   return items;
 }
 // Message: @template U not in use
+
+/**
+ * @template T
+ * @template U
+ */
+function createQueue () {
+  /** @typedef {T[]} Items */
+
+  return /** @satisfies {Items} */ ([]);
+}
+// Message: @template U not in use
 ````
 
 
@@ -778,6 +789,64 @@ export function deferred () {
  */
 function createSet () {
   return new Set(/** @type {T[]} */ ([]));
+}
+
+/**
+ * @template T
+ */
+function createQueue () {
+  /** @typedef {{next: Entry | null, value: T}} Entry */
+
+  /** @type {Entry | null} */
+  const head = null;
+
+  return head;
+}
+
+/**
+ * @template T
+ */
+function createQueue () {
+  /**
+   * @typedef {object} Entry
+   * @property {T} value
+   */
+
+  /** @type {Entry[]} */
+  const entries = [];
+
+  return entries;
+}
+
+/**
+ * @template T
+ */
+function createOptions () {
+  return /** @satisfies {Options<T>} */ ({
+    items: [],
+  });
+}
+
+/**
+ * @template T
+ */
+export class Box {
+  getOptions () {
+    /** @typedef {T[]} Items */
+
+    return /** @type {Items} */ ([]);
+  }
+}
+
+/**
+ * @template T
+ */
+export class Box {
+  getOptions () {
+    return /** @satisfies {Options<T>} */ ({
+      items: [],
+    });
+  }
 }
 ````
 

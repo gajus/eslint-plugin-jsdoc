@@ -661,6 +661,25 @@ export default /** @type {import('../index.js').TestCases} */ ({
         },
       ],
     },
+    {
+      code: `
+        /**
+         * @template T
+         * @template U
+         */
+        function createQueue () {
+          /** @typedef {T[]} Items */
+
+          return /** @satisfies {Items} */ ([]);
+        }
+      `,
+      errors: [
+        {
+          line: 4,
+          message: '@template U not in use',
+        },
+      ],
+    },
   ],
   valid: [
     {
@@ -1404,6 +1423,79 @@ export default /** @type {import('../index.js').TestCases} */ ({
          */
         function createSet () {
           return new Set(/** @type {T[]} */ ([]));
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        function createQueue () {
+          /** @typedef {{next: Entry | null, value: T}} Entry */
+
+          /** @type {Entry | null} */
+          const head = null;
+
+          return head;
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        function createQueue () {
+          /**
+           * @typedef {object} Entry
+           * @property {T} value
+           */
+
+          /** @type {Entry[]} */
+          const entries = [];
+
+          return entries;
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        function createOptions () {
+          return /** @satisfies {Options<T>} */ ({
+            items: [],
+          });
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        export class Box {
+          getOptions () {
+            /** @typedef {T[]} Items */
+
+            return /** @type {Items} */ ([]);
+          }
+        }
+      `,
+    },
+    {
+      code: `
+        /**
+         * @template T
+         */
+        export class Box {
+          getOptions () {
+            return /** @satisfies {Options<T>} */ ({
+              items: [],
+            });
+          }
         }
       `,
     },
