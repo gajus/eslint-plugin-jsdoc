@@ -160,9 +160,10 @@ const getImportTagSpecifiers = ({
 };
 
 /**
- * For each import path, the name to look for in `package.json`:
- * `@types/<name>` when the package has no types of its own.
- * @type {Map<string, string>}
+ * For each import path, the names to look for in `package.json`:
+ * `@types/<name>` when the package has no types of its own, or both names
+ * when the package was not found.
+ * @type {Map<string, string[]>}
  */
 const moduleCheck = new Map();
 
@@ -231,16 +232,28 @@ export default iterateJsdoc(({
         // Ignore
       }
 
-      moduleCheck.set(
-        path,
-        !modulePkg || !hasOwnTypes(mod, modulePkg, `.${path.slice(mod.length)}`) ?
-          // DefinitelyTyped names `@scope/name` as `@types/scope__name`
-          `@types/${mod.replace(/^@([^\/]+)\//v, '$1__')}` :
+      // DefinitelyTyped names `@scope/name` as `@types/scope__name`
+      const typesPackage = `@types/${mod.replace(/^@([^\/]+)\//v, '$1__')}`;
+      if (!modulePkg) {
+        // Maybe in the `node_modules` of a parent folder, as in a workspace,
+        //   so we do not know whether the package has types of its own
+        moduleCheck.set(path, [
+          mod, typesPackage,
+        ]);
+      } else if (hasOwnTypes(mod, modulePkg, `.${path.slice(mod.length)}`)) {
+        moduleCheck.set(path, [
           mod,
-      );
+        ]);
+      } else {
+        moduleCheck.set(path, [
+          typesPackage,
+        ]);
+      }
     }
 
-    if (!deps.has(/** @type {string} */ (moduleCheck.get(path)))) {
+    if (!moduleCheck.get(path)?.some((name) => {
+      return deps.has(name);
+    })) {
       utils.reportJSDoc(
         'import points to package which is not found in dependencies',
         tag,
