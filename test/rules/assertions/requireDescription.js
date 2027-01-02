@@ -5,6 +5,132 @@ import {
 export default /** @type {import('../index.js').TestCases} */ ({
   invalid: [
     {
+      code: '/** Adds two numbers. */\nfunction add (n) {}',
+      errors: [
+        {
+          line: 1,
+          message: 'Missing JSDoc @description declaration.',
+        },
+      ],
+      options: [
+        {
+          descriptionStyle: 'tag',
+          enableFixer: true,
+        },
+      ],
+      output: '/** @description Adds two numbers. */\nfunction add (n) {}',
+    },
+    {
+      code: '/**\r\n *\r\n * Adds two numbers.\r\n * Preserves @mentions.\r\n * @param {number} n A number.\r\n */\r\nfunction add (n) {}',
+      errors: [
+        {
+          line: 1,
+          message: 'Missing JSDoc @desc declaration.',
+        },
+      ],
+      options: [
+        {
+          descriptionStyle: 'tag',
+          enableFixer: true,
+        },
+      ],
+      output: '/**\r\n *\r\n * @desc Adds two numbers.\r\n * Preserves @mentions.\r\n * @param {number} n A number.\r\n */\r\nfunction add (n) {}',
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            description: 'desc',
+          },
+        },
+      },
+    },
+    {
+      code: '/** @param n */\nfunction add (n) {}',
+      errors: [
+        {
+          line: 1,
+          message: 'Missing JSDoc @description declaration.',
+        },
+      ],
+      options: [
+        {
+          descriptionStyle: 'tag',
+          enableFixer: true,
+        },
+      ],
+      output: '/**\n * @param n\n * @description\n */\nfunction add (n) {}',
+    },
+    {
+      code: '/** */\nfunction add (n) {}',
+      errors: [
+        {
+          line: 1,
+          message: 'Missing JSDoc @description declaration.',
+        },
+      ],
+      options: [
+        {
+          descriptionStyle: 'tag',
+          enableFixer: true,
+        },
+      ],
+      output: '/**\n * @description\n */\nfunction add (n) {}',
+    },
+    {
+      code: '/** @desc Existing description. */\nfunction add (n) {}',
+      errors: [
+        {
+          line: 1,
+          message: 'Missing JSDoc @description declaration.',
+        },
+      ],
+      options: [
+        {
+          descriptionStyle: 'tag',
+          enableFixer: true,
+        },
+      ],
+      output: null,
+    },
+    {
+      code: '/** @overview Existing description. */\nfunction add (n) {}',
+      errors: [
+        {
+          line: 1,
+          message: 'Missing JSDoc @description declaration.',
+        },
+      ],
+      options: [
+        {
+          descriptionStyle: 'tag',
+          enableFixer: true,
+        },
+      ],
+      output: null,
+      settings: {
+        jsdoc: {
+          tagNamePreference: {
+            overview: 'description',
+          },
+        },
+      },
+    },
+    {
+      code: '/** @description */\nfunction add (n) {}',
+      errors: [
+        {
+          line: 1,
+          message: 'Missing JSDoc @description description.',
+        },
+      ],
+      options: [
+        {
+          descriptionStyle: 'tag',
+          enableFixer: true,
+        },
+      ],
+      output: null,
+    },
+    {
       code: `
         /**
          * @param {number} a The a.

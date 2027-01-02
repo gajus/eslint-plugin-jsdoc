@@ -8,6 +8,7 @@
     * [`checkSetters`](#user-content-require-description-options-checksetters)
     * [`contexts`](#user-content-require-description-options-contexts)
     * [`descriptionStyle`](#user-content-require-description-options-descriptionstyle)
+    * [`enableFixer`](#user-content-require-description-options-enablefixer)
     * [`exemptedBy`](#user-content-require-description-options-exemptedby)
     * [`publicOnly`](#user-content-require-description-options-publiconly)
 * [Context and settings](#user-content-require-description-context-and-settings)
@@ -80,6 +81,13 @@ Whether to accept implicit descriptions (`"body"`) or
 `@description` tags (`"tag"`) as satisfying the rule. Set to `"any"` to
 accept either style. Defaults to `"body"`.
 
+<a name="user-content-require-description-options-enablefixer"></a>
+<a name="require-description-options-enablefixer"></a>
+### <code>enableFixer</code>
+
+With `descriptionStyle: "tag"`, add the preferred description tag
+to existing block text, or add an empty tag for you to fill in. Defaults to `false`.
+
 <a name="user-content-require-description-options-exemptedby"></a>
 <a name="require-description-options-exemptedby"></a>
 ### <code>exemptedBy</code>
@@ -118,7 +126,7 @@ otherwise noted):
 | Tags     | `description` or JSDoc block |
 | Aliases  | `desc` |
 | Recommended | false |
-| Options  |`checkConstructors`, `checkGetters`, `checkSetters`, `contexts`, `descriptionStyle`, `exemptedBy`, `publicOnly`|
+| Options  |`checkConstructors`, `checkGetters`, `checkSetters`, `contexts`, `descriptionStyle`, `enableFixer`, `exemptedBy`, `publicOnly`|
 | Settings | `ignoreReplacesDocs`, `overrideReplacesDocs`, `augmentsExtendsReplacesDocs`, `implementsReplacesDocs` |
 
 <a name="user-content-require-description-failing-examples"></a>
@@ -128,6 +136,48 @@ otherwise noted):
 The following patterns are considered problems:
 
 ````ts
+/** Adds two numbers. */
+function add (n) {}
+// "jsdoc/require-description": ["error"|"warn", {"descriptionStyle":"tag","enableFixer":true}]
+// Message: Missing JSDoc @description declaration.
+
+/**\r
+ *\r
+ * Adds two numbers.\r
+ * Preserves @mentions.\r
+ * @param {number} n A number.\r
+ */\r
+function add (n) {}
+// Settings: {"jsdoc":{"tagNamePreference":{"description":"desc"}}}
+// "jsdoc/require-description": ["error"|"warn", {"descriptionStyle":"tag","enableFixer":true}]
+// Message: Missing JSDoc @desc declaration.
+
+/** @param n */
+function add (n) {}
+// "jsdoc/require-description": ["error"|"warn", {"descriptionStyle":"tag","enableFixer":true}]
+// Message: Missing JSDoc @description declaration.
+
+/** */
+function add (n) {}
+// "jsdoc/require-description": ["error"|"warn", {"descriptionStyle":"tag","enableFixer":true}]
+// Message: Missing JSDoc @description declaration.
+
+/** @desc Existing description. */
+function add (n) {}
+// "jsdoc/require-description": ["error"|"warn", {"descriptionStyle":"tag","enableFixer":true}]
+// Message: Missing JSDoc @description declaration.
+
+/** @overview Existing description. */
+function add (n) {}
+// Settings: {"jsdoc":{"tagNamePreference":{"overview":"description"}}}
+// "jsdoc/require-description": ["error"|"warn", {"descriptionStyle":"tag","enableFixer":true}]
+// Message: Missing JSDoc @description declaration.
+
+/** @description */
+function add (n) {}
+// "jsdoc/require-description": ["error"|"warn", {"descriptionStyle":"tag","enableFixer":true}]
+// Message: Missing JSDoc @description description.
+
 /**
  * @param {number} a The a.
  */
